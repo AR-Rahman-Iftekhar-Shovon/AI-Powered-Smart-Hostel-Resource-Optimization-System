@@ -55,11 +55,16 @@
     <div class="stat-card green anim-fade-up delay-3">
       <div class="stat-icon green"><i class="bi bi-cpu-fill"></i></div>
       <div class="stat-info">
-        <div class="stat-label">Predicted Meals</div>
-        <div class="stat-value" data-target="{{ stats.predicted_meals }}">0</div>
+        <div class="stat-label">Meals Needed Tomorrow</div>
+        {% if tomorrow %}
+        <div class="stat-value" data-target="{{ tomorrow.total }}">0</div>
         <div class="stat-change up">
-          <i class="bi bi-stars"></i> AI forecast
+          <i class="bi bi-stars"></i> Breakfast, lunch and dinner
         </div>
+        {% else %}
+        <div class="stat-value">–</div>
+        <div class="stat-change">No forecast yet</div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -69,10 +74,13 @@
       <div class="stat-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Avg Wastage</div>
+        {% if stats.wastage_kg is not none %}
         <div class="stat-value" data-target="{{ stats.wastage_kg }}">0</div>
-        <div class="stat-change down">
-          <i class="bi bi-arrow-down-short"></i> kg / day (7d avg)
-        </div>
+        <div class="stat-change down">kg / day (last 7 days)</div>
+        {% else %}
+        <div class="stat-value">–</div>
+        <div class="stat-change">No food records yet</div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -88,12 +96,19 @@
       <div class="card-header">
         <div class="card-title">
           <i class="bi bi-graph-up text-gold me-2"></i>
-          Actual vs Predicted Meals (Last 7 Days)
+          Actual vs Predicted Lunches (Last 7 Days)
         </div>
         <span class="badge-teal">Live Data</span>
       </div>
       <div class="card-body">
+        {% if chart_labels %}
         <canvas id="mainChart" height="100"></canvas>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-title">No attendance yet</div>
+          <div class="empty-desc">Record lunch attendance to see this chart.</div>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -226,34 +241,32 @@
           <i class="bi bi-stars text-gold me-2"></i>
           AI Insight
         </div>
-        <span class="badge-gold">Today</span>
+        <span class="badge-gold">Tomorrow</span>
       </div>
       <div class="card-body">
         <div class="ai-insight-box">
           <div class="ai-insight-icon anim-float">🤖</div>
           <div class="ai-insight-text">
-            {% if stats.predicted_meals > 0 %}
-              Based on today's attendance of
-              <span class="text-gold mono">{{ stats.present_today }}</span> students,
-              the AI predicts <span class="text-teal mono">{{ stats.predicted_meals }}</span>
-              meals will be required tomorrow.
-              {% if stats.wastage_kg > 5 %}
+            {% if tomorrow %}
+              Tomorrow is {{ tomorrow.day }}{% if tomorrow.is_holiday %}, a public holiday{% elif tomorrow.is_weekend %}, a weekend day{% endif %}.
+              Cook for about
+              {% for meal in tomorrow.meals -%}
+              <span class="text-teal mono">{{ meal.prediction }}</span> students at {{ meal.meal_type|lower }}
+              {%- if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} and {% endif %}
+              {%- endfor %}.
+              {% if tomorrow.is_holiday or tomorrow.is_weekend %}
+                Fewer students usually eat on {{ 'holidays' if tomorrow.is_holiday else 'weekends' }}.
+              {% endif %}
+              {% if stats.wastage_share is not none %}
                 <br/><br/>
-                <span style="color:var(--danger);">
-                  ⚠️ Average wastage is high ({{ stats.wastage_kg }}kg/day).
-                  Consider reducing meal preparation.
-                </span>
-              {% else %}
-                <br/><br/>
-                <span style="color:var(--success);">
-                  ✅ Wastage is under control. System is optimized.
-                </span>
+                In the last 7 days, <span class="text-gold mono">{{ stats.wastage_share }}%</span>
+                of the cooked food was wasted.
               {% endif %}
             {% else %}
-              No prediction data available yet.
+              There is no forecast yet.
               <br/><br/>
-              <a href="{{ url_for('predict') }}" class="text-gold">
-                Run AI Prediction →
+              <a href="{{ url_for('train_model') }}" class="text-gold">
+                Train the AI model →
               </a>
             {% endif %}
           </div>

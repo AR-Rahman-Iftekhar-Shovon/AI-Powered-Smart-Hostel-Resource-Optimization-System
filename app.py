@@ -47,7 +47,7 @@ except Exception as e:
     DB_CONNECTED = False
 
 
-from ml.forecasting import MODEL_PATH, load_model, predict_meal, predict_next_days
+from ml.forecasting import MODEL_PATH, load_model, predict_meal, predict_next_days, predict_tomorrow
 from ml.pipeline import ExportError, retrain
 
 
@@ -138,10 +138,11 @@ def dashboard():
     stats = {
         'total_students'  : 0,
         'present_today'   : 0,
-        'predicted_meals' : 0,
-        'wastage_kg'      : 0.0,
+        'wastage_kg'      : None,
+        'wastage_share'   : None,
         'attendance_rate' : 0.0,
     }
+    tomorrow        = None
     chart_labels    = []
     chart_actual    = []
     chart_predicted = []
@@ -166,14 +167,23 @@ def dashboard():
                 (stats['present_today'] / stats['total_students']) * 100, 1
             )
 
-        # Last prediction from meal summary
+        # Average wastage per day over the last 7 days that have food records
         cursor.execute("""
-            SELECT total_present FROM daily_meal_summary
-            ORDER BY date DESC LIMIT 1
+            SELECT AVG(wasted), SUM(wasted) / NULLIF(SUM(prepared), 0) * 100
+            FROM (
+                SELECT SUM(Wastage_Kg) AS wasted, SUM(Food_Prepared_Kg) AS prepared
+                FROM daily_meal_summary
+                WHERE Wastage_Kg IS NOT NULL
+                GROUP BY Date
+                ORDER BY Date DESC
+                LIMIT 7
+            ) recent_days
         """)
-        row = cursor.fetchone()
-        if row:
-            stats['predicted_meals'] = row[0]
+        wasted, share = cursor.fetchone()
+        if wasted is not None:
+            stats['wastage_kg'] = round(float(wasted), 1)
+        if share is not None:
+            stats['wastage_share'] = round(float(share))
 
         # Chart — last 7 days Lunch attendance
         cursor.execute("""
@@ -190,15 +200,14 @@ def dashboard():
             chart_labels.append(str(r[0]))
             chart_actual.append(int(r[1]))
 
-        # Use ML model for predicted line if available
+        # Forecast for tomorrow, and the predicted line of the chart
         model = load_model()
-        if model and chart_labels:
+        if model:
             holidays = get_holidays()
+            tomorrow = predict_tomorrow(model, stats['total_students'], holidays)
             for label in chart_labels:
                 pred = predict_meal(model, label, 'Lunch', stats['total_students'], holidays)
                 chart_predicted.append(pred['prediction'])
-        else:
-            chart_predicted = chart_actual  # fallback
 
         cursor.close()
         close_connection(conn)
@@ -209,6 +218,7 @@ def dashboard():
     return render_template(
         'dashboard.html',
         stats           = stats,
+        tomorrow        = tomorrow,
         chart_labels    = chart_labels,
         chart_actual    = chart_actual,
         chart_predicted = chart_predicted,

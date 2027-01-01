@@ -25,11 +25,11 @@ window.addEventListener('DOMContentLoaded', () => {
     new Chart(mainCtx, {
       type: 'line',
       data: {
-        labels: chartLabels.length ? chartLabels : ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+        labels: chartLabels,
         datasets: [
           {
             label: 'Actual Meals',
-            data: chartActual.length ? chartActual : [180,195,210,188,220,205,215],
+            data: chartActual,
             borderColor: gold,
             backgroundColor: 'rgba(245,166,35,0.08)',
             borderWidth: 2.5,
@@ -41,7 +41,7 @@ window.addEventListener('DOMContentLoaded', () => {
           },
           {
             label: 'Predicted Meals',
-            data: chartPredicted.length ? chartPredicted : [175,200,205,192,218,200,220],
+            data: chartPredicted,
             borderColor: teal,
             backgroundColor: 'rgba(45,212,191,0.06)',
             borderWidth: 2.5,

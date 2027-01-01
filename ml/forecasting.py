@@ -65,3 +65,15 @@ def predict_next_days(model, meal_type, total_students, holidays=(), days=7):
         predict_meal(model, (today + timedelta(days=i)).strftime('%Y-%m-%d'), meal_type, total_students, holidays)
         for i in range(1, days + 1)
     ]
+
+
+def predict_tomorrow(model, total_students, holidays=()):
+    """Predict every meal for tomorrow."""
+    meals = [predict_next_days(model, meal, total_students, holidays, days=1)[0] for meal in MEAL_TYPES]
+    return {
+        'day': meals[0]['day'],
+        'is_weekend': meals[0]['is_weekend'],
+        'is_holiday': meals[0]['is_holiday'],
+        'meals': meals,
+        'total': sum(meal['prediction'] for meal in meals),
+    }
