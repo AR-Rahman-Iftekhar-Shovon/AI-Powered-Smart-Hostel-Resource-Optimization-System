@@ -5,7 +5,7 @@ from django import db
 from mysql.connector import Error
 
 from core import db_connection
-from core.crud_operations import insert_student, get_all_students, count_students, update_student, delete_student
+from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student
 from ml.forecasting import is_weekend, load_model, predict_meal
 
 
@@ -735,7 +735,7 @@ def handle_predict_tomorrow():
                 pass
         
         print(f"  Model Type: Linear Regression")
-        print(f"  Features: day_of_week, is_weekend, month, day_of_month, meal_type")
+        print(f"  Features: day_of_week, meal_type, is_weekend, is_holiday")
         
         # Get prediction date (tomorrow)
         tomorrow = datetime.now() + timedelta(days=1)
@@ -772,6 +772,7 @@ def handle_predict_tomorrow():
             return
 
         model = load_model()
+        holidays = get_holidays()
 
         print("\n" + "=" * 70)
         print("PREDICTION RESULTS:")
@@ -780,7 +781,7 @@ def handle_predict_tomorrow():
         if choice == '4':
             # All meals
             for meal_num, meal_name in meal_map.items():
-                forecast = predict_meal(model, tomorrow_str, meal_name, total_students)
+                forecast = predict_meal(model, tomorrow_str, meal_name, total_students, holidays)
                 pred, food_kg = forecast['prediction'], forecast['food_kg']
                 
                 print(f"\n{meal_name}:")
@@ -797,7 +798,6 @@ def handle_predict_tomorrow():
                         cursor.execute("""
                             SELECT AVG(total_present), MIN(total_present), MAX(total_present)
                             FROM daily_meal_summary dms
-                            JOIN daily_attendance da ON dms.date = da.date AND dms.meal_type = da.meal_type
                             WHERE DAYNAME(dms.date) = %s AND dms.meal_type = %s
                             GROUP BY dms.meal_type
                         """, (day_name, meal_name))
@@ -814,7 +814,7 @@ def handle_predict_tomorrow():
         else:
             # Single meal
             meal_name = meal_map[choice]
-            forecast = predict_meal(model, tomorrow_str, meal_name, total_students)
+            forecast = predict_meal(model, tomorrow_str, meal_name, total_students, holidays)
             pred, food_kg = forecast['prediction'], forecast['food_kg']
             
             print(f"\nMeal: {meal_name}")
@@ -846,7 +846,6 @@ def handle_predict_tomorrow():
                     cursor.execute("""
                         SELECT AVG(total_present), MIN(total_present), MAX(total_present), COUNT(*)
                         FROM daily_meal_summary dms
-                        JOIN daily_attendance da ON dms.date = da.date AND dms.meal_type = da.meal_type
                         WHERE DAYNAME(dms.date) = %s AND dms.meal_type = %s
                     """, (day_name, meal_name))
                     
@@ -872,7 +871,7 @@ def handle_predict_tomorrow():
             print(f"\nPrediction Based On:")
             print(f"  - Day of week pattern ({day_name})")
             print(f"  - Weekend/Weekday effect ({'Weekend' if weekend else 'Weekday'})")
-            print(f"  - Month seasonality (Month {tomorrow.month})")
+            print(f"  - Public holiday ({'Yes' if tomorrow_str in holidays else 'No'})")
             print(f"  - Meal type preference ({meal_name})")
         
         # Save option
@@ -1024,7 +1023,7 @@ def handle_system_info():
                     pass
             
             print(f"  Model Type: Linear Regression")
-            print(f"  Features Used: day_of_week, is_weekend, month, day_of_month, meal_type")
+            print(f"  Features Used: day_of_week, meal_type, is_weekend, is_holiday")
             
         else:
             print(f"  Status: NOT TRAINED")

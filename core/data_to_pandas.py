@@ -1,57 +1,52 @@
-import pandas as pd
-from mysql.connector import Error
+"""
+Step 1 of the ML pipeline: MySQL -> data/attendance_summary.csv
+"""
 import os
+import sys
 
-try:
-    from core.db_connection import create_connection
-except ModuleNotFoundError:
-    from db_connection import create_connection
+import pandas as pd
 
-def load_attendance_to_dataframe():
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, project_root)
+
+from core.db_connection import create_connection, close_connection
+
+OUTPUT_PATH = os.path.join(project_root, 'data', 'attendance_summary.csv')
+
+QUERY = """
+SELECT
+    da.date,
+    da.meal_type,
+    COUNT(*) AS registered_students,
+    SUM(da.is_present = 1) AS actual_attended,
+    EXISTS (
+        SELECT 1 FROM special_events se
+        WHERE se.event_date = da.date AND se.impact_factor < 1
+    ) AS is_holiday
+FROM daily_attendance da
+GROUP BY da.date, da.meal_type
+ORDER BY da.date, da.meal_type
+"""
+
+
+def main():
+    """Export one row per meal. Returns the number of rows, or None on failure."""
     connection = create_connection()
     if connection is None:
         return None
-    
-    query = """
-    SELECT 
-        da.date,
-        da.meal_type,
-        COUNT(da.student_id) AS students_present,
-        COUNT(CASE WHEN da.is_present = 1 THEN 1 END) AS actual_attended
-    FROM daily_attendance da
-    GROUP BY da.date, da.meal_type
-    ORDER BY da.date, da.meal_type
-    """
-    
     try:
-        df = pd.read_sql(query, connection)
-        print("\nAttendance Summary DataFrame:")
-        print(df.head(10)) 
-        print(f"\nTotal rows: {len(df)}")
-        
-        # Use relative path
-        output_dir = "data"
-        os.makedirs(output_dir, exist_ok=True)   # auto-create folder if missing
-        output_path = os.path.join(output_dir, "attendance_summary.csv")
-        
-        df.to_csv(output_path, index=False)
-        print(f"Data saved to {output_path}")
-        
-        return df
-    
-    except Error as e:
-        print(f"Query error: {e}")
-        return None
-    
+        cursor = connection.cursor()
+        cursor.execute(QUERY)
+        df = pd.DataFrame(cursor.fetchall(), columns=[c[0].lower() for c in cursor.description])
+        cursor.close()
     finally:
-        if connection.is_connected():
-            connection.close()
-            print("Connection closed")
+        close_connection(connection)
 
-def main():
-    """Main function to load data"""
-    df = load_attendance_to_dataframe()
-    return df
+    df['actual_attended'] = df['actual_attended'].astype(int)
+    df.to_csv(OUTPUT_PATH, index=False)
+    print(f"Saved {len(df)} rows to {OUTPUT_PATH}")
+    return len(df)
+
 
 if __name__ == "__main__":
-    main()
+    sys.exit(0 if main() else 1)

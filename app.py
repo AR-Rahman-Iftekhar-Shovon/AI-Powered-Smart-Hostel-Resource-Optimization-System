@@ -11,7 +11,6 @@ from functools import wraps
 from datetime import datetime, timedelta
 import sys
 import os
-import pickle
 import secrets
 import pandas as pd
 from werkzeug.security import check_password_hash
@@ -28,6 +27,7 @@ try:
         insert_student,
         get_all_students,
         count_students,
+        get_holidays,
         get_student_by_id,
         update_student,
         delete_student,
@@ -48,65 +48,26 @@ except Exception as e:
 
 
 from ml.forecasting import MODEL_PATH, load_model, predict_meal, predict_next_days
+from ml.train_model import train
 
 
 # ════════════════════════════════════════
 #  ML WRAPPER FUNCTIONS
-#  (prediction lives in ml/forecasting.py;
-#   train_model.py runs on import, so
-#   training is wrapped here)
+#  (prediction lives in ml/forecasting.py,
+#   training in ml/train_model.py)
 # ════════════════════════════════════════
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 def run_train_model():
     """
-    Retrain model using existing train_data.csv & test_data.csv
-    Mirrors train_model.py logic directly
+    Retrain the model from train_data.csv & test_data.csv.
+    Returns (metrics, None) or (None, error message).
     """
-    from sklearn.linear_model import LinearRegression
-    from sklearn.metrics import mean_absolute_error, r2_score
-    import numpy as np
-
-    train_path = os.path.join(PROJECT_ROOT, 'data', 'train_data.csv')
-    test_path  = os.path.join(PROJECT_ROOT, 'data', 'test_data.csv')
-
-    if not os.path.exists(train_path) or not os.path.exists(test_path):
-        return None, "Train/test data files not found. Run prepare_data.py first."
-
-    train_df = pd.read_csv(train_path)
-    test_df  = pd.read_csv(test_path)
-
-    feature_columns = [
-        'day_of_week_num', 'is_weekend', 'month',
-        'day_of_month', 'meal_type_encoded'
-    ]
-    target_column = 'actual_attended'
-
-    X_train = train_df[feature_columns]
-    y_train = train_df[target_column]
-    X_test  = test_df[feature_columns]
-    y_test  = test_df[target_column]
-
-    model = LinearRegression()
-    model.fit(X_train, y_train)
-
-    y_test_pred = model.predict(X_test)
-    test_mae    = round(mean_absolute_error(y_test, y_test_pred), 2)
-    test_r2     = round(r2_score(y_test, y_test_pred), 4)
-
-    # Save model
-    with open(MODEL_PATH, 'wb') as f:
-        pickle.dump(model, f)
-
-    result = {
-        'test_mae'       : test_mae,
-        'test_r2'        : test_r2,
-        'train_records'  : len(train_df),
-        'test_records'   : len(test_df),
-        'model_path'     : MODEL_PATH,
-    }
-    return result, None
+    for name in ('train_data.csv', 'test_data.csv'):
+        if not os.path.exists(os.path.join(PROJECT_ROOT, 'data', name)):
+            return None, "Train/test data files not found. Run prepare_data.py first."
+    return train(), None
 
 
 # ════════════════════════════════════════
@@ -245,8 +206,9 @@ def dashboard():
         # Use ML model for predicted line if available
         model = load_model()
         if model and chart_labels:
+            holidays = get_holidays()
             for label in chart_labels:
-                pred = predict_meal(model, label, 'Lunch', stats['total_students'])
+                pred = predict_meal(model, label, 'Lunch', stats['total_students'], holidays)
                 chart_predicted.append(pred['prediction'])
         else:
             chart_predicted = chart_actual  # fallback
@@ -407,7 +369,7 @@ def predict():
             if total_students is None:
                 flash('Could not read the number of students, so no forecast is available.', 'error')
             else:
-                week_pred     = predict_next_days(load_model(), 'Lunch', total_students)
+                week_pred     = predict_next_days(load_model(), 'Lunch', total_students, get_holidays())
                 tomorrow_pred = week_pred[0]
         except Exception as e:
             flash(f'Predict error: {str(e)}', 'error')

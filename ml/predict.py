@@ -7,8 +7,8 @@ import pandas as pd
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, project_root)
 
-from core.crud_operations import count_students
-from ml.forecasting import MEAL_CODES, load_model, predict_next_days
+from core.crud_operations import count_students, get_holidays
+from ml.forecasting import MEAL_TYPES, load_model, predict_next_days
 
 
 def main():
@@ -23,12 +23,14 @@ def main():
         print("\nCould not read the number of students from the database.")
         return 1
 
-    forecasts = {meal: predict_next_days(model, meal, total_students) for meal in MEAL_CODES}
+    holidays = get_holidays()
+    forecasts = {meal: predict_next_days(model, meal, total_students, holidays) for meal in MEAL_TYPES}
 
     table = pd.DataFrame({
         'Date': [day['date'] for day in forecasts['Lunch']],
         'Day': [day['day'] for day in forecasts['Lunch']],
-        'Weekend': ['Yes' if day['is_weekend'] else 'No' for day in forecasts['Lunch']],
+        'Type': ['Holiday' if day['is_holiday'] else 'Weekend' if day['is_weekend'] else 'Weekday'
+                 for day in forecasts['Lunch']],
         **{meal: [day['prediction'] for day in days] for meal, days in forecasts.items()},
     })
     food_kg = sum(day['food_kg'] for days in forecasts.values() for day in days)

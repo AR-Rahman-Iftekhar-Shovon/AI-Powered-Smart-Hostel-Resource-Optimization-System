@@ -1,123 +1,129 @@
+"""
+Step 4 of the ML pipeline: compare models, then save the best one.
+
+The models are compared on the training days only. The test days are used once, to
+measure the chosen model.
+"""
+import json
 import os
-import pandas as pd
 import pickle
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
-import numpy as np
+import sys
+from datetime import datetime
 
-# Path setup
-current_dir = os.path.dirname(os.path.abspath(__file__))
-project_root = os.path.dirname(current_dir)
-train_path = os.path.join(project_root, 'data', 'train_data.csv')
-test_path = os.path.join(project_root, 'data', 'test_data.csv')
+import pandas as pd
+from sklearn.compose import make_column_transformer
+from sklearn.dummy import DummyRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.model_selection import TimeSeriesSplit
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures
 
-print("="*60)
-print("ML MODEL TRAINING - LINEAR REGRESSION")
-print("="*60)
+project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, project_root)
 
-# Load training data
-print(f"\nLoading training data from: {train_path}")
-train_df = pd.read_csv(train_path)
-print(f"Loaded {len(train_df)} training records")
+from ml.forecasting import FEATURES, MODEL_PATH
 
-# Load testing data
-print(f"\nLoading testing data from: {test_path}")
-test_df = pd.read_csv(test_path)
-print(f"Loaded {len(test_df)} testing records")
+DATA_DIR = os.path.join(project_root, 'data')
+METRICS_PATH = os.path.join(project_root, 'ml', 'model_metrics.json')
+TARGET = 'attendance_rate'
+BASELINE = 'Overall average'
+# A more complex model must beat a simpler one by this much to be chosen.
+MIN_IMPROVEMENT = 0.05
 
-# Define features and target
-feature_columns = [
-    'day_of_week_num',
-    'is_weekend',
-    'month',
-    'day_of_month',
-    'meal_type_encoded'
-]
-target_column = 'actual_attended'
 
-# Prepare training data
-X_train = train_df[feature_columns]
-y_train = train_df[target_column]
+def candidates():
+    """Models to compare, from simplest to most complex."""
+    def encoder():
+        return make_column_transformer(
+            (OneHotEncoder(handle_unknown='ignore', sparse_output=False), ['day_of_week', 'meal_type']),
+            remainder='passthrough')
 
-# Prepare testing data
-X_test = test_df[feature_columns]
-y_test = test_df[target_column]
+    return {
+        BASELINE: DummyRegressor(),
+        'Linear Regression': make_pipeline(encoder(), LinearRegression()),
+        # Also learns pairs, such as "Friday breakfast" or "holiday lunch"
+        'Ridge Regression with pairs': make_pipeline(
+            encoder(), PolynomialFeatures(interaction_only=True, include_bias=False), Ridge(alpha=1.0)),
+        'Random Forest': make_pipeline(
+            encoder(), RandomForestRegressor(n_estimators=200, min_samples_leaf=3, random_state=42)),
+    }
 
-print("\n" + "="*60)
-print("MODEL TRAINING")
-print("="*60)
 
-# Create and train Linear Regression model
-print("\nCreating Linear Regression model...")
-model = LinearRegression()
+def predict_counts(model, df):
+    """Predicted number of students for each row."""
+    return (model.predict(df[FEATURES]).clip(0, 1) * df['registered_students']).round()
 
-print("Training model...")
-model.fit(X_train, y_train)
 
-print("Model training complete!")
+def cross_validate(model, df):
+    """Average error in students. Each fold tests on days after its training days."""
+    days = sorted(df['date'].unique())
+    errors = []
+    for train_idx, test_idx in TimeSeriesSplit(n_splits=5).split(days):
+        train_part = df[df['date'].isin([days[i] for i in train_idx])]
+        test_part = df[df['date'].isin([days[i] for i in test_idx])]
+        model.fit(train_part[FEATURES], train_part[TARGET])
+        errors.append(mean_absolute_error(test_part['actual_attended'], predict_counts(model, test_part)))
+    return sum(errors) / len(errors)
 
-# Display model coefficients
-print("\nModel Coefficients (Feature Importance):")
-for feature, coef in zip(feature_columns, model.coef_):
-    print(f"   {feature}: {coef:.4f}")
-print(f"\n   Intercept: {model.intercept_:.4f}")
 
-# Make predictions on training data
-print("\n" + "="*60)
-print("TRAINING SET PERFORMANCE")
-print("="*60)
+def train():
+    """Compare, choose, test and save a model. Returns its metrics."""
+    train_df = pd.read_csv(os.path.join(DATA_DIR, 'train_data.csv'))
+    test_df = pd.read_csv(os.path.join(DATA_DIR, 'test_data.csv'))
 
-y_train_pred = model.predict(X_train)
+    models = candidates()
+    cv_errors = {name: cross_validate(model, train_df) for name, model in models.items()}
+    best = BASELINE
+    for name in models:
+        if cv_errors[name] < cv_errors[best] * (1 - MIN_IMPROVEMENT):
+            best = name
 
-train_mae = mean_absolute_error(y_train, y_train_pred)
-train_mse = mean_squared_error(y_train, y_train_pred)
-train_rmse = np.sqrt(train_mse)
-train_r2 = r2_score(y_train, y_train_pred)
+    def test_error(name):
+        models[name].fit(train_df[FEATURES], train_df[TARGET])
+        predicted = predict_counts(models[name], test_df)
+        return (mean_absolute_error(test_df['actual_attended'], predicted),
+                r2_score(test_df['actual_attended'], predicted))
 
-print(f"\nMean Absolute Error (MAE): {train_mae:.2f} students")
-print(f"Root Mean Squared Error (RMSE): {train_rmse:.2f} students")
-print(f"R² Score: {train_r2:.4f}")
+    baseline_mae, _ = test_error(BASELINE)
+    test_mae, test_r2 = test_error(best)
 
-# Make predictions on testing data
-print("\n" + "="*60)
-print("TESTING SET PERFORMANCE")
-print("="*60)
+    metrics = {
+        'model': best,
+        'test_mae': round(test_mae, 2),
+        'test_r2': round(test_r2, 4),
+        'baseline_mae': round(baseline_mae, 2),
+        'average_attendance': round(float(test_df['actual_attended'].mean()), 1),
+        'cv_mae': {name: round(error, 2) for name, error in cv_errors.items()},
+        'train_records': len(train_df),
+        'test_records': len(test_df),
+        'test_from': test_df['date'].min(),
+        'test_to': test_df['date'].max(),
+        'trained_at': datetime.now().strftime('%Y-%m-%d %H:%M'),
+    }
 
-y_test_pred = model.predict(X_test)
+    # The test is done, so the saved model can learn from every day.
+    all_df = pd.concat([train_df, test_df])
+    final_model = models[best].fit(all_df[FEATURES], all_df[TARGET])
+    with open(MODEL_PATH, 'wb') as f:
+        pickle.dump(final_model, f)
+    with open(METRICS_PATH, 'w', encoding='utf-8') as f:
+        json.dump(metrics, f, indent=2)
+    return metrics
 
-test_mae = mean_absolute_error(y_test, y_test_pred)
-test_mse = mean_squared_error(y_test, y_test_pred)
-test_rmse = np.sqrt(test_mse)
-test_r2 = r2_score(y_test, y_test_pred)
 
-print(f"\nMean Absolute Error (MAE): {test_mae:.2f} students")
-print(f"Root Mean Squared Error (RMSE): {test_rmse:.2f} students")
-print(f"R² Score: {test_r2:.4f}")
+def main():
+    metrics = train()
+    print("Average error on later days, in students (cross-validation):")
+    for name, error in metrics['cv_mae'].items():
+        print(f"  {name:<30} {error:>6.2f}{'  <- chosen' if name == metrics['model'] else ''}")
+    print(f"\nTest on {metrics['test_from']} to {metrics['test_to']} ({metrics['test_records']} meals):")
+    print(f"  Average error: {metrics['test_mae']} students (average attendance {metrics['average_attendance']})")
+    print(f"  Baseline error: {metrics['baseline_mae']} students")
+    print(f"  R2: {metrics['test_r2']}")
+    print(f"\nSaved {MODEL_PATH}")
 
-# Show sample predictions vs actual
-print("\n" + "="*60)
-print("SAMPLE PREDICTIONS (First 10 from test set)")
-print("="*60)
 
-comparison_df = pd.DataFrame({
-    'Actual': y_test.values[:10],
-    'Predicted': y_test_pred[:10].round(0),
-    'Error': (y_test.values[:10] - y_test_pred[:10]).round(2)
-})
-print(comparison_df)
-
-# Save the trained model
-model_path = os.path.join(project_root, 'ml', 'trained_model.pkl')
-with open(model_path, 'wb') as file:
-    pickle.dump(model, file)
-
-print(f"\nModel saved to: {model_path}")
-
-print("\n" + "="*60)
-print("MODEL TRAINING COMPLETE!")
-print("="*60)
-print("\nModel Performance Summary:")
-print(f"   • Training MAE: {train_mae:.2f}")
-print(f"   • Testing MAE: {test_mae:.2f}")
-print(f"   • Model can predict attendance with ±{test_mae:.0f} students error")
-print("="*60)
+if __name__ == "__main__":
+    main()

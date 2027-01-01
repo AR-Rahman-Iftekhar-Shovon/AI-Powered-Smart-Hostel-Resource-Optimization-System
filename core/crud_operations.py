@@ -210,6 +210,27 @@ def count_students():
             cursor.close()
         close_connection(connection)
 
+def get_holidays():
+    """
+    SELECT - Dates (YYYY-MM-DD) of special events that lower attendance
+    """
+    connection = create_connection()
+    if not connection:
+        return set()
+
+    cursor = None
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT Event_Date FROM special_events WHERE Impact_Factor < 1")
+        return {str(row[0]) for row in cursor.fetchall()}
+    except Error as e:
+        print(f"Error fetching holidays: {e}")
+        return set()
+    finally:
+        if cursor:
+            cursor.close()
+        close_connection(connection)
+
 # ==================== UPDATE OPERATIONS ====================
 
 def update_student(Student_ID, Name=None, Room_NO=None, Department=None):
