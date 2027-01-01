@@ -17,9 +17,14 @@
     <p>Viewing records for: <span class="text-teal mono">{{ selected_date }}</span>
        — {{ history|length }} record(s) found.</p>
   </div>
-  <button class="btn-gold" onclick="openRecordModal()">
-    <i class="bi bi-calendar-plus"></i> Record Attendance
-  </button>
+  <div class="d-flex flex-wrap gap-2 justify-content-end">
+    <a class="btn-gold" href="{{ url_for('meal_attendance', date=selected_date if selected_date <= today else today) }}">
+      <i class="bi bi-list-check"></i> Record a Meal
+    </a>
+    <button class="btn-ghost" onclick="openRecordModal()">
+      <i class="bi bi-person-plus"></i> One Student
+    </button>
+  </div>
 </div>
 
 <!-- ═══ DATE FILTER + STATS ROW ═══ -->
@@ -176,9 +181,11 @@
                   <div class="empty-icon">📅</div>
                   <div class="empty-title">No Records Found</div>
                   <div class="empty-desc">No attendance recorded for {{ selected_date }}.</div>
-                  <button class="btn-gold mt-3" onclick="openRecordModal()">
-                    <i class="bi bi-calendar-plus"></i> Record Now
-                  </button>
+                  {% if selected_date <= today %}
+                  <a class="btn-gold mt-3" href="{{ url_for('meal_attendance', date=selected_date) }}">
+                    <i class="bi bi-list-check"></i> Record a Meal
+                  </a>
+                  {% endif %}
                 </div>
               </td>
             </tr>

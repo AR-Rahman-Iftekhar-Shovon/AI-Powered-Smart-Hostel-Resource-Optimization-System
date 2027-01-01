@@ -1,0 +1,55 @@
+/* ═══════════════════════════════════════════
+   RECORD A MEAL PAGE CSS
+═══════════════════════════════════════════ */
+.page-header .meal-intro { max-width: 70ch; color: var(--text-secondary); line-height: 1.6; }
+
+.meal-pick { flex-direction: row; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 20px; padding: 18px 20px; }
+.meal-pick > div { flex: 0 1 200px; }
+.meal-pick .form-label { color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
+.meal-pick:hover, .meal-card:hover, .meal-empty:hover { transform: none; box-shadow: var(--shadow); }
+
+.meal-card, .meal-empty { color: var(--text-primary); }
+.meal-empty { padding: 48px 20px; text-align: center; }
+.meal-empty p { margin: 6px 0 0; font-size: 13px; color: var(--text-secondary); }
+.meal-empty a { color: inherit; }
+
+.meal-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+.meal-head > div { flex: 1 1 260px; }
+.meal-head h2 { margin: 0; font-size: 16px; font-weight: 700; }
+.meal-head p { margin: 2px 0 0; font-size: 13px; color: var(--text-secondary); }
+.meal-head input { flex: 0 1 210px; }
+
+.tick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 2px 12px; padding: 12px; }
+.tick { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 8px 10px; border-radius: var(--radius-sm); font-size: 14px; cursor: pointer; }
+.tick[hidden] { display: none; }
+.tick:hover { background: var(--bg-hover); }
+.tick:has(:checked) { background: rgba(74,222,128,0.14); }
+.tick input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--teal-dark); }
+.tick-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tick-room { font-size: 13px; color: var(--text-secondary); }
+.meal-none { margin: 0; padding: 24px; text-align: center; font-size: 13px; color: var(--text-secondary); }
+
+/* Stays in view while the long list scrolls */
+.meal-save {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bg-surface);
+  font-size: 14px;
+}
+.meal-save strong { font-size: 20px; }
+.meal-card button:focus-visible, .meal-pick button:focus-visible,
+.tick input:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
+.meal-save button:disabled { opacity: 0.6; cursor: default; }
+
+@media (max-width: 600px) {
+  .meal-pick > div { flex: 1 1 130px; }
+  .meal-pick button, .meal-head button { flex: 1; justify-content: center; }
+  .meal-head input { flex: 1 1 100%; }
+}

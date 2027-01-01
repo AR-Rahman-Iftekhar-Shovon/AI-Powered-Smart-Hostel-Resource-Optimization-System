@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Record a Meal{% endblock %}
+{% block page_title %}Record a Meal{% endblock %}
+{% block page_subtitle %}Tick everyone who ate{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/meal_attendance.css') }}">
+{% endblock %}
+
+{% block content %}
+{% set recorded = (students or [])|rejectattr('Is_Present', 'none')|list|length %}
+
+<div class="page-header">
+  <h1>Record a <span class="text-gold">Meal</span></h1>
+  <p class="meal-intro">Tick the students who ate and save once. Everyone left without a tick is saved as absent.</p>
+</div>
+
+<!-- ═══ WHICH MEAL ═══ -->
+<form class="card meal-pick" method="GET" action="{{ url_for('meal_attendance') }}" id="pickForm">
+  <div>
+    <label class="form-label" for="mealDate">Date</label>
+    <input class="form-control" type="date" id="mealDate" name="date" value="{{ date }}" max="{{ today }}" required>
+  </div>
+  <div>
+    <label class="form-label" for="mealType">Meal</label>
+    <select class="form-select" id="mealType" name="meal">
+      {% for m in meals %}<option {% if m == meal %}selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="btn-ghost">Show students</button>
+</form>
+
+{% if students is none %}
+<div class="card meal-empty">
+  <strong>The students could not be loaded</strong>
+  <p>Check that MySQL is running, then reload this page.</p>
+</div>
+{% elif not students %}
+<div class="card meal-empty">
+  <strong>No students had joined by {{ date }}</strong>
+  <p>Choose a later date, or add students on the <a href="{{ url_for('students') }}">Students</a> page.</p>
+</div>
+{% else %}
+
+<section class="card meal-card">
+  <div class="meal-head">
+    <div>
+      <h2>{{ meal }}, {{ date }}</h2>
+      <p>
+        {% if recorded == 0 %}Not recorded yet.
+        {% elif recorded == students|length %}Already recorded. Change the ticks and save to correct it.
+        {% else %}{{ recorded }} of {{ students|length }} students are recorded. The others have no tick yet.
+        {% endif %}
+      </p>
+    </div>
+    <input class="form-control" type="search" id="studentSearch" placeholder="Find a name or room"
+           aria-label="Find a name or room">
+    <button type="button" class="btn-ghost" id="tickAll">Tick all shown</button>
+    <button type="button" class="btn-ghost" id="untickAll">Untick all shown</button>
+  </div>
+
+  <form method="POST" action="{{ url_for('meal_attendance_save') }}" id="mealForm">
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="meal" value="{{ meal }}">
+    <div class="tick-list">
+      {% for s in students %}
+      <label class="tick" data-search="{{ s.Name|lower }} {{ s.Room_NO|lower }}">
+        <input type="hidden" name="student_id" value="{{ s.Student_ID }}">
+        <input type="checkbox" name="present" value="{{ s.Student_ID }}" {% if s.Is_Present %}checked{% endif %}>
+        <span class="tick-name">{{ s.Name }}</span>
+        <span class="tick-room">{{ s.Room_NO }}</span>
+      </label>
+      {% endfor %}
+    </div>
+    <p class="meal-none" id="noMatch" hidden>No student matches this search.</p>
+    <div class="meal-save">
+      <div aria-live="polite"><strong id="tickCount">{{ students|selectattr('Is_Present')|list|length }}</strong> of {{ students|length }} students ate</div>
+      <button type="submit" class="btn-gold">Save {{ meal|lower }}</button>
+    </div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/meal_attendance.js') }}"></script>
+{% endblock %}

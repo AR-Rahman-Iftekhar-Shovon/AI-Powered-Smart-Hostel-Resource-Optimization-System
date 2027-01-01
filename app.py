@@ -34,6 +34,8 @@ try:
         insert_attendance,
         get_attendance_by_date,
         delete_attendance,
+        get_meal_attendance,
+        save_meal_attendance,
     )
     from core.advanced_queries import (
         query_1_student_attendance_summary,
@@ -480,6 +482,52 @@ def attendance():
         selected_date = selected_date,
         today         = today,
     )
+
+
+@app.route('/attendance/meal')
+@login_required
+def meal_attendance():
+    """One page to record a whole meal: every student with a tick box."""
+    now  = datetime.now()
+    meal = request.args.get('meal')
+    if meal not in MEAL_TYPES:
+        meal = 'Breakfast' if now.hour < 11 else 'Lunch' if now.hour < 17 else 'Dinner'
+    try:
+        date = parse_attendance_date(request.args.get('date') or now.strftime('%Y-%m-%d'))
+    except ValueError as e:
+        flash(f'{e} Today is shown.', 'error')
+        date = now.strftime('%Y-%m-%d')
+
+    return render_template(
+        'meal_attendance.html',
+        students = get_meal_attendance(date, meal),
+        date     = date,
+        meal     = meal,
+        meals    = MEAL_TYPES,
+        today    = now.strftime('%Y-%m-%d'),
+    )
+
+
+@app.route('/attendance/meal', methods=['POST'])
+@login_required
+def meal_attendance_save():
+    meal    = request.form.get('meal')
+    listed  = request.form.getlist('student_id', type=int)  # everyone who was on the page
+    present = set(request.form.getlist('present', type=int))
+    try:
+        date = parse_attendance_date(request.form.get('date', ''))
+        if meal not in MEAL_TYPES:
+            raise ValueError('Choose breakfast, lunch or dinner.')
+        if not listed:
+            raise ValueError('There are no students to record.')
+        if save_meal_attendance(date, meal, {student: student in present for student in listed}):
+            ate = len(present.intersection(listed))
+            flash(f'{meal} on {date} saved: {ate} ate, {len(set(listed)) - ate} did not.', 'success')
+            return redirect(url_for('attendance', date=date))
+        flash('The meal was not saved. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
+    return redirect(url_for('meal_attendance', date=request.form.get('date'), meal=meal))
 
 
 @app.route('/attendance/record', methods=['POST'])

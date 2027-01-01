@@ -76,7 +76,61 @@ def insert_attendance(Student_ID, Date, Meal_Type, Is_Present=1):
         cursor.close()
         close_connection(connection)
 
+def save_meal_attendance(Date, Meal_Type, present_by_student):
+    """
+    INSERT or UPDATE - Record one meal for many students in one transaction.
+    present_by_student maps each Student_ID to True (ate) or False.
+    Raises ValueError if a student no longer exists; then nothing is saved.
+    """
+    connection = create_connection()
+    if not connection:
+        return False
+
+    try:
+        cursor = connection.cursor()
+        cursor.executemany("""
+            INSERT INTO daily_attendance (Student_ID, Date, Meal_Type, Is_Present)
+            VALUES (%s, %s, %s, %s) AS new
+            ON DUPLICATE KEY UPDATE Is_Present = new.Is_Present
+        """, [(student_id, Date, Meal_Type, int(ate)) for student_id, ate in present_by_student.items()])
+        connection.commit()
+        return True
+    except Error as e:
+        connection.rollback()
+        if e.errno == errorcode.ER_NO_REFERENCED_ROW_2:
+            raise ValueError('A student in the list was deleted, so nothing was saved. Try again.') from None
+        print(f"Error saving meal attendance: {e}")
+        return False
+    finally:
+        close_connection(connection)
+
 # ==================== READ OPERATIONS ====================
+
+def get_meal_attendance(Date, Meal_Type):
+    """
+    SELECT - Every student who had joined by this date, ordered by room.
+    Is_Present is None if the meal is not recorded yet. Returns None on failure.
+    """
+    connection = create_connection()
+    if not connection:
+        return None
+
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("""
+            SELECT s.Student_ID, s.Name, s.Room_NO, da.Is_Present
+            FROM students s
+            LEFT JOIN daily_attendance da
+                ON da.Student_ID = s.Student_ID AND da.Date = %s AND da.Meal_Type = %s
+            WHERE s.Join_Date <= %s OR s.Join_Date IS NULL OR da.Attendance_ID IS NOT NULL
+            ORDER BY s.Room_NO, s.Name
+        """, (Date, Meal_Type, Date))
+        return cursor.fetchall()
+    except Error as e:
+        print(f"Error fetching meal attendance: {e}")
+        return None
+    finally:
+        close_connection(connection)
 
 def get_student_by_id(student_id):
     """
