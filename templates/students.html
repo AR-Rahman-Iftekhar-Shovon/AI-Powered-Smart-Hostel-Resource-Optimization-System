@@ -155,6 +155,7 @@
     </button>
   </div>
   <form method="POST" action="{{ url_for('student_add') }}" class="side-modal-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
       <label class="form-label">Full Name</label>
       <input type="text" name="name" class="form-control"
@@ -206,6 +207,7 @@
     </button>
   </div>
   <form method="POST" id="editForm" class="side-modal-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
       <label class="form-label">Full Name</label>
       <input type="text" name="name" id="editName" class="form-control"
@@ -249,6 +251,7 @@
   <div class="confirm-desc" id="deleteDesc">This action cannot be undone.</div>
   <div class="d-flex gap-2 mt-4">
     <form method="POST" id="deleteForm" style="flex:1;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <button type="submit" class="btn-danger w-100">
         <i class="bi bi-trash"></i> Yes, Delete
       </button>

@@ -94,6 +94,7 @@
         <div class="divider"></div>
 
         <form method="POST" action="{{ url_for('train_model') }}" id="trainForm">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="btn-gold w-100 justify-content-center" id="trainBtn">
             <span id="trainBtnText">
               <i class="bi bi-lightning-charge"></i> Train AI Model Now

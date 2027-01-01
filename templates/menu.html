@@ -102,6 +102,7 @@
 <!-- ═══ EDIT A MEAL ═══ -->
 <dialog class="menu-dialog" id="mealDialog" aria-labelledby="mealTitle">
   <form method="POST" action="{{ url_for('menu_meal_update') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2 id="mealTitle">Edit meal</h2>
     <p>Tick everything that is served at this meal.</p>
     <input type="hidden" name="day" id="mealDay">
@@ -127,6 +128,7 @@
 <dialog class="menu-dialog" id="itemDialog" aria-labelledby="itemTitle">
   <form method="POST" id="itemForm" data-add="{{ url_for('menu_item_add') }}"
         data-update="{{ url_for('menu_item_update', item_id=0) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2 id="itemTitle">Add food item</h2>
     <p id="itemNote"></p>
     <div class="form-group">
@@ -154,6 +156,7 @@
 <!-- ═══ DELETE A FOOD ITEM ═══ -->
 <dialog class="menu-dialog" id="deleteDialog" aria-labelledby="deleteTitle">
   <form method="POST" id="deleteForm" data-delete="{{ url_for('menu_item_delete', item_id=0) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <h2 id="deleteTitle">Delete food item</h2>
     <p id="deleteNote"></p>
     <div class="dialog-actions">

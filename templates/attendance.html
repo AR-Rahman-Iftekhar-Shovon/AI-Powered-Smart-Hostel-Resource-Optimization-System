@@ -166,6 +166,7 @@
                 <form method="POST"
                       action="{{ url_for('attendance_delete', attendance_id=rec['Attendance_ID']) }}"
                       onsubmit="return confirm('Delete this record?')">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="date" value="{{ selected_date }}">
                   <button type="submit" class="action-btn-att delete" title="Delete">
                     <i class="bi bi-trash"></i>
@@ -211,6 +212,7 @@
   </div>
 
   <form method="POST" action="{{ url_for('attendance_record') }}" class="side-modal-body">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
     <div class="form-group">
       <label class="form-label">Student</label>

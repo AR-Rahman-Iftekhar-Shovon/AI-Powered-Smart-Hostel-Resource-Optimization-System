@@ -7,6 +7,7 @@
 """
 
 from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask_wtf.csrf import CSRFError, CSRFProtect
 from functools import wraps
 from datetime import datetime, timedelta
 import sys
@@ -78,6 +79,17 @@ ADMIN_PASSWORD_HASH = getattr(config, 'ADMIN_PASSWORD_HASH', '')
 
 # Without a configured key, use a random one: safe, but logins end on restart.
 app.secret_key = getattr(config, 'SECRET_KEY', '') or secrets.token_hex(32)
+
+# Every POST must carry the token from our own page, so another website cannot
+# change data through a logged-in browser. The token lasts as long as the login.
+app.config['WTF_CSRF_TIME_LIMIT'] = None
+CSRFProtect(app)
+
+
+@app.errorhandler(CSRFError)
+def handle_csrf_error(error):
+    flash('Nothing was changed, because the page was out of date. Please try again.', 'error')
+    return redirect(url_for('dashboard' if 'username' in session else 'login'))
 
 
 @app.context_processor

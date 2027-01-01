@@ -61,6 +61,7 @@
   </div>
 
   <form method="POST" action="{{ url_for('meal_attendance_save') }}" id="mealForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <input type="hidden" name="date" value="{{ date }}">
     <input type="hidden" name="meal" value="{{ meal }}">
     <div class="tick-list">
