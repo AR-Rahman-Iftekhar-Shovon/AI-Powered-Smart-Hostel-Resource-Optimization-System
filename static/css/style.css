@@ -726,29 +726,92 @@ body {
 ════════════════════════════════════════ */
 /* Cooking list */
 .cook-card, .week-food { color: var(--text-primary); }
+.cook-card { overflow: hidden; }
 .cook-card:hover { transform: none; }
-.cook-card .card-header { gap: 12px; }
-.cook-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cook-meal { padding: 18px 20px; }
-.cook-meal + .cook-meal { border-left: 1px solid var(--border); }
-.cook-meal h3, .week-food h3 { margin: 0; font-size: 15px; font-weight: 700; }
-.cook-meal p, .week-food p, .cook-note { margin: 2px 0 10px; font-size: 13px; color: var(--text-secondary); }
-.cook-card .cook-note { margin: 0; padding: 12px 20px; border-top: 1px solid var(--border); }
+.cook-card p { margin: 0; font-size: 13px; color: var(--text-secondary); }
 .cook-card p a { color: inherit; }
+
+.cook-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  background: linear-gradient(90deg, rgba(245,166,35,0.16), rgba(45,212,191,0.10));
+}
+.cook-head h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.3px; }
+.cook-head p strong { color: var(--text-primary); }
+.cook-head .btn-ghost { margin-left: auto; flex-shrink: 0; }
+
+/* Each meal sets its own colour: --accent for shapes, --tint for backgrounds */
+.cook-card    { --accent: var(--gold);    --tint: 245,166,35; }
+.cook-lunch   { --accent: var(--teal);    --tint: 45,212,191; }
+.cook-dinner  { --accent: var(--success); --tint: 74,222,128; }
+
+.cook-icon {
+  display: flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #1A1D27;
+  font-size: 20px;
+  box-shadow: 0 4px 14px rgba(var(--tint),0.35);
+}
+
+.cook-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 20px; }
+.cook-meal {
+  border: 1px solid rgba(var(--tint),0.45);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.cook-meal:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(var(--tint),0.22); }
+.cook-top {
+  padding: 18px;
+  border-top: 4px solid var(--accent);
+  background: linear-gradient(160deg, rgba(var(--tint),0.24), rgba(var(--tint),0.06));
+}
+.cook-name { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.cook-name h3, .week-food h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.cook-count { font: 800 42px/1 'JetBrains Mono', monospace; letter-spacing: -2px; margin-right: 4px; color: var(--text-primary); }
+.cook-bar { height: 8px; margin: 12px 0 6px; border-radius: 8px; background: rgba(var(--tint),0.25); overflow: hidden; }
+.cook-bar span { display: block; height: 100%; border-radius: 8px; background: var(--accent); animation: cook-fill 0.9s cubic-bezier(.2,.8,.2,1); }
+@keyframes cook-fill { from { width: 0; } }
+
 .food-amounts { list-style: none; margin: 0; padding: 0; }
 .food-amounts li {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 12px;
   padding: 6px 0;
   border-bottom: 1px solid var(--border);
   font-size: 14px;
 }
 .food-amounts strong { white-space: nowrap; }
-.cook-count { font: 800 24px 'JetBrains Mono', monospace; letter-spacing: -1px; color: var(--text-primary); }
+.cook-meal .food-amounts { padding: 8px 18px 12px; }
+.cook-meal .food-amounts li { padding: 9px 0; }
+.cook-meal .food-amounts li:last-child { border-bottom: 0; }
+.cook-meal .food-amounts strong {
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(var(--tint),0.18);
+  font: 700 13px 'JetBrains Mono', monospace;
+}
+.cook-card .cook-none { padding: 16px 18px; }
+.week-food p { margin: 2px 0 10px; font-size: 13px; color: var(--text-secondary); }
+.cook-card .cook-note { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); }
+.cook-note .bi { color: var(--gold); }
+
 @media (max-width: 600px) {
-  .cook-grid { grid-template-columns: 1fr; }
-  .cook-meal + .cook-meal { border-left: 0; border-top: 1px solid var(--border); }
+  .cook-grid { grid-template-columns: 1fr; padding: 14px; }
+  .cook-head { flex-wrap: wrap; }
+  .cook-head > div:nth-child(2) { flex: 1; }
+  .cook-head .btn-ghost { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cook-bar span { animation: none; }
+  .cook-meal, .cook-meal:hover { transition: none; transform: none; }
 }
 
 @media (max-width: 768px) {

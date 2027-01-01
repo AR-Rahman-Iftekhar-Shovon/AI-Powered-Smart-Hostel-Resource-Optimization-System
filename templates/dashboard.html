@@ -26,11 +26,14 @@
 {% include "_cooking_list.html" %}
 {% else %}
 <section class="card cook-card mb-4">
-  <div class="card-header">
-    <h2 class="card-title mb-0">Cooking list for tomorrow</h2>
-    <a href="{{ url_for('train_model') }}" class="btn-gold">Train the model</a>
+  <div class="cook-head">
+    <div class="cook-icon"><i class="bi bi-basket2-fill"></i></div>
+    <div>
+      <h2>Cooking list for tomorrow</h2>
+      <p>There is no forecast yet. Train the model to see how much to cook.</p>
+    </div>
+    <a href="{{ url_for('train_model') }}" class="btn-gold ms-auto">Train the model</a>
   </div>
-  <p class="cook-note">There is no forecast yet. Train the model to see how much to cook.</p>
 </section>
 {% endif %}
 

@@ -1,15 +1,27 @@
 <!-- ═══ COOKING LIST ═══ -->
 <section class="card cook-card mb-4">
-  <div class="card-header">
-    <h2 class="card-title mb-0">Cooking list for tomorrow, {{ tomorrow.day }}</h2>
-    <a href="{{ url_for('weekly_menu') }}" class="btn-ghost">Change the menu</a>
+  <div class="cook-head">
+    <div class="cook-icon"><i class="bi bi-basket2-fill"></i></div>
+    <div>
+      <h2>Cooking list for tomorrow</h2>
+      <p>{{ tomorrow.day }}{% if cooking_list %}, about <strong>{{ cooking_list|map(attribute=0)|sum(attribute='prediction') }} meals</strong> in total{% endif %}</p>
+    </div>
+    <a href="{{ url_for('weekly_menu') }}" class="btn-ghost"><i class="bi bi-pencil"></i> Change the menu</a>
   </div>
   {% if menu_loaded %}
   <div class="cook-grid">
     {% for meal, foods in cooking_list %}
-    <div class="cook-meal">
-      <h3>{{ meal.meal_type }}</h3>
-      <p>About <strong class="cook-count">{{ meal.prediction }}</strong> students</p>
+    {% set share = (meal.prediction / total_students * 100)|round|int if total_students else 0 %}
+    <div class="cook-meal cook-{{ meal.meal_type|lower }}">
+      <div class="cook-top">
+        <div class="cook-name">
+          <span class="cook-icon"><i class="bi bi-{{ {'Breakfast': 'sunrise', 'Lunch': 'sun', 'Dinner': 'moon-stars'}[meal.meal_type] }}-fill"></i></span>
+          <h3>{{ meal.meal_type }}</h3>
+        </div>
+        <p><strong class="cook-count">{{ meal.prediction }}</strong> students</p>
+        <div class="cook-bar" aria-hidden="true"><span style="width: {{ share }}%"></span></div>
+        <p class="cook-share">{{ share }}% of all {{ total_students }} students</p>
+      </div>
       {% if foods %}
       <ul class="food-amounts">
         {% for food in foods %}
@@ -17,17 +29,21 @@
         {% endfor %}
       </ul>
       {% else %}
-      <p>No food is chosen for this meal. Add it on the <a href="{{ url_for('weekly_menu') }}">weekly menu</a>.</p>
+      <p class="cook-none">No food is chosen for this meal. Add it on the <a href="{{ url_for('weekly_menu') }}">weekly menu</a>.</p>
       {% endif %}
     </div>
     {% endfor %}
   </div>
   <p class="cook-note">
-    Weights are before cooking and rounded up.
-    {% if metrics %}In tests on simulated data, the forecast was off by about {{ metrics.test_mae|round|int }} students on average, so keep a little extra ready.{% endif %}
+    <i class="bi bi-info-circle"></i>
+    <span>Weights are before cooking and rounded up.
+    {% if metrics %}In tests on simulated data, the forecast was off by about {{ metrics.test_mae|round|int }} students on average, so keep a little extra ready.{% endif %}</span>
   </p>
   {% else %}
-  <p class="cook-note">The weekly menu could not be loaded, so there is no cooking list.
-    Open the <a href="{{ url_for('weekly_menu') }}">weekly menu</a> to see what to do.</p>
+  <p class="cook-note">
+    <i class="bi bi-info-circle"></i>
+    <span>The weekly menu could not be loaded, so there is no cooking list.
+    Open the <a href="{{ url_for('weekly_menu') }}">weekly menu</a> to see what to do.</span>
+  </p>
   {% endif %}
 </section>

@@ -251,6 +251,7 @@ def dashboard():
         stats           = stats,
         tomorrow        = tomorrow,
         cooking_list    = cooking_list,
+        total_students  = stats['total_students'],
         menu_loaded     = menu is not None,
         chart_labels    = chart_labels,
         chart_actual    = chart_actual,
@@ -591,6 +592,7 @@ def attendance_delete(attendance_id):
 def predict():
     week_pred     = []
     cooking_list  = []
+    total_students = None
     weekly_food   = []
     menu          = None
     model_exists  = os.path.exists(MODEL_PATH)
@@ -618,6 +620,7 @@ def predict():
         tomorrow     = week_pred[0] if week_pred else None,
         week         = week_pred,
         cooking_list = cooking_list,
+        total_students = total_students,
         weekly_food  = weekly_food,
         menu_loaded  = menu is not None,
         model_exists = model_exists,
