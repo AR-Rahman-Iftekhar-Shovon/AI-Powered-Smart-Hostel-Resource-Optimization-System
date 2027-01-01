@@ -122,14 +122,22 @@ USE smart_hostel_db;
 
 #  *Step 4: Configure Database Connection*
 Edit `core/db_connection.py`:
-```python
-connection = mysql.connector.connect(
-    host='localhost',
-    database='smart_hostel_db',
-    user='your_username',      # Change this
-    password='your_password'   # Change this
-)
+
+1. Copy the example config file:
+```bash
+   cp core/config.py.example core/config.py
 ```
+
+2. Edit `core/config.py` and add your MySQL password:
+```python
+   DB_CONFIG = {
+       'host': 'localhost',
+       'database': 'smart_hostel_db',
+       'user': 'root',
+       'password': 'your_actual_password'  # ← Add your password
+   }
+```
+3. **IMPORTANT:** `config.py` is in `.gitignore` and will NOT be uploaded to GitHub.
 
 ---
 
