@@ -1,5 +1,5 @@
 import pandas as pd
-from core.db_connection import create_connection, close_connection
+from db_connection import create_connection, close_connection
 
 def fetch_attendance_data():
     """
