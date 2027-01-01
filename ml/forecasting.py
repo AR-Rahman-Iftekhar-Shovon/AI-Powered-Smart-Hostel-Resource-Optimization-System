@@ -10,6 +10,12 @@ import pandas as pd
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trained_model.pkl')
 MEAL_CODES = {'Breakfast': 0, 'Lunch': 1, 'Dinner': 2}
 FOOD_KG_PER_STUDENT = 0.25
+WEEKEND_DAYS = (4, 5)  # Friday and Saturday (0=Monday)
+
+
+def is_weekend(date_obj):
+    """True if the date falls on the hostel weekend."""
+    return date_obj.weekday() in WEEKEND_DAYS
 
 
 def load_model():
@@ -23,10 +29,9 @@ def load_model():
 def create_features(date_str, meal_type):
     """Build the model input for one meal on one date (YYYY-MM-DD)."""
     date_obj = datetime.strptime(date_str, '%Y-%m-%d')
-    day_of_week_num = date_obj.weekday()  # 0=Monday, 6=Sunday
     return {
-        'day_of_week_num': day_of_week_num,
-        'is_weekend': 1 if day_of_week_num >= 5 else 0,
+        'day_of_week_num': date_obj.weekday(),  # 0=Monday, 6=Sunday
+        'is_weekend': int(is_weekend(date_obj)),
         'month': date_obj.month,
         'day_of_month': date_obj.day,
         'meal_type_encoded': MEAL_CODES[meal_type],

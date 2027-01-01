@@ -1,6 +1,8 @@
 import os
 import pandas as pd
 
+from forecasting import is_weekend
+
 # Path setup
 current_dir = os.path.dirname(os.path.abspath(__file__))
 project_root = os.path.dirname(current_dir)
@@ -22,7 +24,7 @@ print("\n Creating new features...")
 
 # Time-based features
 df['day_of_week_num'] = df['date'].dt.dayofweek   # 0=Monday, 6=Sunday
-df['is_weekend'] = df['day_of_week_num'].apply(lambda x: 1 if x >= 5 else 0)
+df['is_weekend'] = df['date'].apply(is_weekend).astype(int)
 df['month'] = df['date'].dt.month                  # 1-12
 df['day_of_month'] = df['date'].dt.day             # 1-31
 df['is_month_start'] = df['day_of_month'].apply(lambda x: 1 if x <= 5 else 0)

@@ -224,7 +224,7 @@ def query_5_complete_attendance_report():
                 ELSE 'Absent'
             END as status,
             CASE 
-                WHEN DAYOFWEEK(da.date) IN (1, 7) THEN 'Weekend'
+                WHEN DAYOFWEEK(da.date) IN (6, 7) THEN 'Weekend'
                 ELSE 'Weekday'
             END as day_type
         FROM daily_attendance da

@@ -94,7 +94,7 @@ def generate_attendance(days=30):
             current_date = (start_date + timedelta(days=day)).date()
             day_of_week = current_date.weekday()
             
-            if day_of_week >= 5:
+            if day_of_week in (4, 5):  # Friday and Saturday
                 base_probability = 0.40
             else:
                 base_probability = 0.85

@@ -6,7 +6,7 @@ from mysql.connector import Error
 
 from core import db_connection
 from core.crud_operations import insert_student, get_all_students, count_students, update_student, delete_student
-from ml.forecasting import load_model, predict_meal
+from ml.forecasting import is_weekend, load_model, predict_meal
 
 
 def clear_screen():
@@ -741,13 +741,13 @@ def handle_predict_tomorrow():
         tomorrow = datetime.now() + timedelta(days=1)
         tomorrow_str = tomorrow.strftime('%Y-%m-%d')
         day_name = tomorrow.strftime('%A')
-        is_weekend = tomorrow.weekday() >= 5
+        weekend = is_weekend(tomorrow)
         
         print("\n" + "=" * 70)
         print("PREDICTION REQUEST:")
         print("-" * 70)
         print(f"  Date: {tomorrow_str} ({day_name})")
-        print(f"  Day Type: {'Weekend' if is_weekend else 'Weekday'}")
+        print(f"  Day Type: {'Weekend' if weekend else 'Weekday'}")
         
         # Ask for meal type
         print("\nSelect Meal Type:")
@@ -819,7 +819,7 @@ def handle_predict_tomorrow():
             
             print(f"\nMeal: {meal_name}")
             print(f"Date: {tomorrow_str} ({day_name})")
-            print(f"Day Type: {'Weekend' if is_weekend else 'Weekday'}")
+            print(f"Day Type: {'Weekend' if weekend else 'Weekday'}")
             print("\n" + "-" * 70)
             print(f"PREDICTED ATTENDANCE: {pred} students")
             print(f"RECOMMENDED FOOD: {food_kg:.2f} kg")
@@ -871,7 +871,7 @@ def handle_predict_tomorrow():
             # Decision factors
             print(f"\nPrediction Based On:")
             print(f"  - Day of week pattern ({day_name})")
-            print(f"  - Weekend/Weekday effect ({'Weekend' if is_weekend else 'Weekday'})")
+            print(f"  - Weekend/Weekday effect ({'Weekend' if weekend else 'Weekday'})")
             print(f"  - Month seasonality (Month {tomorrow.month})")
             print(f"  - Meal type preference ({meal_name})")
         

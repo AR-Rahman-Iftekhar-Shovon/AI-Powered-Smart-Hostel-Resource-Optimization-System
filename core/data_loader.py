@@ -20,7 +20,7 @@ def fetch_attendance_data():
             COUNT(CASE WHEN da.is_present = 1 THEN 1 END) as students_present,
             DAYNAME(da.date) as day_of_week,
             CASE 
-                WHEN DAYOFWEEK(da.date) IN (1, 7) THEN 1 
+                WHEN DAYOFWEEK(da.date) IN (6, 7) THEN 1 
                 ELSE 0 
             END as is_weekend
         FROM daily_attendance da
