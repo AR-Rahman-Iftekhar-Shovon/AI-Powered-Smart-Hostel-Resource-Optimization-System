@@ -132,41 +132,6 @@ def get_meal_attendance(Date, Meal_Type):
     finally:
         close_connection(connection)
 
-def get_student_by_id(student_id):
-    """
-    SELECT - Get specific student by ID
-    """
-    connection = create_connection()
-    if not connection:
-        return None
-    
-    try:
-        cursor = connection.cursor(dictionary=True)
-        # Try both lowercase and uppercase column names
-        query = """
-        SELECT * FROM students 
-        WHERE student_id = %s OR Student_ID = %s
-        """
-        cursor.execute(query, (student_id, student_id))
-        result = cursor.fetchone()
-        
-        if result:
-            print(f"Student found: {result.get('name') or result.get('Name')}")
-            # Normalize keys to lowercase
-            normalized = {k.lower(): v for k, v in result.items()}
-            return normalized
-        else:
-            print(f"No student found with ID: {student_id}")
-        
-        return result
-        
-    except Error as e:
-        print(f"Error fetching student: {e}")
-        return None
-    finally:
-        cursor.close()
-        close_connection(connection)
-
 def get_student_by_id(Student_ID):
     """
     SELECT - Get specific student by ID
