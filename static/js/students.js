@@ -51,18 +51,18 @@ function closeDeleteModal() {
 
 // ── SEARCH & FILTER
 function filterStudents() {
-  const search = document.getElementById('searchInput').value.toLowerCase();
+  const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const dept   = document.getElementById('deptFilter').value.toLowerCase();
   const rows   = document.querySelectorAll('.student-row');
   let visible  = 0;
 
   rows.forEach(row => {
     const name  = row.dataset.name;
-    const roll  = row.dataset.roll;
+    const room  = row.dataset.room;
     const rdept = row.dataset.dept;
 
-    const matchSearch = !search || name.includes(search) || roll.includes(search) || rdept.includes(search);
-    const matchDept   = !dept   || rdept.includes(dept);
+    const matchSearch = !search || name.includes(search) || room.includes(search) || rdept.includes(search);
+    const matchDept   = !dept   || rdept === dept;
 
     if (matchSearch && matchDept) {
       row.style.display = '';
