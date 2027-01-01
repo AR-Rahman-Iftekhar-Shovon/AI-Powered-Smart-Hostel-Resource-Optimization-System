@@ -201,7 +201,7 @@
         {% else %}
           <span class="badge-teal" style="font-size:9px;margin:4px 0;">Weekday</span>
         {% endif %}
-        <div class="day-pred">{{ day.predict }}</div>
+        <div class="day-pred">{{ day.prediction }}</div>
         <div class="day-pred-label">students</div>
         <div class="day-food">
           <i class="bi bi-basket2"></i> {{ day.food_kg }}kg
@@ -209,7 +209,7 @@
         <!-- Bar visual -->
         <div class="day-bar-wrap">
           <div class="day-bar"
-               style="height: {{ [((day.predict / 250) * 60)|int, 8]|max }}px;
+               style="height: {{ [((day.prediction / 250) * 60)|int, 8]|max }}px;
                       background: {% if day.is_weekend %}var(--danger){% else %}var(--gold){% endif %};">
           </div>
         </div>
@@ -218,7 +218,7 @@
     </div>
 
     <!-- Summary -->
-    {% set avg_pred = (week | map(attribute='predict') | sum / week|length)|round|int %}
+    {% set avg_pred = (week | map(attribute='prediction') | sum / week|length)|round|int %}
     {% set total_food = week | map(attribute='food_kg') | sum %}
 
     <div class="week-summary">
@@ -234,14 +234,14 @@
       <div class="ws-sep"></div>
       <div class="ws-item">
         <div class="ws-val mono" style="color:var(--success);">
-          {{ week | map(attribute='predict') | max }}
+          {{ week | map(attribute='prediction') | max }}
         </div>
         <div class="ws-label">Peak Day Attendance</div>
       </div>
       <div class="ws-sep"></div>
       <div class="ws-item">
         <div class="ws-val mono" style="color:var(--danger);">
-          {{ week | map(attribute='predict') | min }}
+          {{ week | map(attribute='prediction') | min }}
         </div>
         <div class="ws-label">Lowest Day Attendance</div>
       </div>

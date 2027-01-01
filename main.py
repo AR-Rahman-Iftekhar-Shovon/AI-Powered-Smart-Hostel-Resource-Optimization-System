@@ -5,7 +5,8 @@ from django import db
 from mysql.connector import Error
 
 from core import db_connection
-from core.crud_operations import insert_student, get_all_students, update_student, delete_student
+from core.crud_operations import insert_student, get_all_students, count_students, update_student, delete_student
+from ml.forecasting import load_model, predict_meal
 
 
 def clear_screen():
@@ -764,27 +765,14 @@ def handle_predict_tomorrow():
         
         meal_map = {'1': 'Breakfast', '2': 'Lunch', '3': 'Dinner'}
         
-        # Load model and predict
-        import pickle
-        
-        with open(model_path, 'rb') as f:
-            model = pickle.load(f)
-        
-        # Feature extraction function
-        def predict_meal(date_obj, meal_type):
-            day_of_week_num = date_obj.weekday()
-            is_weekend_val = 1 if day_of_week_num >= 5 else 0
-            month = date_obj.month
-            day_of_month = date_obj.day
-            
-            meal_encoding = {'Breakfast': 0, 'Lunch': 1, 'Dinner': 2}
-            meal_encoded = meal_encoding[meal_type]
-            
-            features = [[day_of_week_num, is_weekend_val, month, day_of_month, meal_encoded]]
-            prediction = model.predict(features)[0]
-            
-            return round(prediction)
-        
+        total_students = count_students()
+        if total_students is None:
+            print("\nCould not read the number of students from the database.")
+            pause()
+            return
+
+        model = load_model()
+
         print("\n" + "=" * 70)
         print("PREDICTION RESULTS:")
         print("=" * 70)
@@ -792,8 +780,8 @@ def handle_predict_tomorrow():
         if choice == '4':
             # All meals
             for meal_num, meal_name in meal_map.items():
-                pred = predict_meal(tomorrow, meal_name)
-                food_kg = pred * 0.25
+                forecast = predict_meal(model, tomorrow_str, meal_name, total_students)
+                pred, food_kg = forecast['prediction'], forecast['food_kg']
                 
                 print(f"\n{meal_name}:")
                 print(f"  Predicted Attendance: {pred} students")
@@ -826,8 +814,8 @@ def handle_predict_tomorrow():
         else:
             # Single meal
             meal_name = meal_map[choice]
-            pred = predict_meal(tomorrow, meal_name)
-            food_kg = pred * 0.25
+            forecast = predict_meal(model, tomorrow_str, meal_name, total_students)
+            pred, food_kg = forecast['prediction'], forecast['food_kg']
             
             print(f"\nMeal: {meal_name}")
             print(f"Date: {tomorrow_str} ({day_name})")
@@ -911,7 +899,7 @@ def handle_7day_forecast():
     
     try:
         import subprocess
-        result = subprocess.run(['python', 'ml/predict.py'], 
+        result = subprocess.run([sys.executable, 'ml/predict.py'], 
                               capture_output=False)
         if result.returncode == 0:
             print("\nForecast completed!")

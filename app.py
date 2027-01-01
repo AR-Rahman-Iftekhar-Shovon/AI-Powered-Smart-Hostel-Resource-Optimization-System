@@ -27,6 +27,7 @@ try:
     from core.crud_operations import (
         insert_student,
         get_all_students,
+        count_students,
         get_student_by_id,
         update_student,
         delete_student,
@@ -46,87 +47,17 @@ except Exception as e:
     DB_CONNECTED = False
 
 
+from ml.forecasting import MODEL_PATH, load_model, predict_meal, predict_next_days
+
+
 # ════════════════════════════════════════
 #  ML WRAPPER FUNCTIONS
-#  (predict.py & train_model.py have no
-#   callable functions — all module-level)
-#  So we wrap them here directly.
+#  (prediction lives in ml/forecasting.py;
+#   train_model.py runs on import, so
+#   training is wrapped here)
 # ════════════════════════════════════════
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-MODEL_PATH   = os.path.join(PROJECT_ROOT, 'ml', 'trained_model.pkl')
-
-def _load_model():
-    """Load trained model from pkl file"""
-    if not os.path.exists(MODEL_PATH):
-        return None
-    with open(MODEL_PATH, 'rb') as f:
-        return pickle.load(f)
-
-def _create_features(date_str, meal_type):
-    """Create feature dict from date and meal type — mirrors predict.py logic"""
-    date_obj        = datetime.strptime(date_str, '%Y-%m-%d')
-    day_of_week_num = date_obj.weekday()
-    is_weekend      = 1 if day_of_week_num >= 5 else 0
-    month           = date_obj.month
-    day_of_month    = date_obj.day
-    meal_mapping    = {'Breakfast': 0, 'Lunch': 1, 'Dinner': 2}
-    meal_encoded    = meal_mapping.get(meal_type, 1)
-
-    return {
-        'day_of_week_num' : day_of_week_num,
-        'is_weekend'      : is_weekend,
-        'month'           : month,
-        'day_of_month'    : day_of_month,
-        'meal_type_encoded': meal_encoded,
-    }, date_obj
-
-def predict_tomorrow():
-    """Predict attendance for tomorrow (Lunch)"""
-    model = _load_model()
-    if model is None:
-        return None
-
-    tomorrow     = datetime.now() + timedelta(days=1)
-    date_str     = tomorrow.strftime('%Y-%m-%d')
-    features, dt = _create_features(date_str, 'Lunch')
-    feature_df   = pd.DataFrame([features])
-    predict   = round(model.predict(feature_df)[0])
-    food_kg      = round(predict * 0.25, 2)
-
-    return {
-        'date'       : date_str,
-        'day'        : dt.strftime('%A'),
-        'is_weekend' : features['is_weekend'],
-        'prediction' : predict,
-        'food_kg'    : food_kg,
-    }
-
-def predict_next_7_days():
-    """Predict attendance for next 7 days (Lunch)"""
-    model = _load_model()
-    if model is None:
-        return []
-
-    results = []
-    for i in range(1, 8):
-        future_date  = datetime.now() + timedelta(days=i)
-        date_str     = future_date.strftime('%Y-%m-%d')
-        features, dt = _create_features(date_str, 'Lunch')
-        feature_df   = pd.DataFrame([features])
-        predict   = round(model.predict(feature_df)[0])
-        food_kg      = round(predict * 0.25, 2)
-
-        results.append({
-            'date'       : date_str,
-            'day'        : dt.strftime('%A'),
-            'is_weekend' : features['is_weekend'],
-            'predict'    : predict,
-            'prediction' : predict,
-            'food_kg'    : food_kg,
-        })
-
-    return results
 
 def run_train_model():
     """
@@ -312,12 +243,11 @@ def dashboard():
             chart_actual.append(int(r[1]))
 
         # Use ML model for predicted line if available
-        model = _load_model()
+        model = load_model()
         if model and chart_labels:
             for label in chart_labels:
-                feats, _ = _create_features(label, 'Lunch')
-                pred = round(model.predict(pd.DataFrame([feats]))[0])
-                chart_predicted.append(pred)
+                pred = predict_meal(model, label, 'Lunch', stats['total_students'])
+                chart_predicted.append(pred['prediction'])
         else:
             chart_predicted = chart_actual  # fallback
 
@@ -473,8 +403,12 @@ def predict():
 
     if model_exists:
         try:
-            tomorrow_pred = predict_tomorrow()
-            week_pred     = predict_next_7_days()
+            total_students = count_students()
+            if total_students is None:
+                flash('Could not read the number of students, so no forecast is available.', 'error')
+            else:
+                week_pred     = predict_next_days(load_model(), 'Lunch', total_students)
+                tomorrow_pred = week_pred[0]
         except Exception as e:
             flash(f'Predict error: {str(e)}', 'error')
     else:

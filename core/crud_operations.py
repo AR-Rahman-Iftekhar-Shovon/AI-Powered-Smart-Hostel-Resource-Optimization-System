@@ -189,6 +189,27 @@ def get_attendance_by_date(date):
         cursor.close()
         close_connection(connection)
 
+def count_students():
+    """
+    SELECT - Count all students. Returns None if the database cannot be read.
+    """
+    connection = create_connection()
+    if not connection:
+        return None
+
+    cursor = None
+    try:
+        cursor = connection.cursor()
+        cursor.execute("SELECT COUNT(*) FROM students")
+        return cursor.fetchone()[0]
+    except Error as e:
+        print(f"Error counting students: {e}")
+        return None
+    finally:
+        if cursor:
+            cursor.close()
+        close_connection(connection)
+
 # ==================== UPDATE OPERATIONS ====================
 
 def update_student(Student_ID, Name=None, Room_NO=None, Department=None):
