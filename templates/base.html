@@ -137,11 +137,11 @@
       <button type="button" class="topbar-btn" onclick="toggleTheme()" title="Switch theme" aria-label="Switch between light and dark theme">
         <i class="bi bi-moon-stars" id="themeIcon"></i>
       </button>
-      <a href="{{ url_for('system_status') }}" class="topbar-btn" title="System Status">
-        <i class="bi bi-bell"></i>
+      <a href="{{ url_for('system_status') }}" class="topbar-btn" title="System Status" aria-label="System Status">
+        <i class="bi bi-activity"></i>
       </a>
-      <a href="{{ url_for('logout') }}" class="topbar-btn" title="Logout">
-        <i class="bi bi-person-circle"></i>
+      <a href="{{ url_for('logout') }}" class="topbar-btn" title="Logout" aria-label="Logout">
+        <i class="bi bi-box-arrow-left"></i>
       </a>
     </div>
   </header>

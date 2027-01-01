@@ -406,6 +406,8 @@ body {
 /* ════════════════════════════════════════
    BUTTONS
 ════════════════════════════════════════ */
+.btn-gold, .btn-teal, .btn-ghost { text-decoration: none; }
+
 .btn-gold {
   background: linear-gradient(135deg, var(--gold), var(--gold-dark));
   color: #000;
