@@ -3,25 +3,6 @@
    Author: AR Rahman Iftekhar Shovon
 ═══════════════════════════════════════════ */
 
-// ── Theme Toggle
-const root = document.documentElement;
-const savedTheme = localStorage.getItem('theme') || 'dark';
-root.setAttribute('data-theme', savedTheme);
-updateThemeIcon(savedTheme);
-
-function toggleTheme() {
-  const current = root.getAttribute('data-theme');
-  const next = current === 'dark' ? 'light' : 'dark';
-  root.setAttribute('data-theme', next);
-  localStorage.setItem('theme', next);
-  updateThemeIcon(next);
-}
-
-function updateThemeIcon(theme) {
-  const icon = document.getElementById('themeIcon');
-  if (icon) icon.className = theme === 'dark' ? 'bi bi-sun' : 'bi bi-moon-stars';
-}
-
 // ── Sidebar Toggle (mobile)
 function toggleSidebar() {
   const sidebar = document.getElementById('sidebar');

@@ -26,11 +26,7 @@ document.getElementById('loginForm').addEventListener('submit', function () {
   loginBtn.disabled       = true;
 });
 
-// ── Apply saved theme on load (login page has no main.js theme apply)
 window.addEventListener('DOMContentLoaded', () => {
-  const saved = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', saved);
-
   // Trigger scroll animations manually (page is fully visible)
   setTimeout(() => {
     document.querySelectorAll(

@@ -14,7 +14,7 @@
   --success:      #4ADE80;
   --warning:      #FBBF24;
 
-  /* Dark Theme (default) */
+  /* Dark theme. The default is light: see static/js/theme.js */
   --bg-base:      #0F1117;
   --bg-surface:   #1A1D27;
   --bg-card:      #21242F;

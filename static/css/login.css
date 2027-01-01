@@ -166,6 +166,8 @@
   background: var(--bg-surface);
 }
 
+.login-theme { position: absolute; top: 20px; right: 20px; z-index: 2; }
+
 .login-card {
   width: 100%;
   max-width: 380px;

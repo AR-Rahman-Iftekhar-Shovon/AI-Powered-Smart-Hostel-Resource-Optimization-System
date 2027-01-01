@@ -4,10 +4,6 @@
 
 window.addEventListener('DOMContentLoaded', () => {
 
-  // ── Apply saved theme
-  const saved = localStorage.getItem('theme') || 'dark';
-  document.documentElement.setAttribute('data-theme', saved);
-
   // ── Scroll-triggered animations
   const targets = document.querySelectorAll(
     '.anim-fade-up, .anim-fade-down, .anim-fade-left, .anim-fade-right, .anim-zoom-in'
