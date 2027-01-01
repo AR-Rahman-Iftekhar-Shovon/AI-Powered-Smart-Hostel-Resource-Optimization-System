@@ -36,7 +36,7 @@ window.addEventListener('DOMContentLoaded', () => {
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0 });  // any visible part: a long table never shows a fixed share of itself
     animTargets.forEach(el => observer.observe(el));
   }
 
