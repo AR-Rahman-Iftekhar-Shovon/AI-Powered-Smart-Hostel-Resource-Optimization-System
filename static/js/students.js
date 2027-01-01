@@ -13,16 +13,17 @@ function closeAddModal() {
 }
 
 // ── EDIT MODAL
-function openEditModal(id, name, roll, dept, room) {
+function openEditModal(id, name, room, dept) {
   document.getElementById('editName').value = name;
-  document.getElementById('editRoll').value = roll;
   document.getElementById('editRoom').value = room;
 
-  // Set department dropdown
+  // Set department dropdown. Add the student's department if it is not listed,
+  // otherwise saving would silently change it to the first option.
   const deptSelect = document.getElementById('editDept');
-  for (let opt of deptSelect.options) {
-    if (opt.value === dept) { opt.selected = true; break; }
+  if (![...deptSelect.options].some(opt => opt.value === dept)) {
+    deptSelect.add(new Option(dept, dept));
   }
+  deptSelect.value = dept;
 
   // Set form action URL
   document.getElementById('editForm').action = `/students/update/${id}`;
