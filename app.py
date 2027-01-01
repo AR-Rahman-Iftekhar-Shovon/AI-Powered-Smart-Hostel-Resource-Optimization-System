@@ -162,11 +162,14 @@ def dashboard():
     stats = {
         'total_students'  : 0,
         'present_today'   : 0,
+        'today_recorded'  : False,
         'wastage_kg'      : None,
         'wastage_share'   : None,
         'attendance_rate' : 0.0,
     }
     tomorrow        = None
+    menu            = None
+    cooking_list    = []
     chart_labels    = []
     chart_actual    = []
     chart_predicted = []
@@ -180,11 +183,12 @@ def dashboard():
 
         today = datetime.now().strftime('%Y-%m-%d')
         cursor.execute("""
-            SELECT COUNT(DISTINCT Student_ID)
+            SELECT COUNT(DISTINCT CASE WHEN Is_Present = 1 THEN Student_ID END), COUNT(*)
             FROM daily_attendance
-            WHERE Date = %s AND Is_Present = 1
+            WHERE Date = %s
         """, (today,))
-        stats['present_today'] = cursor.fetchone()[0]
+        stats['present_today'], records_today = cursor.fetchone()
+        stats['today_recorded'] = records_today > 0
 
         if stats['total_students'] > 0:
             stats['attendance_rate'] = round(
@@ -229,6 +233,9 @@ def dashboard():
         if model:
             holidays = get_holidays()
             tomorrow = predict_tomorrow(model, stats['total_students'], holidays)
+            menu     = get_weekly_menu()
+            if menu is not None:
+                cooking_list = [(meal, food_needed([meal], menu)) for meal in tomorrow['meals']]
             for label in chart_labels:
                 pred = predict_meal(model, label, 'Lunch', stats['total_students'], holidays)
                 chart_predicted.append(pred['prediction'])
@@ -243,6 +250,8 @@ def dashboard():
         'dashboard.html',
         stats           = stats,
         tomorrow        = tomorrow,
+        cooking_list    = cooking_list,
+        menu_loaded     = menu is not None,
         chart_labels    = chart_labels,
         chart_actual    = chart_actual,
         chart_predicted = chart_predicted,

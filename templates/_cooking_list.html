@@ -1,0 +1,33 @@
+<!-- ═══ COOKING LIST ═══ -->
+<section class="card cook-card mb-4">
+  <div class="card-header">
+    <h2 class="card-title mb-0">Cooking list for tomorrow, {{ tomorrow.day }}</h2>
+    <a href="{{ url_for('weekly_menu') }}" class="btn-ghost">Change the menu</a>
+  </div>
+  {% if menu_loaded %}
+  <div class="cook-grid">
+    {% for meal, foods in cooking_list %}
+    <div class="cook-meal">
+      <h3>{{ meal.meal_type }}</h3>
+      <p>About <strong class="cook-count">{{ meal.prediction }}</strong> students</p>
+      {% if foods %}
+      <ul class="food-amounts">
+        {% for food in foods %}
+        <li><span>{{ food.name }}</span> <strong>{{ food.quantity }} {{ food.unit }}</strong></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No food is chosen for this meal. Add it on the <a href="{{ url_for('weekly_menu') }}">weekly menu</a>.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="cook-note">
+    Weights are before cooking and rounded up.
+    {% if metrics %}In tests on simulated data, the forecast was off by about {{ metrics.test_mae|round|int }} students on average, so keep a little extra ready.{% endif %}
+  </p>
+  {% else %}
+  <p class="cook-note">The weekly menu could not be loaded, so there is no cooking list.
+    Open the <a href="{{ url_for('weekly_menu') }}">weekly menu</a> to see what to do.</p>
+  {% endif %}
+</section>

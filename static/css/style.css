@@ -724,7 +724,35 @@ body {
 /* ════════════════════════════════════════
    RESPONSIVE
 ════════════════════════════════════════ */
+/* Cooking list */
+.cook-card, .week-food { color: var(--text-primary); }
+.cook-card:hover { transform: none; }
+.cook-card .card-header { gap: 12px; }
+.cook-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cook-meal { padding: 18px 20px; }
+.cook-meal + .cook-meal { border-left: 1px solid var(--border); }
+.cook-meal h3, .week-food h3 { margin: 0; font-size: 15px; font-weight: 700; }
+.cook-meal p, .week-food p, .cook-note { margin: 2px 0 10px; font-size: 13px; color: var(--text-secondary); }
+.cook-card .cook-note { margin: 0; padding: 12px 20px; border-top: 1px solid var(--border); }
+.cook-card p a { color: inherit; }
+.food-amounts { list-style: none; margin: 0; padding: 0; }
+.food-amounts li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+.food-amounts strong { white-space: nowrap; }
+.cook-count { font: 800 24px 'JetBrains Mono', monospace; letter-spacing: -1px; color: var(--text-primary); }
+@media (max-width: 600px) {
+  .cook-grid { grid-template-columns: 1fr; }
+  .cook-meal + .cook-meal { border-left: 0; border-top: 1px solid var(--border); }
+}
+
 @media (max-width: 768px) {
+  .page-header.d-flex { flex-wrap: wrap; gap: 14px; }
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }
   .sidebar-overlay.show { display: block; }

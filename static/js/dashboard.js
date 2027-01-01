@@ -56,7 +56,9 @@ window.addEventListener('DOMContentLoaded', () => {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        layout: { padding: { right: 16 } },
         plugins: {
           legend: { position: 'top' },
           tooltip: {
@@ -107,6 +109,7 @@ window.addEventListener('DOMContentLoaded', () => {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         cutout: '72%',
         plugins: {
           legend: { position: 'bottom' },

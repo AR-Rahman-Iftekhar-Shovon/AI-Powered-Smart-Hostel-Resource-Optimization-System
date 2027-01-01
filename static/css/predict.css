@@ -31,27 +31,7 @@
 .alert-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
 .alert-desc  { font-size: 13px; color: var(--text-secondary); line-height: 1.6; }
 
-/* Cooking list */
-.cook-card, .week-food { color: var(--text-primary); }
-.cook-card:hover { transform: none; }
-.cook-card .card-header { gap: 12px; }
-.cook-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.cook-meal { padding: 18px 20px; }
-.cook-meal + .cook-meal { border-left: 1px solid var(--border); }
-.cook-meal h3, .week-food h3 { margin: 0; font-size: 15px; font-weight: 700; }
-.cook-meal p, .week-food p, .cook-note { margin: 2px 0 10px; font-size: 13px; color: var(--text-secondary); }
-.cook-card .cook-note { margin: 0; padding: 12px 20px; border-top: 1px solid var(--border); }
-.cook-card p a { color: inherit; }
-.food-amounts { list-style: none; margin: 0; padding: 0; }
-.food-amounts li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 6px 0;
-  border-bottom: 1px solid var(--border);
-  font-size: 14px;
-}
-.food-amounts strong { white-space: nowrap; }
+/* Food for the week */
 .week-food { margin-top: 28px; }
 .week-food .food-amounts { columns: 3; column-gap: 36px; }
 .week-food li { break-inside: avoid; }
@@ -268,8 +248,6 @@
   .week-grid { grid-template-columns: repeat(4, 1fr); }
 }
 @media (max-width:600px) {
-  .cook-grid { grid-template-columns: 1fr; }
-  .cook-meal + .cook-meal { border-left: 0; border-top: 1px solid var(--border); }
   .week-food .food-amounts { columns: 1; }
   .week-grid { grid-template-columns: repeat(2, 1fr); }
   .tomorrow-content { flex-direction: column; }

@@ -22,11 +22,23 @@
   </div>
 </div>
 
+{% if tomorrow %}
+{% include "_cooking_list.html" %}
+{% else %}
+<section class="card cook-card mb-4">
+  <div class="card-header">
+    <h2 class="card-title mb-0">Cooking list for tomorrow</h2>
+    <a href="{{ url_for('train_model') }}" class="btn-gold">Train the model</a>
+  </div>
+  <p class="cook-note">There is no forecast yet. Train the model to see how much to cook.</p>
+</section>
+{% endif %}
+
 <!-- ═══ STAT CARDS ═══ -->
 <div class="row g-3 mb-4">
 
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card gold anim-fade-up delay-1">
+    <div class="h-100 stat-card gold anim-fade-up delay-1">
       <div class="stat-icon gold"><i class="bi bi-people-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Total Students</div>
@@ -39,20 +51,25 @@
   </div>
 
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card teal anim-fade-up delay-2">
+    <div class="h-100 stat-card teal anim-fade-up delay-2">
       <div class="stat-icon teal"><i class="bi bi-person-check-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Present Today</div>
+        {% if stats.today_recorded %}
         <div class="stat-value" data-target="{{ stats.present_today }}">0</div>
         <div class="stat-change up">
           <i class="bi bi-arrow-up-short"></i> {{ stats.attendance_rate }}% rate
         </div>
+        {% else %}
+        <div class="stat-value">–</div>
+        <div class="stat-change">Not recorded yet</div>
+        {% endif %}
       </div>
     </div>
   </div>
 
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card green anim-fade-up delay-3">
+    <div class="h-100 stat-card green anim-fade-up delay-3">
       <div class="stat-icon green"><i class="bi bi-cpu-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Meals Needed Tomorrow</div>
@@ -70,7 +87,7 @@
   </div>
 
   <div class="col-xl-3 col-md-6">
-    <div class="stat-card red anim-fade-up delay-4">
+    <div class="h-100 stat-card red anim-fade-up delay-4">
       <div class="stat-icon red"><i class="bi bi-exclamation-triangle-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Avg Wastage</div>
@@ -92,7 +109,7 @@
 
   <!-- Main Chart — Actual vs Predicted -->
   <div class="col-xl-8">
-    <div class="card anim-fade-up delay-2">
+    <div class="card h-100 anim-fade-up delay-2">
       <div class="card-header">
         <div class="card-title">
           <i class="bi bi-graph-up text-gold me-2"></i>
@@ -102,7 +119,7 @@
       </div>
       <div class="card-body">
         {% if chart_labels %}
-        <canvas id="mainChart" height="100"></canvas>
+        <div class="chart-box"><canvas id="mainChart"></canvas></div>
         {% else %}
         <div class="empty-state">
           <div class="empty-title">No attendance yet</div>
@@ -115,7 +132,7 @@
 
   <!-- Attendance donut -->
   <div class="col-xl-4">
-    <div class="card anim-fade-up delay-3">
+    <div class="card h-100 anim-fade-up delay-3">
       <div class="card-header">
         <div class="card-title">
           <i class="bi bi-pie-chart text-teal me-2"></i>
@@ -123,7 +140,8 @@
         </div>
       </div>
       <div class="card-body d-flex flex-column align-items-center justify-content-center">
-        <canvas id="attendanceChart" height="180"></canvas>
+        {% if stats.today_recorded %}
+        <div class="donut-box"><canvas id="attendanceChart"></canvas></div>
         <div class="d-flex gap-3 mt-3">
           <div class="text-center">
             <div class="mono text-gold" style="font-size:20px;font-weight:800;">
@@ -139,6 +157,13 @@
             <div style="font-size:11px;color:var(--text-muted);">Absent</div>
           </div>
         </div>
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-title">No meal recorded today</div>
+          <div class="empty-desc">Tick who ate to see today's attendance.</div>
+          <a href="{{ url_for('meal_attendance') }}" class="btn-gold mt-3">Record a meal</a>
+        </div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -150,7 +175,7 @@
 
   <!-- Quick Actions -->
   <div class="col-xl-4">
-    <div class="card anim-fade-up delay-2">
+    <div class="card h-100 anim-fade-up delay-2">
       <div class="card-header">
         <div class="card-title">
           <i class="bi bi-lightning-charge text-gold me-2"></i>
@@ -196,7 +221,7 @@
 
   <!-- System Status -->
   <div class="col-xl-4">
-    <div class="card anim-fade-up delay-3">
+    <div class="card h-100 anim-fade-up delay-3">
       <div class="card-header">
         <div class="card-title">
           <i class="bi bi-activity text-teal me-2"></i>
@@ -235,7 +260,7 @@
 
   <!-- AI Insight -->
   <div class="col-xl-4">
-    <div class="card anim-fade-up delay-4" style="border-color:rgba(245,166,35,0.2);">
+    <div class="card h-100 anim-fade-up delay-4" style="border-color:rgba(245,166,35,0.2);">
       <div class="card-header">
         <div class="card-title">
           <i class="bi bi-stars text-gold me-2"></i>
@@ -249,16 +274,11 @@
           <div class="ai-insight-text">
             {% if tomorrow %}
               Tomorrow is {{ tomorrow.day }}{% if tomorrow.is_holiday %}, a public holiday{% elif tomorrow.is_weekend %}, a weekend day{% endif %}.
-              Cook for about
-              {% for meal in tomorrow.meals -%}
-              <span class="text-teal mono">{{ meal.prediction }}</span> students at {{ meal.meal_type|lower }}
-              {%- if loop.revindex > 2 %}, {% elif loop.revindex == 2 %} and {% endif %}
-              {%- endfor %}.
+              The forecast is <span class="text-teal mono">{{ tomorrow.total }}</span> meals
+              for {{ stats.total_students }} students over the whole day.
               {% if tomorrow.is_holiday or tomorrow.is_weekend %}
                 Fewer students usually eat on {{ 'holidays' if tomorrow.is_holiday else 'weekends' }}.
               {% endif %}
-              <br/><br/>
-              <a href="{{ url_for('predict') }}" class="text-gold">See tomorrow's cooking list</a>
               {% if stats.wastage_share is not none %}
                 <br/><br/>
                 In the last 7 days, <span class="text-gold mono">{{ stats.wastage_share }}%</span>
