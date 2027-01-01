@@ -1,25 +1,14 @@
 import pandas as pd
-import mysql.connector
 from mysql.connector import Error
 import os
 
-def get_db_connection():
-    try:
-        connection = mysql.connector.connect(
-            host='localhost',
-            database='smart_hostel_db',
-            user='root',
-            password='Shovon@21'
-        )
-        if connection.is_connected():
-            print("Connected to MySQL")
-            return connection
-    except Error as e:
-        print(f"Error: {e}")
-        return None
+try:
+    from core.db_connection import create_connection
+except ModuleNotFoundError:
+    from db_connection import create_connection
 
 def load_attendance_to_dataframe():
-    connection = get_db_connection()
+    connection = create_connection()
     if connection is None:
         return None
     
@@ -59,5 +48,10 @@ def load_attendance_to_dataframe():
             connection.close()
             print("Connection closed")
 
-if __name__ == "__main__":
+def main():
+    """Main function to load data"""
     df = load_attendance_to_dataframe()
+    return df
+
+if __name__ == "__main__":
+    main()

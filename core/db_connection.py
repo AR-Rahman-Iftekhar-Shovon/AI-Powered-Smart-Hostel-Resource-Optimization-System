@@ -1,21 +1,26 @@
 import mysql.connector
 from mysql.connector import Error
 
+try:
+    from core.config import DB_CONFIG
+except ModuleNotFoundError:
+    try:
+        from config import DB_CONFIG
+    except ModuleNotFoundError:
+        DB_CONFIG = None
+
 def create_connection():
     """
     Create a database connection to MySQL
     Returns connection object if successful, None otherwise
     """
+    if DB_CONFIG is None:
+        print("core/config.py not found!")
+        print("Copy core/config.py.example to core/config.py and add your MySQL password")
+        return None
+
     try:
-        try:
-            from core.config import DB_CONFIG
-            connection = mysql.connector.connect(**DB_CONFIG)
-        except ImportError:
-            # If config.py doesn't exist, use manual input
-            print("config.py not found!")
-            print("Please create core/config.py with your database credentials")
-            print("See README.md for instructions")
-            return None
+        connection = mysql.connector.connect(**DB_CONFIG)
         
         if connection.is_connected():
             print("Successfully connected to MySQL database")
