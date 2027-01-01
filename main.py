@@ -7,6 +7,7 @@ from mysql.connector import Error
 from core import db_connection
 from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student
 from core.menu_operations import food_needed, get_weekly_menu
+from core.validation import parse_attendance_date
 from ml.forecasting import is_weekend, load_metrics, load_model, predict_meal
 
 
@@ -238,15 +239,20 @@ def handle_record_attendance():
     print("          RECORD DAILY ATTENDANCE")
     print("="*60)
     
+    connection = None
     try:
         # 1. Date selection
-        from datetime import datetime, timedelta
-        connection = db_connection.create_connection()
+        from datetime import datetime
         today = datetime.now().strftime("%Y-%m-%d")
         print(f"\nToday's date is: {today}")
         date_input = input(f"Enter date (YYYY-MM-DD) or press Enter for today: ").strip()
         
-        selected_date = date_input if date_input else today
+        try:
+            selected_date = parse_attendance_date(date_input or today)
+        except ValueError as e:
+            print(f"\n{e}")
+            input("\nPress Enter to continue...")
+            return
         
         # 2. Meal type selection
         print("\nSelect Meal Type:")
@@ -311,8 +317,7 @@ def handle_record_attendance():
     except Exception as e:
         print(f"\nError occurred: {e}")
     finally:
-        if 'connection' in locals() and connection.is_connected():
-            cursor.close()
+        if connection and connection.is_connected():
             connection.close()
     
     input("\nPress Enter to return to Main Menu...")

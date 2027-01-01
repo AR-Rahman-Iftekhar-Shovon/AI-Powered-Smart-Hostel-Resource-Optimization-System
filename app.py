@@ -50,6 +50,7 @@ except Exception as e:
 from core.menu_operations import (
     DAYS, add_menu_item, delete_menu_item, food_needed, get_menu_items, get_weekly_menu, set_meal, update_menu_item
 )
+from core.validation import parse_attendance_date
 from ml.forecasting import MEAL_TYPES, MODEL_PATH, load_metrics, load_model, predict_meal, predict_next_days, predict_tomorrow
 from ml.pipeline import ExportError, retrain
 
@@ -420,23 +421,15 @@ def read_attendance_form():
     student_id = request.form.get('student_id', type=int)
     meal_type  = request.form.get('meal_type')
     is_present = request.form.get('is_present')
-    today      = datetime.now().date()
-    try:
-        date = datetime.strptime(request.form.get('date', ''), '%Y-%m-%d').date()
-    except ValueError:
-        raise ValueError('Choose a valid date.') from None
+    date       = parse_attendance_date(request.form.get('date', ''))
 
-    if date > today:
-        raise ValueError('Attendance cannot be recorded for a future date.')
-    if date < today - timedelta(days=365):
-        raise ValueError('The date is more than a year ago. Check the year.')
     if meal_type not in MEAL_TYPES:
         raise ValueError('Choose breakfast, lunch or dinner.')
     if is_present not in ('0', '1'):
         raise ValueError('Choose present or absent.')
     if student_id is None or not get_student_by_id(student_id):
         raise ValueError('This student was not found. Choose a student from the list.')
-    return student_id, date.isoformat(), meal_type, int(is_present)
+    return student_id, date, meal_type, int(is_present)
 
 
 @app.route('/attendance')
