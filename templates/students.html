@@ -102,20 +102,18 @@
                 <div class="d-flex gap-2">
                   <button class="action-btn edit"
                     title="Edit"
-                    onclick="openEditModal(
-                      {{ s['Student_ID'] }},
-                      '{{ s['Name']|replace("'", "\\'") }}',
-                      '{{ s['Room_NO'] }}',
-                      '{{ s['Department'] }}'
-                    )">
+                    data-id="{{ s['Student_ID'] }}"
+                    data-name="{{ s['Name'] }}"
+                    data-room="{{ s['Room_NO'] }}"
+                    data-dept="{{ s['Department'] }}"
+                    onclick="openEditModal(this)">
                     <i class="bi bi-pencil"></i>
                   </button>
                   <button class="action-btn delete"
                     title="Delete"
-                    onclick="confirmDelete(
-                      {{ s['Student_ID'] }},
-                      '{{ s['Name']|replace("'", "\\'") }}'
-                    )">
+                    data-id="{{ s['Student_ID'] }}"
+                    data-name="{{ s['Name'] }}"
+                    onclick="confirmDelete(this)">
                     <i class="bi bi-trash"></i>
                   </button>
                 </div>

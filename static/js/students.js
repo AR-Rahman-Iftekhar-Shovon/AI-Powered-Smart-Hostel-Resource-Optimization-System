@@ -13,7 +13,8 @@ function closeAddModal() {
 }
 
 // ── EDIT MODAL
-function openEditModal(id, name, room, dept) {
+function openEditModal(button) {
+  const { id, name, room, dept } = button.dataset;
   document.getElementById('editName').value = name;
   document.getElementById('editRoom').value = room;
 
@@ -37,7 +38,8 @@ function closeEditModal() {
 }
 
 // ── DELETE MODAL
-function confirmDelete(id, name) {
+function confirmDelete(button) {
+  const { id, name } = button.dataset;
   document.getElementById('deleteDesc').textContent =
     `Are you sure you want to delete "${name}"? This cannot be undone.`;
   document.getElementById('deleteForm').action = `/students/delete/${id}`;
