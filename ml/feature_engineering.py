@@ -11,14 +11,14 @@ print("FEATURE ENGINEERING")
 print("="*60)
 
 # Load data
-print(f"\n📂 Loading data from: {data_path}")
+print(f"\n Loading data from: {data_path}")
 df = pd.read_csv(data_path)
-print(f"✅ Loaded {len(df)} records")
+print(f" Loaded {len(df)} records")
 
 # Convert date column to datetime
 df['date'] = pd.to_datetime(df['date'])
 
-print("\n🔧 Creating new features...")
+print("\n Creating new features...")
 
 # Time-based features
 df['day_of_week_num'] = df['date'].dt.dayofweek   # 0=Monday, 6=Sunday
@@ -37,7 +37,7 @@ meal_mapping = {
 df['meal_type_encoded'] = df['meal_type'].map(meal_mapping)
 
 # Display created features
-print("\n✅ Features created:")
+print("\n Features created:")
 new_features = [
     'day_of_week_num', 
     'is_weekend', 
@@ -51,16 +51,16 @@ for feature in new_features:
     print(f"   • {feature}")
 
 # Show sample with new features
-print("\n📊 Sample data with new features:")
+print("\n Sample data with new features:")
 print(df[['date', 'meal_type', 'actual_attended'] + new_features].head(10))
 
 # Save feature-ready dataset
 output_path = os.path.join(project_root, 'data', 'attendance_features.csv')
 df.to_csv(output_path, index=False)
 
-print(f"\n💾 Saved to: {output_path}")
-print(f"✅ Total columns: {len(df.columns)}")
-print(f"✅ Total records: {len(df)}")
+print(f"\n Saved to: {output_path}")
+print(f" Total columns: {len(df.columns)}")
+print(f" Total records: {len(df)}")
 print("\n" + "="*60)
 print("             Feature engineering complete!")
 print("="*60)

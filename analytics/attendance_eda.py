@@ -7,7 +7,7 @@ project_root = os.path.dirname(current_dir)
 data_path = os.path.join(project_root, 'data', 'attendance_summary.csv')
 
 # Load attendance summary data
-print("📂 Loading data from:", data_path)
+print(" Loading data from:", data_path)
 df = pd.read_csv(data_path)
 
 print("\n========== DATASET OVERVIEW ==========")
@@ -24,11 +24,11 @@ min_attendance = df['actual_attended'].min()
 std_attendance = df['actual_attended'].std()
 
 print("\n========== KEY STATISTICS ==========")
-print(f"📊 Total Records: {total_records}")
-print(f"📈 Average Attendance: {average_attendance:.2f}")
-print(f"🔼 Maximum Attendance: {max_attendance}")
-print(f"🔽 Minimum Attendance: {min_attendance}")
-print(f"📉 Standard Deviation: {std_attendance:.2f}")
+print(f" Total Records: {total_records}")
+print(f" Average Attendance: {average_attendance:.2f}")
+print(f" Maximum Attendance: {max_attendance}")
+print(f" Minimum Attendance: {min_attendance}")
+print(f" Standard Deviation: {std_attendance:.2f}")
 
 # Meal-wise average attendance
 print("\n========== MEAL-WISE AVERAGE ATTENDANCE ==========")
@@ -107,7 +107,7 @@ else:
 
 print("\nStatistical EDA Stage-1 Complete!")
 print("=" * 60)
-print("📌 Key Findings Summary:")
+print("  Key Findings Summary:")
 print(f"   • Dataset has {len(df)} records")
 print(f"   • Average attendance: {df['actual_attended'].mean():.2f}")
 print(f"   • Attendance varies by ±{df['actual_attended'].std():.2f}")

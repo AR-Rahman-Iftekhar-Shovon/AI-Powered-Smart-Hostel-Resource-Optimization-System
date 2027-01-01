@@ -76,7 +76,7 @@ print("                    MAKE A PREDICTION")
 print("="*60)
 
 # Example 1: Predict for specific date
-print("\n📅 Example Prediction 1:")
+print("\n Example Prediction 1:")
 date1 = "2026-01-25"
 meal1 = "Lunch"
 
@@ -90,7 +90,7 @@ print(f"\n                  PREDICTED ATTENDANCE: {pred1} students")
 
 # Example 2: Weekend prediction
 print("\n" + "-"*60)
-print("\n📅 Example Prediction 2:")
+print("\n Example Prediction 2:")
 date2 = "2026-01-26"
 meal2 = "Dinner"
 
