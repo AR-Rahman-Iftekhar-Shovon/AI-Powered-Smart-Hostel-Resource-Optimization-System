@@ -1,0 +1,131 @@
+/* ═══════════════════════════════════════════
+   REPORTS PAGE JAVASCRIPT
+═══════════════════════════════════════════ */
+
+// ── Tab switching
+function showTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(t => t.style.display = 'none');
+  document.querySelectorAll('.report-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).style.display = 'block';
+  btn.classList.add('active');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+
+  Chart.defaults.color       = '#8B8FA8';
+  Chart.defaults.font.family = "'Sora', sans-serif";
+  Chart.defaults.font.size   = 12;
+
+  const muted = 'rgba(139,143,168,0.1)';
+
+  // ── Attendance Summary Bar Chart (Top 10)
+  const attCtx = document.getElementById('attendanceSummaryChart');
+  if (attCtx && attendanceSummaryData.length > 0) {
+    const top10    = attendanceSummaryData.slice(0, 10);
+    const labels   = top10.map(r => r.name.split(' ')[0]);
+    const present  = top10.map(r => r.meals_present);
+    const absent   = top10.map(r => r.meals_absent);
+
+    new Chart(attCtx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Present',
+            data: present,
+            backgroundColor: 'rgba(245,166,35,0.75)',
+            borderColor: '#F5A623',
+            borderWidth: 1.5,
+            borderRadius: 6,
+          },
+          {
+            label: 'Absent',
+            data: absent,
+            backgroundColor: 'rgba(255,107,107,0.5)',
+            borderColor: '#FF6B6B',
+            borderWidth: 1.5,
+            borderRadius: 6,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: {
+            backgroundColor: '#21242F',
+            borderColor: 'rgba(255,255,255,0.07)',
+            borderWidth: 1,
+            padding: 10,
+          }
+        },
+        scales: {
+          x: { grid: { color: muted }, ticks: { color: '#555870' } },
+          y: { grid: { color: muted }, ticks: { color: '#555870' }, stacked: false }
+        }
+      }
+    });
+  }
+
+  // ── Meal-wise Chart
+  const mealCtx = document.getElementById('mealChart');
+  if (mealCtx && mealWiseData.length > 0) {
+    const labels  = mealWiseData.map(r => r.meal_type);
+    const present = mealWiseData.map(r => r.total_present);
+    const pct     = mealWiseData.map(r => parseFloat(r.attendance_percentage).toFixed(1));
+
+    new Chart(mealCtx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          {
+            label: 'Total Present',
+            data: present,
+            backgroundColor: [
+              'rgba(251,191,36,0.75)',
+              'rgba(245,166,35,0.75)',
+              'rgba(167,139,250,0.75)',
+            ],
+            borderColor: ['#FBBF24', '#F5A623', '#a78bfa'],
+            borderWidth: 2,
+            borderRadius: 8,
+            yAxisID: 'y',
+          },
+          {
+            label: 'Attendance %',
+            data: pct,
+            type: 'line',
+            borderColor: '#2DD4BF',
+            backgroundColor: 'rgba(45,212,191,0.06)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#2DD4BF',
+            pointRadius: 6,
+            tension: 0.4,
+            fill: true,
+            yAxisID: 'y2',
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: { position: 'top' },
+          tooltip: {
+            backgroundColor: '#21242F',
+            borderColor: 'rgba(255,255,255,0.07)',
+            borderWidth: 1,
+            padding: 10,
+          }
+        },
+        scales: {
+          y:  { position: 'left',  grid: { color: muted }, ticks: { color: '#555870' }, title: { display: true, text: 'Students', color: '#555870' } },
+          y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#2DD4BF' }, title: { display: true, text: 'Percentage %', color: '#2DD4BF' } },
+          x:  { grid: { color: muted }, ticks: { color: '#555870' } }
+        }
+      }
+    });
+  }
+
+});

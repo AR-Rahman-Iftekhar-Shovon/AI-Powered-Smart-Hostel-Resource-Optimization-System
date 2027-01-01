@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Students{% endblock %}
+{% block page_title %}Student Management{% endblock %}
+{% block page_subtitle %}Add, view, update and delete student records{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/students.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h1>Student <span class="text-gold">Management</span></h1>
+    <p>Total {{ students|length }} student(s) registered in the hostel.</p>
+  </div>
+  <button class="btn-gold" onclick="openAddModal()">
+    <i class="bi bi-person-plus"></i> Add Student
+  </button>
+</div>
+
+<!-- ═══ SEARCH & FILTER ═══ -->
+<div class="card mb-4 anim-fade-up">
+  <div class="card-body" style="padding:14px 20px;">
+    <div class="d-flex gap-3 align-items-center flex-wrap">
+      <div class="search-wrap">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" id="searchInput" class="form-control search-input"
+               placeholder="Search by name, room or department..."
+               oninput="filterStudents()"/>
+      </div>
+      <select class="form-select" id="deptFilter" onchange="filterStudents()"
+              style="width:200px;">
+        <option value="">All Departments</option>
+        {% set depts = [] %}
+        {% for s in students %}
+          {% if s['Department'] not in depts %}
+            {% set _ = depts.append(s['Department']) %}
+            <option value="{{ s['Department'] }}">{{ s['Department'] }}</option>
+          {% endif %}
+        {% endfor %}
+      </select>
+      <div class="ms-auto">
+        <span class="text-muted-c" style="font-size:12px;" id="countLabel">
+          Showing {{ students|length }} students
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TABLE ═══ -->
+<div class="card anim-fade-up delay-1">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="bi bi-people text-gold me-2"></i> All Students
+    </div>
+    <span class="badge-gold">{{ students|length }} Records</span>
+  </div>
+  <div class="card-body" style="padding:0;">
+    <div class="table-responsive">
+      <table class="table-custom" id="studentsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Room No</th>
+            <th>Department</th>
+            <th>Join Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="studentsBody">
+          {% if students %}
+            {% for s in students %}
+            <tr class="student-row"
+                data-name="{{ s['Name']|lower }}"
+                data-room="{{ s['Room_NO']|lower }}"
+                data-dept="{{ s['Department']|lower }}">
+
+              <td class="mono text-muted-c">{{ loop.index }}</td>
+
+              <td>
+                <div class="student-info">
+                  <div class="student-avatar">{{ s['Name'][0]|upper }}</div>
+                  <div>
+                    <div class="student-name">{{ s['Name'] }}</div>
+                    <div class="student-meta">ID: {{ s['Student_ID'] }}</div>
+                  </div>
+                </div>
+              </td>
+
+              <td><span class="badge-teal">{{ s['Room_NO'] }}</span></td>
+              <td><span class="badge-gold">{{ s['Department'] }}</span></td>
+              <td class="mono" style="font-size:12px;color:var(--text-muted);">
+                {{ s['Join_Date'] }}
+              </td>
+
+              <td>
+                <div class="d-flex gap-2">
+                  <button class="action-btn edit"
+                    title="Edit"
+                    onclick="openEditModal(
+                      {{ s['Student_ID'] }},
+                      '{{ s['Name']|replace("'", "\\'") }}',
+                      '{{ s['Room_NO'] }}',
+                      '{{ s['Department'] }}'
+                    )">
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button class="action-btn delete"
+                    title="Delete"
+                    onclick="confirmDelete(
+                      {{ s['Student_ID'] }},
+                      '{{ s['Name']|replace("'", "\\'") }}'
+                    )">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </td>
+
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <div class="empty-icon">👥</div>
+                  <div class="empty-title">No Students Found</div>
+                  <div class="empty-desc">Add your first student to get started.</div>
+                  <button class="btn-gold mt-3" onclick="openAddModal()">
+                    <i class="bi bi-person-plus"></i> Add Student
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ ADD MODAL ═══ -->
+<div class="modal-overlay" id="addModalOverlay" onclick="closeAddModal()"></div>
+<div class="side-modal" id="addModal">
+  <div class="side-modal-header">
+    <div>
+      <div class="side-modal-title">Add New Student</div>
+      <div class="side-modal-sub">Fill in the student details</div>
+    </div>
+    <button class="modal-close" onclick="closeAddModal()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <form method="POST" action="{{ url_for('student_add') }}" class="side-modal-body">
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" name="name" class="form-control"
+             placeholder="e.g. Rahim Uddin" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Room Number</label>
+      <input type="text" name="room_no" class="form-control"
+             placeholder="e.g. 10101" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select" required>
+        <option value="">Select Department</option>
+        <option value="CSE">CSE</option>
+        <option value="EEE">EEE</option>
+        <option value="ME">ME</option>
+        <option value="CE">CE</option>
+        <option value="BBA">BBA</option>
+        <option value="ENG">ENG</option>
+        <option value="LAW">LAW</option>
+        <option value="SWE">SWE</option>
+        <option value="ARCH">ARCH</option>
+        <option value="CHEM">CHEM</option>
+      </select>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn-gold flex-fill justify-content-center">
+        <i class="bi bi-check-circle"></i> Save Student
+      </button>
+      <button type="button" class="btn-ghost" onclick="closeAddModal()">Cancel</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══ EDIT MODAL ═══ -->
+<div class="modal-overlay" id="editModalOverlay" onclick="closeEditModal()"></div>
+<div class="side-modal" id="editModal">
+  <div class="side-modal-header">
+    <div>
+      <div class="side-modal-title">Edit Student</div>
+      <div class="side-modal-sub">Update student information</div>
+    </div>
+    <button class="modal-close" onclick="closeEditModal()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+  <form method="POST" id="editForm" class="side-modal-body">
+    <div class="form-group">
+      <label class="form-label">Full Name</label>
+      <input type="text" name="name" id="editName" class="form-control" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Room Number</label>
+      <input type="text" name="room_no" id="editRoom" class="form-control" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Department</label>
+      <select name="department" id="editDept" class="form-select" required>
+        <option value="CSE">CSE</option>
+        <option value="EEE">EEE</option>
+        <option value="ME">ME</option>
+        <option value="CE">CE</option>
+        <option value="BBA">BBA</option>
+        <option value="ENG">ENG</option>
+        <option value="LAW">LAW</option>
+        <option value="SWE">SWE</option>
+        <option value="ARCH">ARCH</option>
+        <option value="CHEM">CHEM</option>
+      </select>
+    </div>
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn-gold flex-fill justify-content-center">
+        <i class="bi bi-check-circle"></i> Update Student
+      </button>
+      <button type="button" class="btn-ghost" onclick="closeEditModal()">Cancel</button>
+    </div>
+  </form>
+</div>
+
+
+<!-- ═══ DELETE CONFIRM ═══ -->
+<div class="modal-overlay" id="deleteModalOverlay" onclick="closeDeleteModal()"></div>
+<div class="confirm-modal" id="deleteModal">
+  <div class="confirm-icon">🗑️</div>
+  <div class="confirm-title">Delete Student?</div>
+  <div class="confirm-desc" id="deleteDesc">This action cannot be undone.</div>
+  <div class="d-flex gap-2 mt-4">
+    <form method="POST" id="deleteForm" style="flex:1;">
+      <button type="submit" class="btn-danger w-100">
+        <i class="bi bi-trash"></i> Yes, Delete
+      </button>
+    </form>
+    <button class="btn-ghost flex-fill" onclick="closeDeleteModal()">Cancel</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/students.js') }}"></script>
+{% endblock %}

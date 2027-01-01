@@ -7,3 +7,11 @@ DB_CONFIG = {
     'user': 'root',
     'password': 'your_password_here'  # ← Change this
 }
+
+# Web app login
+# SECRET_KEY: py -3.12 -c "import secrets; print(secrets.token_hex(32))"
+# ADMIN_PASSWORD_HASH (asks for the password, then prints its hash):
+#   py -3.12 -c "from getpass import getpass; from werkzeug.security import generate_password_hash; print(generate_password_hash(getpass()))"
+SECRET_KEY = ''
+ADMIN_USERNAME = 'admin'
+ADMIN_PASSWORD_HASH = ''

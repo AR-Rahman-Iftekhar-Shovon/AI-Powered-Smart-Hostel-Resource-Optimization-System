@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartHostel AI — Resource Optimization System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body class="home-body">
+
+  <!-- Background -->
+  <div class="home-bg-particles">
+    <div class="h-particle hp1"></div>
+    <div class="h-particle hp2"></div>
+    <div class="h-particle hp3"></div>
+  </div>
+  <div class="home-bg-grid"></div>
+
+  <!-- ═══ NAVBAR ═══ -->
+  <nav class="home-nav">
+    <div class="home-nav-brand">
+      <div class="home-nav-icon">🏨</div>
+      <div>
+        <span class="home-nav-title">SmartHostel</span>
+        <span class="home-nav-sub">AI System</span>
+      </div>
+    </div>
+    <div class="home-nav-right">
+      <a href="{{ url_for('login') }}" class="btn-gold">
+        <i class="bi bi-box-arrow-in-right"></i> Login
+      </a>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO SECTION ═══ -->
+  <section class="hero-section">
+    <div class="hero-inner">
+
+      <div class="hero-badge anim-fade-up">
+        <span class="badge-dot"></span>
+        AI-Driven University Hostel Management
+      </div>
+
+      <h1 class="hero-big-title anim-fade-up delay-1">
+        Smart Resource<br/>
+        <span class="gradient-text">Optimization</span><br/>
+        for Hostels
+      </h1>
+
+      <p class="hero-para anim-fade-up delay-2">
+        An intelligent system that predicts daily food demand using 
+        Machine Learning, reduces wastage, and optimizes hostel 
+        resources — all from a single dashboard.
+      </p>
+
+      <div class="hero-actions anim-fade-up delay-3">
+        <a href="{{ url_for('login') }}" class="btn-gold btn-lg-custom">
+          <i class="bi bi-box-arrow-in-right"></i>
+          Get Started
+        </a>
+        <a href="#features" class="btn-ghost btn-lg-custom">
+          <i class="bi bi-arrow-down-circle"></i>
+          See Features
+        </a>
+      </div>
+
+      <!-- Stats bar -->
+      <div class="hero-stats anim-fade-up delay-4">
+        <div class="hero-stat">
+          <span class="hero-stat-val text-gold mono">95%</span>
+          <span class="hero-stat-label">Prediction Accuracy</span>
+        </div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat">
+          <span class="hero-stat-val text-teal mono">30%</span>
+          <span class="hero-stat-label">Wastage Reduced</span>
+        </div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat">
+          <span class="hero-stat-val mono" style="color:var(--success)">7</span>
+          <span class="hero-stat-label">Day Forecast</span>
+        </div>
+        <div class="hero-stat-sep"></div>
+        <div class="hero-stat">
+          <span class="hero-stat-val mono" style="color:var(--warning)">ML</span>
+          <span class="hero-stat-label">Linear Regression</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Floating cards (decorative) -->
+    <div class="floating-cards">
+      <div class="f-card fc1 anim-float">
+        <i class="bi bi-cpu text-teal"></i>
+        <span>AI Predicting...</span>
+        <span class="mono text-gold" style="font-size:18px;font-weight:800;">248</span>
+        <span style="font-size:10px;color:var(--text-muted)">meals tomorrow</span>
+      </div>
+      <div class="f-card fc2 anim-float" style="animation-delay:1s;">
+        <i class="bi bi-graph-down-arrow" style="color:var(--success)"></i>
+        <span>Wastage Today</span>
+        <span class="mono" style="font-size:18px;font-weight:800;color:var(--success);">↓ 12kg</span>
+        <span style="font-size:10px;color:var(--text-muted)">vs last week</span>
+      </div>
+      <div class="f-card fc3 anim-float" style="animation-delay:2s;">
+        <i class="bi bi-people text-gold"></i>
+        <span>Students Present</span>
+        <span class="mono text-gold" style="font-size:18px;font-weight:800;">186/200</span>
+        <span style="font-size:10px;color:var(--text-muted)">93% attendance</span>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══ FEATURES SECTION ═══ -->
+  <section class="features-section" id="features">
+    <div class="section-label anim-fade-up">What It Does</div>
+    <h2 class="section-title anim-fade-up delay-1">Everything you need<br/>to manage a hostel</h2>
+
+    <div class="features-grid">
+
+      <div class="feat-card anim-zoom-in delay-1">
+        <div class="feat-icon gold"><i class="bi bi-cpu"></i></div>
+        <h3 class="feat-title">AI Food Prediction</h3>
+        <p class="feat-desc">
+          Predicts tomorrow's and next 7 days' food demand using 
+          a trained Linear Regression model based on attendance patterns.
+        </p>
+        <div class="feat-tag">Machine Learning</div>
+      </div>
+
+      <div class="feat-card anim-zoom-in delay-2">
+        <div class="feat-icon teal"><i class="bi bi-people"></i></div>
+        <h3 class="feat-title">Student Management</h3>
+        <p class="feat-desc">
+          Full CRUD operations — add, view, update, and delete 
+          student records with department and room information.
+        </p>
+        <div class="feat-tag">MySQL Database</div>
+      </div>
+
+      <div class="feat-card anim-zoom-in delay-3">
+        <div class="feat-icon green"><i class="bi bi-calendar-check"></i></div>
+        <h3 class="feat-title">Attendance Tracking</h3>
+        <p class="feat-desc">
+          Record and view daily attendance with meal type 
+          tracking. History view with filters for easy analysis.
+        </p>
+        <div class="feat-tag">Daily Records</div>
+      </div>
+
+      <div class="feat-card anim-zoom-in delay-2">
+        <div class="feat-icon gold"><i class="bi bi-bar-chart-line"></i></div>
+        <h3 class="feat-title">Reports & Analytics</h3>
+        <p class="feat-desc">
+          Daily summary reports, wastage analysis, and 
+          prediction vs actual comparison with visual charts.
+        </p>
+        <div class="feat-tag">Data Visualization</div>
+      </div>
+
+      <div class="feat-card anim-zoom-in delay-3">
+        <div class="feat-icon teal"><i class="bi bi-lightning-charge"></i></div>
+        <h3 class="feat-title">Model Training</h3>
+        <p class="feat-desc">
+          Retrain the AI model anytime from the dashboard 
+          with one click to keep predictions accurate.
+        </p>
+        <div class="feat-tag">Scikit-learn</div>
+      </div>
+
+      <div class="feat-card anim-zoom-in delay-4">
+        <div class="feat-icon green"><i class="bi bi-activity"></i></div>
+        <h3 class="feat-title">System Status</h3>
+        <p class="feat-desc">
+          Monitor database connection, model status, total 
+          records and system health from one place.
+        </p>
+        <div class="feat-tag">Live Monitoring</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ═══ TECH STACK ═══ -->
+  <section class="tech-section">
+    <div class="section-label anim-fade-up">Built With</div>
+    <h2 class="section-title anim-fade-up delay-1">Technology Stack</h2>
+
+    <div class="tech-grid anim-fade-up delay-2">
+      <div class="tech-pill"><i class="bi bi-filetype-py text-gold"></i> Python</div>
+      <div class="tech-pill"><i class="bi bi-database text-teal"></i> MySQL</div>
+      <div class="tech-pill"><i class="bi bi-braces text-gold"></i> Flask</div>
+      <div class="tech-pill"><i class="bi bi-graph-up text-teal"></i> Scikit-learn</div>
+      <div class="tech-pill"><i class="bi bi-table" style="color:var(--success)"></i> Pandas</div>
+      <div class="tech-pill"><i class="bi bi-bootstrap text-gold"></i> Bootstrap 5</div>
+      <div class="tech-pill"><i class="bi bi-bar-chart text-teal"></i> Chart.js</div>
+      <div class="tech-pill"><i class="bi bi-cpu" style="color:var(--success)"></i> Linear Regression</div>
+    </div>
+  </section>
+
+  <!-- ═══ TEAM SECTION ═══ -->
+  <section class="team-section">
+    <div class="section-label anim-fade-up">The Team</div>
+    <h2 class="section-title anim-fade-up delay-1">Project Contributors</h2>
+
+    <div class="team-card anim-zoom-in delay-2">
+      <div class="team-avatar anim-float">👨‍💻</div>
+      <div class="team-info">
+        <div class="team-name">AR Rahman Iftekhar Shovon</div>
+        <div class="team-role text-gold">Team Lead & Full Stack Developer</div>
+        <div class="team-desc">
+          Backend architecture, ML integration, database design & web development
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- ═══ CTA SECTION ═══ -->
+  <section class="cta-section anim-fade-up">
+    <div class="cta-inner">
+      <h2 class="cta-title">Ready to explore?</h2>
+      <p class="cta-desc">Login to access the full dashboard with AI predictions and analytics.</p>
+      <a href="{{ url_for('login') }}" class="btn-gold btn-lg-custom">
+        <i class="bi bi-box-arrow-in-right"></i>
+        Go to Login
+      </a>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="home-footer">
+    <span>🏨 SmartHostel AI</span>
+    <span class="footer-dot">·</span>
+    <span>AI-Driven Smart Hostel Resource Optimization System</span>
+    <span class="footer-dot">·</span>
+    <span>University Project 2024</span>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+{% extends "base.html" %}
+
+{% block title %}Attendance{% endblock %}
+{% block page_title %}Attendance Management{% endblock %}
+{% block page_subtitle %}Record and view daily meal attendance{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/attendance.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h1>Attendance <span class="text-gold">Management</span></h1>
+    <p>Viewing records for: <span class="text-teal mono">{{ selected_date }}</span>
+       — {{ history|length }} record(s) found.</p>
+  </div>
+  <button class="btn-gold" onclick="openRecordModal()">
+    <i class="bi bi-calendar-plus"></i> Record Attendance
+  </button>
+</div>
+
+<!-- ═══ DATE FILTER + STATS ROW ═══ -->
+<div class="row g-3 mb-4">
+
+  <!-- Date picker card -->
+  <div class="col-md-4">
+    <div class="card anim-fade-up" style="height:100%;">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-calendar3 text-gold me-2"></i> Select Date
+        </div>
+      </div>
+      <div class="card-body">
+        <form method="GET" action="{{ url_for('attendance') }}">
+          <div class="form-group mb-3">
+            <label class="form-label">Date</label>
+            <input type="date" name="date" class="form-control"
+                   value="{{ selected_date }}" />
+          </div>
+          <button type="submit" class="btn-gold w-100 justify-content-center">
+            <i class="bi bi-search"></i> View Records
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats for selected date -->
+  <div class="col-md-8">
+    <div class="row g-3 h-100">
+
+      {% set present_count = history | selectattr('Is_Present', 'equalto', 1) | list | length %}
+      {% set absent_count  = history | selectattr('Is_Present', 'equalto', 0) | list | length %}
+      {% set total_count   = history | length %}
+
+      <div class="col-sm-4">
+        <div class="stat-card gold anim-fade-up delay-1" style="height:100%;">
+          <div class="stat-icon gold"><i class="bi bi-list-check"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Total Records</div>
+            <div class="stat-value mono">{{ total_count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4">
+        <div class="stat-card green anim-fade-up delay-2" style="height:100%;">
+          <div class="stat-icon green"><i class="bi bi-person-check"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Present</div>
+            <div class="stat-value mono">{{ present_count }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-sm-4">
+        <div class="stat-card red anim-fade-up delay-3" style="height:100%;">
+          <div class="stat-icon red"><i class="bi bi-person-x"></i></div>
+          <div class="stat-info">
+            <div class="stat-label">Absent</div>
+            <div class="stat-value mono">{{ absent_count }}</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ ATTENDANCE TABLE ═══ -->
+<div class="card anim-fade-up delay-2">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="bi bi-calendar-check text-gold me-2"></i>
+      Attendance Records — {{ selected_date }}
+    </div>
+    <div class="d-flex gap-2">
+      <!-- Meal filter -->
+      <select class="form-select" id="mealFilter" onchange="filterByMeal()"
+              style="width:140px; font-size:12px; padding:6px 10px;">
+        <option value="">All Meals</option>
+        <option value="Breakfast">Breakfast</option>
+        <option value="Lunch">Lunch</option>
+        <option value="Dinner">Dinner</option>
+      </select>
+      <span class="badge-gold align-self-center">{{ history|length }} Records</span>
+    </div>
+  </div>
+  <div class="card-body" style="padding:0;">
+    <div class="table-responsive">
+      <table class="table-custom" id="attendanceTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Student</th>
+            <th>Room</th>
+            <th>Meal Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if history %}
+            {% for rec in history %}
+            <tr class="att-row" data-meal="{{ rec['Meal_Type'] }}">
+              <td class="mono text-muted-c">{{ loop.index }}</td>
+              <td>
+                <div class="student-info">
+                  <div class="att-avatar {% if rec['Is_Present'] %}present{% else %}absent{% endif %}">
+                    {{ rec['Name'][0]|upper }}
+                  </div>
+                  <div>
+                    <div class="student-name">{{ rec['Name'] }}</div>
+                    <div class="student-meta">ID: {{ rec['Student_ID'] }}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge-teal">{{ rec['Room_NO'] }}</span></td>
+              <td>
+                <span class="meal-badge meal-{{ rec['Meal_Type']|lower }}">
+                  {{ '🌅' if rec['Meal_Type'] == 'Breakfast' else '☀️' if rec['Meal_Type'] == 'Lunch' else '🌙' }}
+                  {{ rec['Meal_Type'] }}
+                </span>
+              </td>
+              <td class="mono" style="font-size:12px;color:var(--text-muted);">
+                {{ rec['Date'] }}
+              </td>
+              <td>
+                {% if rec['Is_Present'] == 1 %}
+                  <span class="badge-green">✓ Present</span>
+                {% else %}
+                  <span class="badge-red">✗ Absent</span>
+                {% endif %}
+              </td>
+              <td>
+                <form method="POST"
+                      action="{{ url_for('attendance_delete', attendance_id=rec['Attendance_ID']) }}"
+                      onsubmit="return confirm('Delete this record?')">
+                  <button type="submit" class="action-btn-att delete" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon">📅</div>
+                  <div class="empty-title">No Records Found</div>
+                  <div class="empty-desc">No attendance recorded for {{ selected_date }}.</div>
+                  <button class="btn-gold mt-3" onclick="openRecordModal()">
+                    <i class="bi bi-calendar-plus"></i> Record Now
+                  </button>
+                </div>
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══ RECORD ATTENDANCE MODAL ═══ -->
+<div class="modal-overlay" id="recordModalOverlay" onclick="closeRecordModal()"></div>
+<div class="side-modal" id="recordModal">
+  <div class="side-modal-header">
+    <div>
+      <div class="side-modal-title">Record Attendance</div>
+      <div class="side-modal-sub">Mark a student's meal attendance</div>
+    </div>
+    <button class="modal-close" onclick="closeRecordModal()">
+      <i class="bi bi-x-lg"></i>
+    </button>
+  </div>
+
+  <form method="POST" action="{{ url_for('attendance_record') }}" class="side-modal-body">
+
+    <div class="form-group">
+      <label class="form-label">Student</label>
+      <select name="student_id" class="form-select" required>
+        <option value="">Select Student</option>
+        {% for s in students %}
+        <option value="{{ s['Student_ID'] }}">
+          {{ s['Name'] }} — Room {{ s['Room_NO'] }} ({{ s['Department'] }})
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" name="date" class="form-control"
+             value="{{ selected_date }}" required />
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Meal Type</label>
+      <div class="meal-selector">
+        <label class="meal-option">
+          <input type="radio" name="meal_type" value="Breakfast" />
+          <div class="meal-opt-card">
+            <span class="meal-emoji">🌅</span>
+            <span>Breakfast</span>
+          </div>
+        </label>
+        <label class="meal-option">
+          <input type="radio" name="meal_type" value="Lunch" checked />
+          <div class="meal-opt-card">
+            <span class="meal-emoji">☀️</span>
+            <span>Lunch</span>
+          </div>
+        </label>
+        <label class="meal-option">
+          <input type="radio" name="meal_type" value="Dinner" />
+          <div class="meal-opt-card">
+            <span class="meal-emoji">🌙</span>
+            <span>Dinner</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <div class="status-selector">
+        <label class="status-option">
+          <input type="radio" name="is_present" value="1" checked />
+          <div class="status-opt-card present">
+            <i class="bi bi-check-circle-fill"></i>
+            <span>Present</span>
+          </div>
+        </label>
+        <label class="status-option">
+          <input type="radio" name="is_present" value="0" />
+          <div class="status-opt-card absent">
+            <i class="bi bi-x-circle-fill"></i>
+            <span>Absent</span>
+          </div>
+        </label>
+      </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+      <button type="submit" class="btn-gold flex-fill justify-content-center">
+        <i class="bi bi-check-circle"></i> Save Record
+      </button>
+      <button type="button" class="btn-ghost" onclick="closeRecordModal()">
+        Cancel
+      </button>
+    </div>
+
+  </form>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endblock %}

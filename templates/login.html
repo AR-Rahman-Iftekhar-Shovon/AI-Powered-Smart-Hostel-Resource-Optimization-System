@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — SmartHostel AI</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body class="login-body">
+
+  <!-- Animated background particles -->
+  <div class="bg-particles">
+    <div class="particle p1"></div>
+    <div class="particle p2"></div>
+    <div class="particle p3"></div>
+    <div class="particle p4"></div>
+    <div class="particle p5"></div>
+  </div>
+
+  <!-- Grid overlay -->
+  <div class="bg-grid"></div>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" id="flashContainer">
+      {% for category, message in messages %}
+      <div class="flash-msg flash-{{ category }}">
+        <i class="bi bi-{% if category == 'success' %}check-circle{% elif category == 'error' %}x-circle{% else %}info-circle{% endif %}"></i>
+        {{ message }}
+        <button onclick="this.parentElement.remove()"
+                style="background:none;border:none;color:inherit;margin-left:auto;cursor:pointer;font-size:16px;">×</button>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="login-wrapper">
+
+    <!-- Left Panel -->
+    <div class="login-left">
+      <div class="login-left-content">
+
+        <div class="brand-badge anim-fade-right">
+          <span class="badge-dot"></span>
+          AI-Powered System
+        </div>
+
+        <h1 class="hero-title anim-fade-right delay-1">
+          Smart<span class="text-gold">Hostel</span><br/>
+          Resource<br/>
+          <span class="text-teal">Optimization</span>
+        </h1>
+
+        <p class="hero-desc anim-fade-right delay-2">
+          An AI-driven platform that predicts daily food demand, 
+          reduces wastage, and optimizes hostel resource management 
+          using Machine Learning.
+        </p>
+
+        <div class="feature-list anim-fade-right delay-3">
+          <div class="feature-item">
+            <div class="feature-icon gold"><i class="bi bi-cpu"></i></div>
+            <div>
+              <div class="feature-title">AI Demand Prediction</div>
+              <div class="feature-desc">Linear Regression ML model</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon teal"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+              <div class="feature-title">Wastage Analytics</div>
+              <div class="feature-desc">Real-time reports & charts</div>
+            </div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-icon green"><i class="bi bi-people"></i></div>
+            <div>
+              <div class="feature-title">Student Management</div>
+              <div class="feature-desc">Full CRUD with attendance</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats row -->
+        <div class="stat-row anim-fade-right delay-4">
+          <div class="mini-stat">
+            <div class="mini-stat-value text-gold">95%</div>
+            <div class="mini-stat-label">Prediction Accuracy</div>
+          </div>
+          <div class="mini-stat-divider"></div>
+          <div class="mini-stat">
+            <div class="mini-stat-value text-teal">30%</div>
+            <div class="mini-stat-label">Wastage Reduced</div>
+          </div>
+          <div class="mini-stat-divider"></div>
+          <div class="mini-stat">
+            <div class="mini-stat-value" style="color:var(--success)">7-Day</div>
+            <div class="mini-stat-label">Forecast Horizon</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Panel — Login Form -->
+    <div class="login-right">
+      <div class="login-card anim-zoom-in">
+
+        <!-- Logo -->
+        <div class="login-logo">
+          <div class="logo-icon anim-float">🏨</div>
+          <div class="logo-text">
+            <span class="logo-title">SmartHostel</span>
+            <span class="logo-sub">Admin Portal</span>
+          </div>
+        </div>
+
+        <h2 class="login-heading">Welcome back</h2>
+        <p class="login-subheading">Sign in to access your dashboard</p>
+
+        <!-- Form -->
+        <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+
+          <div class="form-group">
+            <label class="form-label">Username</label>
+            <div class="input-wrap">
+              <i class="bi bi-person input-icon"></i>
+              <input
+                type="text"
+                name="username"
+                class="form-control login-input"
+                placeholder="Enter username"
+                required
+                autocomplete="username"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="input-wrap">
+              <i class="bi bi-lock input-icon"></i>
+              <input
+                type="password"
+                name="password"
+                id="passwordInput"
+                class="form-control login-input"
+                placeholder="Enter password"
+                required
+                autocomplete="current-password"
+              />
+              <button type="button" class="pw-toggle" onclick="togglePassword()">
+                <i class="bi bi-eye" id="eyeIcon"></i>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-login" id="loginBtn">
+            <span id="btnText">
+              <i class="bi bi-box-arrow-in-right"></i>
+              Sign In
+            </span>
+            <span id="btnLoader" style="display:none;">
+              <span class="login-spinner"></span>
+              Signing in...
+            </span>
+          </button>
+
+        </form>
+
+        <!-- Footer -->
+        <div class="login-footer">
+          <span>AI-Driven Smart Hostel Resource Optimization</span>
+          <span class="dot">·</span>
+          <span>University Project 2024</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,142 @@
+/* ═══════════════════════════════════════════
+   REPORTS PAGE CSS
+═══════════════════════════════════════════ */
+
+/* ── Tabs */
+.report-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px;
+  flex-wrap: wrap;
+}
+.report-tab {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: 'Sora', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.report-tab:hover { background: var(--bg-hover); color: var(--text-primary); }
+.report-tab.active {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #000;
+  box-shadow: 0 4px 14px rgba(245,166,35,0.3);
+}
+.tab-badge {
+  background: var(--danger);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+
+/* ── Student info in table */
+.rep-student-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.rep-avatar {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold), var(--teal));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #000; flex-shrink: 0;
+}
+.rep-avatar.danger  { background: linear-gradient(135deg, var(--danger), #dc2626); color: #fff; }
+.rep-avatar.success { background: linear-gradient(135deg, var(--success), #16a34a); color: #000; }
+.rep-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+.rep-meta { font-size: 11px; color: var(--text-muted); }
+
+/* ── Rate bar */
+.rate-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rate-bar {
+  flex: 1;
+  height: 6px;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  overflow: hidden;
+  min-width: 60px;
+}
+.rate-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+.rate-fill.good { background: linear-gradient(90deg, var(--gold), var(--success)); }
+.rate-fill.ok   { background: linear-gradient(90deg, var(--warning), var(--gold)); }
+.rate-fill.bad  { background: linear-gradient(90deg, var(--danger), #dc2626); }
+.rate-val { font-size: 12px; font-weight: 700; white-space: nowrap; }
+.rate-bad { color: var(--danger); }
+
+/* ── Meal stat cards */
+.meal-stat-card { transition: transform 0.2s, box-shadow 0.2s; }
+.meal-stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow), var(--shadow-gold); }
+
+.meal-stat-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.meal-emoji-big  { font-size: 36px; }
+.meal-stat-name  { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+.meal-stat-sub   { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+.meal-stats-row {
+  display: flex;
+  justify-content: space-between;
+  text-align: center;
+}
+.ms-item  { flex: 1; }
+.ms-val   { font-size: 18px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.ms-label { font-size: 10px; color: var(--text-muted); margin-top: 3px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+
+.meal-prog-bar {
+  height: 6px;
+  background: var(--bg-hover);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.meal-prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold), var(--teal));
+  border-radius: 3px;
+}
+
+/* ── Rank badge */
+.rank-badge {
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+}
+.rank-badge.gold   { background: rgba(245,166,35,0.15); }
+.rank-badge.silver { background: rgba(148,163,184,0.15); }
+.rank-badge.bronze { background: rgba(180,83,9,0.15); }
+.rank-badge.normal { font-size:12px; font-weight:700; color:var(--text-muted); background:var(--bg-hover); }
+
+/* Empty state */
+.empty-state { text-align:center; padding:48px 20px; }
+.empty-icon  { font-size:40px; margin-bottom:10px; }
+.empty-title { font-size:14px; font-weight:600; color:var(--text-muted); }

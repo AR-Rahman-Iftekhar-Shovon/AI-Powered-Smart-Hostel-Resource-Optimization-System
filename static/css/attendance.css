@@ -1,0 +1,170 @@
+/* ═══════════════════════════════════════════
+   ATTENDANCE PAGE CSS
+═══════════════════════════════════════════ */
+
+/* Student info cell (reuse from students) */
+.student-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.student-name { font-size:13.5px; font-weight:600; color:var(--text-primary); }
+.student-meta { font-size:11px; color:var(--text-muted); margin-top:1px; }
+
+/* Attendance avatar */
+.att-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700;
+  flex-shrink: 0;
+  color: #000;
+}
+.att-avatar.present { background: linear-gradient(135deg, var(--success), #16a34a); }
+.att-avatar.absent  { background: linear-gradient(135deg, var(--danger),  #dc2626); }
+
+/* Meal badge */
+.meal-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 20px;
+}
+.meal-breakfast { background: rgba(251,191,36,0.12); color: var(--warning); }
+.meal-lunch     { background: rgba(245,166,35,0.12);  color: var(--gold); }
+.meal-dinner    { background: rgba(139,92,246,0.12);  color: #a78bfa; }
+
+/* Action button */
+.action-btn-att {
+  width: 30px; height: 30px;
+  border-radius: 7px;
+  border: 1px solid var(--border);
+  background: var(--bg-hover);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.2s;
+  color: var(--text-muted);
+}
+.action-btn-att.delete:hover {
+  background: rgba(255,107,107,0.12);
+  color: var(--danger);
+  border-color: var(--danger);
+}
+
+/* Empty state */
+.empty-state { text-align:center; padding:60px 20px; }
+.empty-icon  { font-size:48px; margin-bottom:12px; }
+.empty-title { font-size:16px; font-weight:700; color:var(--text-primary); }
+.empty-desc  { font-size:13px; color:var(--text-muted); margin-top:6px; }
+
+/* ════════════ MODAL ════════════ */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 1100;
+  backdrop-filter: blur(3px);
+}
+.modal-overlay.show { display: block; }
+
+.side-modal {
+  position: fixed;
+  top: 0; right: -440px;
+  width: 420px; height: 100vh;
+  background: var(--bg-surface);
+  border-left: 1px solid var(--border);
+  z-index: 1200;
+  transition: right 0.35s cubic-bezier(.4,0,.2,1);
+  display: flex; flex-direction: column;
+  box-shadow: -8px 0 40px rgba(0,0,0,0.35);
+}
+.side-modal.open { right: 0; }
+
+.side-modal-header {
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.side-modal-title { font-size:17px; font-weight:700; color:var(--text-primary); }
+.side-modal-sub   { font-size:12px; color:var(--text-muted); margin-top:3px; }
+
+.modal-close {
+  background: var(--bg-hover);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  width: 32px; height: 32px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 14px; transition: all 0.2s; flex-shrink: 0;
+}
+.modal-close:hover { background: var(--danger); color:#fff; border-color:var(--danger); }
+
+.side-modal-body { flex:1; overflow-y:auto; padding:24px; }
+
+/* Meal selector */
+.meal-selector {
+  display: flex;
+  gap: 10px;
+}
+.meal-option { flex: 1; cursor: pointer; }
+.meal-option input[type="radio"] { display: none; }
+
+.meal-opt-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 10px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--bg-hover);
+  transition: all 0.2s;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.meal-emoji { font-size: 22px; }
+.meal-option input:checked + .meal-opt-card {
+  border-color: var(--gold);
+  background: rgba(245,166,35,0.08);
+  color: var(--gold);
+}
+
+/* Status selector */
+.status-selector { display: flex; gap: 10px; }
+.status-option   { flex: 1; cursor: pointer; }
+.status-option input[type="radio"] { display: none; }
+
+.status-opt-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--border);
+  background: var(--bg-hover);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: all 0.2s;
+  color: var(--text-secondary);
+}
+.status-option input:checked + .status-opt-card.present {
+  border-color: var(--success);
+  background: rgba(74,222,128,0.08);
+  color: var(--success);
+}
+.status-option input:checked + .status-opt-card.absent {
+  border-color: var(--danger);
+  background: rgba(255,107,107,0.08);
+  color: var(--danger);
+}
+
+@media (max-width:600px) {
+  .side-modal { width:100%; right:-100%; }
+  .meal-selector, .status-selector { flex-wrap: wrap; }
+}

@@ -1,8 +1,13 @@
-from core.db_connection import create_connection, close_connection
+import mysql.connector
+from mysql.connector import Error
+try:
+    from core.db_connection import create_connection, close_connection
+except ModuleNotFoundError:
+    from db_connection import create_connection, close_connection
 
-print("="*60)
-print("             ADVANCED SQL QUERIES - DATABASE COURSE")
-print("="*60)
+# print("="*60)
+# print("             ADVANCED SQL QUERIES - DATABASE COURSE")
+# print("="*60)
 
 # ==================== COMPLEX JOINS ====================
 
@@ -33,7 +38,7 @@ def query_1_student_attendance_summary():
         cursor.execute(query)
         results = cursor.fetchall()
         
-        print("\n🔍 Query 1: Student Attendance Summary (INNER JOIN + GROUP BY)")
+        print("\n Query 1: Student Attendance Summary (INNER JOIN + GROUP BY)")
         print("-" * 80)
         for row in results[:5]:  # Show top 5
             print(f"ID: {row['student_id']}, Name: {row['name']}, "
@@ -74,7 +79,7 @@ def query_2_meal_wise_attendance():
         cursor.execute(query)
         results = cursor.fetchall()
         
-        print("\n🔍 Query 2: Meal-wise Attendance Statistics (GROUP BY + AGGREGATION)")
+        print("\n Query 2: Meal-wise Attendance Statistics (GROUP BY + AGGREGATION)")
         print("-" * 80)
         for row in results:
             print(f"Meal: {row['meal_type']}, Students: {row['unique_students']}, "
@@ -127,7 +132,7 @@ def query_3_students_above_average_attendance():
         cursor.execute(query)
         results = cursor.fetchall()
         
-        print("\n🔍 Query 3: Students Above Average Attendance (SUBQUERY + HAVING)")
+        print("\n Query 3: Students Above Average Attendance (SUBQUERY + HAVING)")
         print("-" * 80)
         for row in results:
             print(f"ID: {row['student_id']}, Name: {row['name']}, "
@@ -167,7 +172,7 @@ def query_4_department_wise_ranking():
         cursor.execute(query)
         results = cursor.fetchall()
         
-        print("\n🔍 Query 4: Department-wise Student Ranking (Simplified)")
+        print("\n Query 4: Department-wise Student Ranking (Simplified)")
         print("-" * 80)
         
         # Manual ranking per department
@@ -178,7 +183,7 @@ def query_4_department_wise_ranking():
             if row['department'] != current_dept:
                 current_dept = row['department']
                 rank = 1
-                print(f"\n📚 {current_dept} Department:")
+                print(f"\n {current_dept} Department:")
             
             print(f"   Rank #{rank}: {row['name']} "
                   f"(Attendance: {row['total_attendance']})")
@@ -231,7 +236,7 @@ def query_5_complete_attendance_report():
         cursor.execute(query)
         results = cursor.fetchall()
         
-        print("\n🔍 Query 5: Complete Attendance Report (3-TABLE JOIN + CASE)")
+        print("\n Query 5: Complete Attendance Report (3-TABLE JOIN + CASE)")
         print("-" * 100)
         for row in results[:10]:
             print(f"{row['date']} ({row['day_name']}, {row['day_type']}) | "
@@ -277,7 +282,7 @@ def query_6_low_attendance_students():
         cursor.execute(query)
         results = cursor.fetchall()
         
-        print("\n🔍 Query 6: Low Attendance Alert (HAVING + Percentage Calculation)")
+        print("\n Query 6: Low Attendance Alert (HAVING + Percentage Calculation)")
         print("-" * 80)
         for row in results:
             rate = row['attendance_rate'] if row['attendance_rate'] else 0
@@ -306,16 +311,16 @@ if __name__ == "__main__":
     query_6_low_attendance_students()
     
     print("\n" + "="*60)
-    print("✅ ALL ADVANCED QUERIES EXECUTED SUCCESSFULLY")
+    print(" ALL ADVANCED QUERIES EXECUTED SUCCESSFULLY")
     print("="*60)
     print("\nConcepts Demonstrated:")
-    print("   ✅ INNER JOIN")
-    print("   ✅ LEFT JOIN")
-    print("   ✅ GROUP BY + HAVING")
-    print("   ✅ Aggregate Functions (COUNT, SUM, AVG)")
-    print("   ✅ Subqueries")
-    print("   ✅ Nested Subqueries")
-    print("   ✅ CASE WHEN statements")
-    print("   ✅ Date Functions")
-    print("   ✅ Multi-table JOINs")
+    print("    INNER JOIN")
+    print("    LEFT JOIN")
+    print("    GROUP BY + HAVING")
+    print("    Aggregate Functions (COUNT, SUM, AVG)")
+    print("    Subqueries")
+    print("    Nested Subqueries")
+    print("    CASE WHEN statements")
+    print("    Date Functions")
+    print("    Multi-table JOINs")
     print("="*60)

@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}AI Prediction{% endblock %}
+{% block page_title %}AI Food Demand Prediction{% endblock %}
+{% block page_subtitle %}Linear Regression model forecasting meal attendance{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/predict.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h1>AI <span class="text-gold">Prediction</span> Engine</h1>
+    <p>Machine Learning powered food demand forecasting using Linear Regression.</p>
+  </div>
+  {% if model_exists %}
+    <span class="model-ready-badge">
+      <span class="status-dot"></span> Model Ready
+    </span>
+  {% else %}
+    <a href="{{ url_for('train_model') }}" class="btn-gold">
+      <i class="bi bi-lightning-charge"></i> Train Model First
+    </a>
+  {% endif %}
+</div>
+
+{% if not model_exists %}
+<!-- Model not trained warning -->
+<div class="alert-box anim-fade-up">
+  <div class="alert-icon">⚠️</div>
+  <div>
+    <div class="alert-title">Model Not Trained Yet</div>
+    <div class="alert-desc">
+      Please train the AI model first before making predictions.
+      Go to <a href="{{ url_for('train_model') }}" class="text-gold">Train AI Model</a>.
+    </div>
+  </div>
+</div>
+
+{% else %}
+
+<!-- ═══ TOMORROW PREDICTION ═══ -->
+<div class="row g-3 mb-4">
+
+  <div class="col-xl-5">
+    <div class="card tomorrow-card anim-zoom-in">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-stars text-gold me-2"></i> Tomorrow's Forecast
+        </div>
+        <span class="badge-gold">Lunch</span>
+      </div>
+      <div class="card-body">
+        {% if tomorrow %}
+        <div class="tomorrow-content">
+          <div class="tomorrow-date-info">
+            <div class="tomorrow-day">{{ tomorrow.day }}</div>
+            <div class="tomorrow-date mono">{{ tomorrow.date }}</div>
+            {% if tomorrow.is_weekend %}
+              <span class="badge-red mt-1">Weekend</span>
+            {% else %}
+              <span class="badge-teal mt-1">Weekday</span>
+            {% endif %}
+          </div>
+
+          <div class="tomorrow-divider"></div>
+
+          <div class="tomorrow-prediction">
+            <div class="pred-label">Predicted Attendance</div>
+            <div class="pred-value anim-float" data-target="{{ tomorrow.prediction }}">
+              {{ tomorrow.predict }}
+            </div>
+            <div class="pred-unit">students</div>
+
+            <div class="pred-food-box">
+              <i class="bi bi-basket2 text-teal"></i>
+              <div>
+                <div class="pred-food-val text-teal mono">{{ tomorrow.food_kg }} kg</div>
+                <div class="pred-food-label">Recommended food prep</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Confidence bar -->
+        <div class="confidence-section">
+          <div class="d-flex justify-content-between mb-1">
+            <span style="font-size:11px;color:var(--text-muted);">Model Confidence</span>
+            <span style="font-size:11px;color:var(--gold);">85%</span>
+          </div>
+          <div class="conf-bar">
+            <div class="conf-fill" style="width:85%"></div>
+          </div>
+          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
+            ±18 students error margin (MAE)
+          </div>
+        </div>
+
+        {% else %}
+        <div class="empty-state">
+          <div class="empty-icon">🤖</div>
+          <div class="empty-title">No Predict Available</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Model Info -->
+  <div class="col-xl-7">
+    <div class="card anim-fade-up delay-2" style="height:100%;">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-cpu text-teal me-2"></i> Model Information
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="model-info-grid">
+          <div class="model-info-item">
+            <div class="mi-icon gold"><i class="bi bi-diagram-3"></i></div>
+            <div>
+              <div class="mi-label">Algorithm</div>
+              <div class="mi-value">Linear Regression</div>
+            </div>
+          </div>
+          <div class="model-info-item">
+            <div class="mi-icon teal"><i class="bi bi-bullseye"></i></div>
+            <div>
+              <div class="mi-label">R² Score</div>
+              <div class="mi-value text-teal mono">0.8546</div>
+            </div>
+          </div>
+          <div class="model-info-item">
+            <div class="mi-icon green"><i class="bi bi-graph-up"></i></div>
+            <div>
+              <div class="mi-label">Training MAE</div>
+              <div class="mi-value text-gold mono">13.60</div>
+            </div>
+          </div>
+          <div class="model-info-item">
+            <div class="mi-icon gold"><i class="bi bi-clipboard-data"></i></div>
+            <div>
+              <div class="mi-label">Test MAE</div>
+              <div class="mi-value mono">18.24</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Features used -->
+        <div style="margin-bottom:12px;">
+          <div style="font-size:11px;font-weight:700;text-transform:uppercase;
+                      letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">
+            Features Used
+          </div>
+          <div class="features-list">
+            <span class="feat-chip"><i class="bi bi-calendar-week"></i> Day of Week</span>
+            <span class="feat-chip"><i class="bi bi-sun"></i> Weekend Flag</span>
+            <span class="feat-chip"><i class="bi bi-calendar3"></i> Month</span>
+            <span class="feat-chip"><i class="bi bi-hash"></i> Day of Month</span>
+            <span class="feat-chip"><i class="bi bi-egg-fried"></i> Meal Type</span>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <a href="{{ url_for('train_model') }}" class="btn-ghost w-100 justify-content-center">
+          <i class="bi bi-lightning-charge"></i> Retrain Model
+        </a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══ 7-DAY FORECAST ═══ -->
+<div class="card anim-fade-up delay-3 mb-4">
+  <div class="card-header">
+    <div class="card-title">
+      <i class="bi bi-calendar-week text-gold me-2"></i>
+      Next 7 Days Forecast
+    </div>
+    <span class="badge-teal">Lunch Meal</span>
+  </div>
+  <div class="card-body">
+
+    {% if week %}
+    <!-- Week forecast cards -->
+    <div class="week-grid">
+      {% for day in week %}
+      <div class="day-card anim-fade-up delay-{{ loop.index }}"
+           {% if day.is_weekend %}style="border-color:rgba(255,107,107,0.25);"{% endif %}>
+        <div class="day-name">{{ day.day[:3] }}</div>
+        <div class="day-date mono">{{ day.date[5:] }}</div>
+        {% if day.is_weekend %}
+          <span class="badge-red" style="font-size:9px;margin:4px 0;">Weekend</span>
+        {% else %}
+          <span class="badge-teal" style="font-size:9px;margin:4px 0;">Weekday</span>
+        {% endif %}
+        <div class="day-pred">{{ day.predict }}</div>
+        <div class="day-pred-label">students</div>
+        <div class="day-food">
+          <i class="bi bi-basket2"></i> {{ day.food_kg }}kg
+        </div>
+        <!-- Bar visual -->
+        <div class="day-bar-wrap">
+          <div class="day-bar"
+               style="height: {{ [((day.predict / 250) * 60)|int, 8]|max }}px;
+                      background: {% if day.is_weekend %}var(--danger){% else %}var(--gold){% endif %};">
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Summary -->
+    {% set avg_pred = (week | map(attribute='predict') | sum / week|length)|round|int %}
+    {% set total_food = week | map(attribute='food_kg') | sum %}
+
+    <div class="week-summary">
+      <div class="ws-item">
+        <div class="ws-val text-gold mono">{{ avg_pred }}</div>
+        <div class="ws-label">Avg Daily Attendance</div>
+      </div>
+      <div class="ws-sep"></div>
+      <div class="ws-item">
+        <div class="ws-val text-teal mono">{{ "%.1f"|format(total_food) }} kg</div>
+        <div class="ws-label">Total Weekly Food</div>
+      </div>
+      <div class="ws-sep"></div>
+      <div class="ws-item">
+        <div class="ws-val mono" style="color:var(--success);">
+          {{ week | map(attribute='predict') | max }}
+        </div>
+        <div class="ws-label">Peak Day Attendance</div>
+      </div>
+      <div class="ws-sep"></div>
+      <div class="ws-item">
+        <div class="ws-val mono" style="color:var(--danger);">
+          {{ week | map(attribute='predict') | min }}
+        </div>
+        <div class="ws-label">Lowest Day Attendance</div>
+      </div>
+    </div>
+
+    <!-- Chart -->
+    <div style="margin-top:24px;">
+      <canvas id="weekChart" height="80"></canvas>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">📊</div>
+      <div class="empty-title">No forecast data</div>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+
+{% endif %}
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  const weekData = {{ week | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/predict.js') }}"></script>
+{% endblock %}

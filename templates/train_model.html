@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Train AI Model{% endblock %}
+{% block page_title %}Train AI Model{% endblock %}
+{% block page_subtitle %}Retrain the Linear Regression model with latest data{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/train_model.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header">
+  <h1>Train <span class="text-gold">AI Model</span></h1>
+  <p>Retrain the Linear Regression model using the latest hostel attendance data.</p>
+</div>
+
+<div class="row g-3">
+
+  <!-- ═══ LEFT: Train Card ═══ -->
+  <div class="col-xl-5">
+
+    <!-- Model Status -->
+    <div class="card mb-3 anim-fade-up">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-cpu text-gold me-2"></i> Current Model Status
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="model-status-row">
+          <div class="ms-dot {% if result %}online{% else %}warning{% endif %}"></div>
+          <div>
+            <div class="ms-title">
+              {% if result %}Model Retrained Successfully{% else %}Model Loaded (Previous){% endif %}
+            </div>
+            <div class="ms-sub">
+              {% if result %}
+                Trained on {{ result.train_records }} records
+              {% else %}
+                Using previously trained model from ml/trained_model.pkl
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Train Form -->
+    <div class="card anim-fade-up delay-1">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-lightning-charge text-gold me-2"></i> Start Training
+        </div>
+      </div>
+      <div class="card-body">
+
+        <!-- Pipeline steps -->
+        <div class="pipeline-steps">
+          <div class="pipe-step">
+            <div class="pipe-icon teal"><i class="bi bi-database"></i></div>
+            <div>
+              <div class="pipe-title">Load Data</div>
+              <div class="pipe-desc">Read train_data.csv & test_data.csv</div>
+            </div>
+          </div>
+          <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
+          <div class="pipe-step">
+            <div class="pipe-icon gold"><i class="bi bi-diagram-3"></i></div>
+            <div>
+              <div class="pipe-title">Train Model</div>
+              <div class="pipe-desc">Fit Linear Regression on training set</div>
+            </div>
+          </div>
+          <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
+          <div class="pipe-step">
+            <div class="pipe-icon green"><i class="bi bi-graph-up"></i></div>
+            <div>
+              <div class="pipe-title">Evaluate</div>
+              <div class="pipe-desc">Calculate MAE, RMSE, R² Score</div>
+            </div>
+          </div>
+          <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
+          <div class="pipe-step">
+            <div class="pipe-icon gold"><i class="bi bi-save"></i></div>
+            <div>
+              <div class="pipe-title">Save Model</div>
+              <div class="pipe-desc">Export to ml/trained_model.pkl</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <form method="POST" action="{{ url_for('train_model') }}" id="trainForm">
+          <button type="submit" class="btn-gold w-100 justify-content-center" id="trainBtn">
+            <span id="trainBtnText">
+              <i class="bi bi-lightning-charge"></i> Train AI Model Now
+            </span>
+            <span id="trainBtnLoader" style="display:none;">
+              <span class="train-spinner"></span> Training in progress...
+            </span>
+          </button>
+        </form>
+
+        <div class="train-note mt-3">
+          <i class="bi bi-info-circle text-teal"></i>
+          Make sure <span class="mono text-gold"><br><data/train_data.csv</span> and
+          <span class="mono text-gold">data/test_data.csv</span> exist before training.
+          Run <span class="mono text-teal">prepare_data.py</span> first if needed.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══ RIGHT: Results / Info ═══ -->
+  <div class="col-xl-7">
+
+    {% if result %}
+    <!-- Training Results -->
+    <div class="card result-card anim-zoom-in mb-3">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-check-circle text-gold me-2"></i> Training Results
+        </div>
+        <span class="badge-green">✓ Success</span>
+      </div>
+      <div class="card-body">
+
+        <!-- Metrics grid -->
+        <div class="metrics-grid">
+          <div class="metric-item">
+            <div class="metric-icon teal"><i class="bi bi-bullseye"></i></div>
+            <div class="metric-val text-teal mono">{{ result.test_r2 }}</div>
+            <div class="metric-label">R² Score</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-icon gold"><i class="bi bi-activity"></i></div>
+            <div class="metric-val text-gold mono">{{ result.test_mae }}</div>
+            <div class="metric-label">Test MAE</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-icon green"><i class="bi bi-table"></i></div>
+            <div class="metric-val mono" style="color:var(--success)">{{ result.train_records }}</div>
+            <div class="metric-label">Train Records</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-icon gold"><i class="bi bi-clipboard-data"></i></div>
+            <div class="metric-val mono">{{ result.test_records }}</div>
+            <div class="metric-label">Test Records</div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Performance bar -->
+        <div class="perf-section">
+          <div class="d-flex justify-content-between mb-1">
+            <span style="font-size:12px;color:var(--text-muted);">Model Accuracy (R²)</span>
+            <span class="text-gold mono" style="font-size:12px;">{{ (result.test_r2 * 100)|round(1) }}%</span>
+          </div>
+          <div class="conf-bar">
+            <div class="conf-fill" style="width:{{ (result.test_r2 * 100)|round }}%"></div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="result-summary">
+          <i class="bi bi-stars text-gold"></i>
+          Model can predict meal attendance with an error of
+          <span class="text-gold mono">±{{ result.test_mae }}</span> students.
+          Model saved to <span class="mono text-teal">ml/trained_model.pkl</span>.
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+          <a href="{{ url_for('predict') }}" class="btn-gold flex-fill justify-content-center">
+            <i class="bi bi-cpu"></i> View Predictions
+          </a>
+          <a href="{{ url_for('reports') }}" class="btn-ghost flex-fill justify-content-center">
+            <i class="bi bi-bar-chart-line"></i> View Reports
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+    {% else %}
+    <!-- Info cards when not trained yet -->
+    <div class="card anim-fade-up delay-1 mb-3">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-info-circle text-teal me-2"></i> Before Training
+        </div>
+      </div>
+      <div class="card-body d-flex flex-column gap-3">
+        <div class="prereq-item">
+          <div class="prereq-icon"><i class="bi bi-1-circle text-gold"></i></div>
+          <div>
+            <div class="prereq-title">Generate Attendance Data</div>
+            <div class="prereq-desc">Run <span class="mono text-teal">data_to_pandas.py</span> to export attendance from MySQL to CSV.</div>
+          </div>
+        </div>
+        <div class="prereq-item">
+          <div class="prereq-icon"><i class="bi bi-2-circle text-gold"></i></div>
+          <div>
+            <div class="prereq-title">Feature Engineering</div>
+            <div class="prereq-desc">Run <span class="mono text-teal">ml/feature_engineering.py</span> to create ML features.</div>
+          </div>
+        </div>
+        <div class="prereq-item">
+          <div class="prereq-icon"><i class="bi bi-3-circle text-gold"></i></div>
+          <div>
+            <div class="prereq-title">Prepare Train/Test Split</div>
+            <div class="prereq-desc">Run <span class="mono text-teal">ml/prepare_data.py</span> to split data 80/20.</div>
+          </div>
+        </div>
+        <div class="prereq-item">
+          <div class="prereq-icon"><i class="bi bi-4-circle text-teal"></i></div>
+          <div>
+            <div class="prereq-title">Train Model ✓</div>
+            <div class="prereq-desc">Click the <span class="text-gold">Train AI Model</span> button — done automatically here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Feature info -->
+    <div class="card anim-fade-up delay-2">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-diagram-3 text-gold me-2"></i> Model Architecture
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="arch-grid">
+          <div class="arch-item">
+            <div class="arch-label">Algorithm</div>
+            <div class="arch-val">Linear Regression</div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-label">Library</div>
+            <div class="arch-val">Scikit-learn</div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-label">Features</div>
+            <div class="arch-val">5 input features</div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-label">Target</div>
+            <div class="arch-val">actual_attended</div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-label">Split</div>
+            <div class="arch-val">80% train / 20% test</div>
+          </div>
+          <div class="arch-item">
+            <div class="arch-label">Output</div>
+            <div class="arch-val">trained_model.pkl</div>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
+                    color:var(--text-muted);margin-bottom:10px;">Input Features</div>
+        <div class="features-list">
+          <span class="feat-chip"><i class="bi bi-calendar-week"></i> day_of_week_num</span>
+          <span class="feat-chip"><i class="bi bi-sun"></i> is_weekend</span>
+          <span class="feat-chip"><i class="bi bi-calendar3"></i> month</span>
+          <span class="feat-chip"><i class="bi bi-hash"></i> day_of_month</span>
+          <span class="feat-chip"><i class="bi bi-egg-fried"></i> meal_type_encoded</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/train_model.js') }}"></script>
+{% endblock %}

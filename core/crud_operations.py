@@ -1,11 +1,15 @@
 import mysql.connector
 from mysql.connector import Error
-from core.db_connection import create_connection, close_connection
+#from core.db_connection import create_connection, close_connection
+try:
+    from core.db_connection import create_connection, close_connection
+except ModuleNotFoundError:
+    from db_connection import create_connection, close_connection
 from datetime import datetime
 
-print("="*60)
-print("CRUD OPERATIONS - DATABASE MANAGEMENT")
-print("="*60)
+# print("="*60)
+# print("CRUD OPERATIONS - DATABASE MANAGEMENT")
+# print("="*60)
 
 # ==================== CREATE OPERATIONS ====================
 
@@ -68,9 +72,9 @@ def insert_attendance(Student_ID, Date, Meal_Type, Is_Present=1):
 
 # ==================== READ OPERATIONS ====================
 
-def get_all_students():
+def get_student_by_id(student_id):
     """
-    SELECT - Get all students
+    SELECT - Get specific student by ID
     """
     connection = create_connection()
     if not connection:
@@ -78,15 +82,26 @@ def get_all_students():
     
     try:
         cursor = connection.cursor(dictionary=True)
-        query = "SELECT * FROM students"
-        cursor.execute(query)
-        results = cursor.fetchall()
+        # Try both lowercase and uppercase column names
+        query = """
+        SELECT * FROM students 
+        WHERE student_id = %s OR Student_ID = %s
+        """
+        cursor.execute(query, (student_id, student_id))
+        result = cursor.fetchone()
         
-        print(f"\nFound {len(results)} students")
-        return results
+        if result:
+            print(f"Student found: {result.get('name') or result.get('Name')}")
+            # Normalize keys to lowercase
+            normalized = {k.lower(): v for k, v in result.items()}
+            return normalized
+        else:
+            print(f"No student found with ID: {student_id}")
+        
+        return result
         
     except Error as e:
-        print(f"Error fetching students: {e}")
+        print(f"Error fetching student: {e}")
         return None
     finally:
         cursor.close()
@@ -117,6 +132,28 @@ def get_student_by_id(Student_ID):
     except Error as e:
         print(f"Error fetching student: {e}")
         return None
+    finally:
+        cursor.close()
+        close_connection(connection)
+
+def get_all_students():
+    """
+    SELECT - Get all students from database
+    """
+    connection = create_connection()
+    if not connection:
+        return []
+    
+    try:
+        cursor = connection.cursor(dictionary=True)
+        query = "SELECT * FROM students ORDER BY Student_ID ASC"
+        cursor.execute(query)
+        results = cursor.fetchall()
+        return results
+        
+    except Error as e:
+        print(f"Error fetching all students: {e}")
+        return []
     finally:
         cursor.close()
         close_connection(connection)
@@ -241,9 +278,10 @@ def update_attendance(Attendance_ID, Is_Present):
 
 # ==================== DELETE OPERATIONS ====================
 
-def delete_student(Student_ID):
+def delete_student(student_id):
     """
     DELETE - Remove student from database
+    NOTE: This will fail if student has attendance records (Foreign Key constraint)
     """
     connection = create_connection()
     if not connection:
@@ -251,20 +289,32 @@ def delete_student(Student_ID):
     
     try:
         cursor = connection.cursor()
-        query = "DELETE FROM students WHERE Student_ID = %s"
-        cursor.execute(query, (Student_ID,))
+        
+        # First check if student exists
+        cursor.execute("SELECT * FROM students WHERE student_id = %s OR Student_ID = %s", 
+                      (student_id, student_id))
+        existing = cursor.fetchone()
+        
+        if not existing:
+            print(f"No student found with ID: {student_id}")
+            return False
+        
+        # Try to delete
+        query = "DELETE FROM students WHERE student_id = %s"
+        cursor.execute(query, (student_id,))
         connection.commit()
         
         if cursor.rowcount > 0:
-            print(f"Student ID {Student_ID} deleted successfully")
+            print(f"Student ID {student_id} deleted successfully")
             return True
         else:
-            print(f"No student found with ID: {Student_ID}")
+            print(f"Could not delete student ID {student_id}")
             return False
         
     except Error as e:
         print(f"Error deleting student: {e}")
-        print("    (Student may have attendance records - delete those first)")
+        if "foreign key constraint" in str(e).lower():
+            print("    (Student has attendance records - delete those first)")
         return False
     finally:
         cursor.close()
@@ -306,11 +356,11 @@ if __name__ == "__main__":
     print("="*60)
     
     # 1. CREATE
-    print("\n1️⃣ CREATE - Adding new student...")
+    print("\n CREATE - Adding new student...")
     insert_student("Test Student", "999Z", "CSE", "2026-02-01")
     
     # 2. READ ALL
-    print("\n2️⃣ READ - Getting all students...")
+    print("\n READ - Getting all students...")
     students = get_all_students()
     if students:
         for student in students[:3]:
@@ -323,21 +373,21 @@ if __name__ == "__main__":
             print("-" * 40)
     
     # 3. READ ONE
-    print("\n3️⃣ READ - Getting student by ID...")
+    print("\n READ - Getting student by ID...")
     student = get_student_by_id(1)
     if student:
         print(f"   {student}")
     
     # 4. UPDATE
-    print("\n4️⃣ UPDATE - Updating student room number...")
+    print("\n UPDATE - Updating student room number...")
     update_student(1, Room_NO="101B")
     
     # 5. READ (Verify)
-    print("\n5️⃣ READ - Verifying update...")
+    print("\n READ - Verifying update...")
     get_student_by_id(1)
     
     # 6. READ ATTENDANCE
-    print("\n6️⃣ READ - Getting attendance for 2024-12-25...")
+    print("\n READ - Getting attendance for 2024-12-25...")
     attendance = get_attendance_by_date("2024-12-25")
     if attendance:
         for record in attendance[:3]:

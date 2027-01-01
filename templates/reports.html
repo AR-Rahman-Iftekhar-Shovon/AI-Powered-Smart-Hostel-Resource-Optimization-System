@@ -1,0 +1,356 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+{% block page_title %}Reports & Analytics{% endblock %}
+{% block page_subtitle %}Advanced database queries and data visualization{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
+{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header d-flex align-items-center justify-content-between">
+  <div>
+    <h1>Reports & <span class="text-gold">Analytics</span></h1>
+    <p>Advanced SQL queries with real-time data from MySQL database.</p>
+  </div>
+  <a href="{{ url_for('predict') }}" class="btn-teal">
+    <i class="bi bi-cpu"></i> AI Prediction
+  </a>
+</div>
+
+<!-- ═══ TAB NAVIGATION ═══ -->
+<div class="report-tabs anim-fade-up">
+  <button class="report-tab active" onclick="showTab('attendance-tab', this)">
+    <i class="bi bi-person-check"></i> Attendance Summary
+  </button>
+  <button class="report-tab" onclick="showTab('meal-tab', this)">
+    <i class="bi bi-egg-fried"></i> Meal-wise Stats
+  </button>
+  <button class="report-tab" onclick="showTab('low-tab', this)">
+    <i class="bi bi-exclamation-triangle"></i> Low Attendance
+    {% if low_attendance %}
+    <span class="tab-badge">{{ low_attendance|length }}</span>
+    {% endif %}
+  </button>
+  <button class="report-tab" onclick="showTab('above-tab', this)">
+    <i class="bi bi-graph-up-arrow"></i> Above Average
+  </button>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     TAB 1 — ATTENDANCE SUMMARY
+══════════════════════════════════════ -->
+<div class="tab-content" id="attendance-tab">
+  <div class="card anim-fade-up">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="bi bi-people text-gold me-2"></i> Student Attendance Summary
+      </div>
+      <span class="badge-gold">{{ attendance_summary|length }} Students</span>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Department</th>
+              <th>Total Meals</th>
+              <th>Present</th>
+              <th>Absent</th>
+              <th>Rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if attendance_summary %}
+              {% for row in attendance_summary %}
+              {% set total = row.total_meals_attended|default(0)|int %}
+              {% set pres  = row.meals_present|default(0)|int %}
+              {% set abs   = row.meals_absent|default(0)|int %}
+              {% set rate  = ((pres / total) * 100)|round(1) if total > 0 else 0 %}
+              <tr>
+                <td class="mono text-muted-c">{{ loop.index }}</td>
+                <td>
+                  <div class="rep-student-info">
+                    <div class="rep-avatar">{{ row.name[0]|upper if row.name else '?' }}</div>
+                    <div>
+                      <div class="rep-name">{{ row.name }}</div>
+                      <div class="rep-meta">ID: {{ row.student_id }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge-gold">{{ row.department }}</span></td>
+                <td class="mono">{{ total }}</td>
+                <td><span class="badge-green">{{ pres }}</span></td>
+                <td><span class="badge-red">{{ abs }}</span></td>
+                <td>
+                  <div class="rate-wrap">
+                    <div class="rate-bar">
+                      <div class="rate-fill {% if rate >= 75 %}good{% elif rate >= 50 %}ok{% else %}bad{% endif %}"
+                           style="width:{{ rate }}%"></div>
+                    </div>
+                    <span class="rate-val {% if rate >= 75 %}text-gold{% elif rate >= 50 %}text-teal{% else %}rate-bad{% endif %}">
+                      {{ rate }}%
+                    </span>
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon">📊</div>
+                  <div class="empty-title">No data available</div>
+                  <div class="empty-desc">Make sure attendance records exist.</div>
+                </div>
+              </td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  {% if attendance_summary %}
+  <div class="card mt-3 anim-fade-up delay-2">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="bi bi-bar-chart text-teal me-2"></i> Top 10 by Attendance
+      </div>
+    </div>
+    <div class="card-body">
+      <canvas id="attendanceSummaryChart" height="80"></canvas>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ══════════════════════════════════════
+     TAB 2 — MEAL-WISE
+══════════════════════════════════════ -->
+<div class="tab-content" id="meal-tab" style="display:none;">
+  <div class="row g-3 mb-3">
+    {% if meal_wise %}
+      {% for row in meal_wise %}
+      <div class="col-md-4">
+        <div class="card meal-stat-card anim-zoom-in">
+          <div class="card-body" style="padding:22px;">
+            <div class="meal-stat-header">
+              <span class="meal-emoji-big">
+                {{ '🌅' if row.meal_type == 'Breakfast' else '☀️' if row.meal_type == 'Lunch' else '🌙' }}
+              </span>
+              <div>
+                <div class="meal-stat-name">{{ row.meal_type }}</div>
+                <div class="meal-stat-sub">{{ row.unique_students }} unique students</div>
+              </div>
+            </div>
+            <div class="divider"></div>
+            <div class="meal-stats-row">
+              <div class="ms-item">
+                <div class="ms-val text-gold mono">{{ row.total_present }}</div>
+                <div class="ms-label">Total Present</div>
+              </div>
+              <div class="ms-item">
+                <div class="ms-val text-teal mono">{{ row.total_records }}</div>
+                <div class="ms-label">Total Records</div>
+              </div>
+              <div class="ms-item">
+                <div class="ms-val mono" style="color:var(--success)">
+                  {{ "%.1f"|format(row.attendance_percentage|float) }}%
+                </div>
+                <div class="ms-label">Attendance %</div>
+              </div>
+            </div>
+            <div class="meal-prog-bar mt-3">
+              <div class="meal-prog-fill"
+                   style="width:{{ row.attendance_percentage|float|round }}%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="col-12">
+        <div class="empty-state">
+          <div class="empty-icon">🍽️</div>
+          <div class="empty-title">No meal data available</div>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if meal_wise %}
+  <div class="card anim-fade-up">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="bi bi-pie-chart text-gold me-2"></i> Meal-wise Comparison
+      </div>
+    </div>
+    <div class="card-body">
+      <canvas id="mealChart" height="80"></canvas>
+    </div>
+  </div>
+  {% endif %}
+</div>
+
+
+<!-- ══════════════════════════════════════
+     TAB 3 — LOW ATTENDANCE
+══════════════════════════════════════ -->
+<div class="tab-content" id="low-tab" style="display:none;">
+  <div class="card anim-fade-up">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="bi bi-exclamation-triangle text-danger me-2"></i>
+        Low Attendance Students (Below 75%)
+      </div>
+      <span class="badge-red">{{ low_attendance|length }} Students</span>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Department</th>
+              <th>Total Meals</th>
+              <th>Attended</th>
+              <th>Rate</th>
+              <th>Alert</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if low_attendance %}
+              {% for row in low_attendance %}
+              {% set rate = row.attendance_rate|float|round(1) if row.attendance_rate else 0 %}
+              <tr>
+                <td class="mono text-muted-c">{{ loop.index }}</td>
+                <td>
+                  <div class="rep-student-info">
+                    <div class="rep-avatar danger">{{ row.name[0]|upper if row.name else '?' }}</div>
+                    <div>
+                      <div class="rep-name">{{ row.name }}</div>
+                      <div class="rep-meta">ID: {{ row.student_id }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge-gold">{{ row.department }}</span></td>
+                <td class="mono">{{ row.total_meals }}</td>
+                <td class="mono">{{ row.attended }}</td>
+                <td>
+                  <div class="rate-wrap">
+                    <div class="rate-bar">
+                      <div class="rate-fill bad" style="width:{{ rate }}%"></div>
+                    </div>
+                    <span class="rate-val rate-bad">{{ rate }}%</span>
+                  </div>
+                </td>
+                <td>
+                  {% if rate < 50 %}
+                    <span class="badge-red">🔴 Critical</span>
+                  {% elif rate < 75 %}
+                    <span class="badge-gold">🟡 Warning</span>
+                  {% else %}
+                    <span class="badge-green">🟢 OK</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="7">
+                <div class="empty-state">
+                  <div class="empty-icon">✅</div>
+                  <div class="empty-title">All students have good attendance!</div>
+                </div>
+              </td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ══════════════════════════════════════
+     TAB 4 — ABOVE AVERAGE
+══════════════════════════════════════ -->
+<div class="tab-content" id="above-tab" style="display:none;">
+  <div class="card anim-fade-up">
+    <div class="card-header">
+      <div class="card-title">
+        <i class="bi bi-graph-up-arrow text-teal me-2"></i>
+        Students Above Average Attendance
+      </div>
+      <span class="badge-teal">{{ above_average|length }} Students</span>
+    </div>
+    <div class="card-body" style="padding:0;">
+      <div class="table-responsive">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Student</th>
+              <th>Department</th>
+              <th>Total Attendance</th>
+              <th>Performance</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if above_average %}
+              {% for row in above_average %}
+              <tr>
+                <td>
+                  <span class="rank-badge {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% else %}normal{% endif %}">
+                    {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
+                  </span>
+                </td>
+                <td>
+                  <div class="rep-student-info">
+                    <div class="rep-avatar success">{{ row.name[0]|upper if row.name else '?' }}</div>
+                    <div>
+                      <div class="rep-name">{{ row.name }}</div>
+                      <div class="rep-meta">ID: {{ row.student_id }}</div>
+                    </div>
+                  </div>
+                </td>
+                <td><span class="badge-gold">{{ row.department }}</span></td>
+                <td>
+                  <span class="mono text-teal" style="font-size:15px;font-weight:700;">
+                    {{ row.total_attendance }}
+                  </span>
+                </td>
+                <td><span class="badge-green">⭐ Above Average</span></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="5">
+                <div class="empty-state">
+                  <div class="empty-icon">📊</div>
+                  <div class="empty-title">No data available</div>
+                </div>
+              </td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const attendanceSummaryData = {{ attendance_summary | tojson }};
+  const mealWiseData = {{ meal_wise | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endblock %}

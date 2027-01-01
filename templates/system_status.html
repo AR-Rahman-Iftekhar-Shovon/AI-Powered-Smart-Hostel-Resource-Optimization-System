@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}System Status{% endblock %}
+{% block page_title %}System Status{% endblock %}
+{% block page_subtitle %}Live database, model and system health monitor{% endblock %}
+
+{% block content %}
+
+<!-- ═══ PAGE HEADER ═══ -->
+<div class="page-header">
+  <h1>System <span class="text-gold">Status</span></h1>
+  <p>Real-time health check of database, ML model and application.</p>
+</div>
+
+<!-- ═══ STATUS CARDS ═══ -->
+<div class="row g-3 mb-4">
+
+  <div class="col-md-3">
+    <div class="stat-card {% if status.db_connected %}green{% else %}red{% endif %} anim-fade-up delay-1">
+      <div class="stat-icon {% if status.db_connected %}green{% else %}red{% endif %}">
+        <i class="bi bi-database{% if not status.db_connected %}-x{% endif %}"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-label">Database</div>
+        <div class="stat-value" style="font-size:18px;">
+          {% if status.db_connected %}Connected{% else %}Offline{% endif %}
+        </div>
+        <div class="stat-change {% if status.db_connected %}up{% else %}down{% endif %}">
+          <i class="bi bi-{% if status.db_connected %}check-circle{% else %}x-circle{% endif %}"></i>
+          MySQL smart_hostel_db
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card {% if status.model_trained %}teal{% else %}red{% endif %} anim-fade-up delay-2">
+      <div class="stat-icon {% if status.model_trained %}teal{% else %}red{% endif %}">
+        <i class="bi bi-cpu"></i>
+      </div>
+      <div class="stat-info">
+        <div class="stat-label">AI Model</div>
+        <div class="stat-value" style="font-size:18px;">
+          {% if status.model_trained %}Trained{% else %}Not Found{% endif %}
+        </div>
+        <div class="stat-change {% if status.model_trained %}up{% else %}down{% endif %}">
+          <i class="bi bi-{% if status.model_trained %}lightning-charge{% else %}exclamation-triangle{% endif %}"></i>
+          Linear Regression
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card gold anim-fade-up delay-3">
+      <div class="stat-icon gold"><i class="bi bi-people-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Total Students</div>
+        <div class="stat-value" data-target="{{ status.total_students }}">0</div>
+        <div class="stat-change up">
+          <i class="bi bi-arrow-up-short"></i> In database
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-3">
+    <div class="stat-card teal anim-fade-up delay-4">
+      <div class="stat-icon teal"><i class="bi bi-calendar-check-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Total Attendance</div>
+        <div class="stat-value" data-target="{{ status.total_attendance }}">0</div>
+        <div class="stat-change up">
+          <i class="bi bi-arrow-up-short"></i> Records
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="row g-3">
+
+  <!-- ═══ System Info ═══ -->
+  <div class="col-xl-4">
+    <div class="card anim-fade-up delay-1" style="height:100%;">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-terminal text-gold me-2"></i> System Info
+        </div>
+        <span class="badge-green">Running</span>
+      </div>
+      <div class="card-body d-flex flex-column gap-3">
+
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-filetype-py me-2 text-gold"></i>Python</span>
+          <span class="mono badge-teal">{{ status.python_version }}</span>
+        </div>
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-braces me-2 text-teal"></i>Framework</span>
+          <span class="badge-gold">Flask</span>
+        </div>
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-database me-2" style="color:var(--success)"></i>Database</span>
+          <span class="mono" style="font-size:12px;color:var(--text-secondary);">smart_hostel_db</span>
+        </div>
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-cpu me-2" style="color:var(--danger)"></i>ML Library</span>
+          <span class="badge-teal">Scikit-learn</span>
+        </div>
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-table me-2 text-gold"></i>Data Lib</span>
+          <span class="badge-gold">Pandas</span>
+        </div>
+
+        {% if status.date_range %}
+        <div class="divider"></div>
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-calendar-range me-2 text-teal"></i>Data Range</span>
+          <span class="mono" style="font-size:11px;color:var(--text-muted);">
+            {{ status.date_range.min }} → {{ status.date_range.max }}
+          </span>
+        </div>
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-clock-history me-2 text-gold"></i>Total Days</span>
+          <span class="mono text-gold">{{ status.date_range.days }} days</span>
+        </div>
+        {% endif %}
+
+        {% if status.train_records > 0 %}
+        <div class="sys-row">
+          <span class="sys-label"><i class="bi bi-file-earmark-bar-graph me-2 text-teal"></i>Train Data</span>
+          <span class="mono text-teal">{{ status.train_records }} records</span>
+        </div>
+        {% endif %}
+
+        <div class="divider"></div>
+        <a href="{{ url_for('train_model') }}" class="btn-gold w-100 justify-content-center">
+          <i class="bi bi-lightning-charge"></i> Retrain Model
+        </a>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Department Breakdown ═══ -->
+  <div class="col-xl-4">
+    <div class="card anim-fade-up delay-2" style="height:100%;">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-building text-teal me-2"></i> Department Breakdown
+        </div>
+      </div>
+      <div class="card-body d-flex flex-column gap-2">
+        {% if status.departments %}
+          {% for dept, cnt in status.departments %}
+          {% set pct = ((cnt / status.total_students) * 100)|round(1) if status.total_students > 0 else 0 %}
+          <div class="dept-row">
+            <div class="dept-info">
+              <span class="dept-name">{{ dept }}</span>
+              <span class="mono" style="font-size:12px;color:var(--text-muted);">{{ cnt }}</span>
+            </div>
+            <div class="dept-bar-wrap">
+              <div class="dept-bar">
+                <div class="dept-fill" style="width:{{ pct }}%"></div>
+              </div>
+              <span class="dept-pct">{{ pct }}%</span>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">🏢</div>
+            <div class="empty-title">No data available</div>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ Recent Meal Summary ═══ -->
+  <div class="col-xl-4">
+    <div class="card anim-fade-up delay-3" style="height:100%;">
+      <div class="card-header">
+        <div class="card-title">
+          <i class="bi bi-clock-history text-gold me-2"></i> Recent Meal Summary
+        </div>
+      </div>
+      <div class="card-body" style="padding:0;">
+        <table class="table-custom">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Meal</th>
+              <th>Present</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% if status.recent_meals %}
+              {% for date, meal, total in status.recent_meals %}
+              <tr>
+                <td class="mono" style="font-size:11.5px;color:var(--text-muted);">{{ date }}</td>
+                <td>
+                  <span class="meal-pill">
+                    {{ '🌅' if meal == 'Breakfast' else '☀️' if meal == 'Lunch' else '🌙' }}
+                    {{ meal }}
+                  </span>
+                </td>
+                <td><span class="mono text-gold" style="font-weight:700;">{{ total }}</span></td>
+              </tr>
+              {% endfor %}
+            {% else %}
+              <tr><td colspan="3">
+                <div class="empty-state" style="padding:24px;">
+                  <div class="empty-title">No meal data</div>
+                </div>
+              </td></tr>
+            {% endif %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .sys-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+  }
+  .sys-label {
+    color: var(--text-secondary);
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+  }
+  .dept-row { margin-bottom: 10px; }
+  .dept-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+  }
+  .dept-name  { font-size: 12.5px; font-weight: 600; color: var(--text-primary); }
+  .dept-bar-wrap { display: flex; align-items: center; gap: 8px; }
+  .dept-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--bg-hover);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .dept-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--teal));
+    border-radius: 3px;
+    transition: width 0.8s ease;
+  }
+  .dept-pct { font-size: 11px; color: var(--text-muted); white-space: nowrap; width: 36px; text-align: right; }
+  .meal-pill {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+  .empty-state { text-align:center; padding:40px 20px; }
+  .empty-icon  { font-size:36px; margin-bottom:8px; }
+  .empty-title { font-size:13px; color:var(--text-muted); }
+</style>
+{% endblock %}
