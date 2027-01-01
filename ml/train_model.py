@@ -113,8 +113,10 @@ def train():
     return metrics
 
 
-def main():
-    metrics = train()
+def print_metrics():
+    """Print the results of the last training."""
+    with open(METRICS_PATH, encoding='utf-8') as f:
+        metrics = json.load(f)
     print("Average error on later days, in students (cross-validation):")
     for name, error in metrics['cv_mae'].items():
         print(f"  {name:<30} {error:>6.2f}{'  <- chosen' if name == metrics['model'] else ''}")
@@ -126,4 +128,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    train()
+    print_metrics()

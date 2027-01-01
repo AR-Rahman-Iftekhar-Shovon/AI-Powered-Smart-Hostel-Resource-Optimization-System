@@ -48,27 +48,14 @@ except Exception as e:
 
 
 from ml.forecasting import MODEL_PATH, load_model, predict_meal, predict_next_days
-from ml.train_model import train
+from ml.pipeline import ExportError, retrain
 
 
 # ════════════════════════════════════════
-#  ML WRAPPER FUNCTIONS
-#  (prediction lives in ml/forecasting.py,
-#   training in ml/train_model.py)
+#  PATHS
 # ════════════════════════════════════════
 
 PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
-
-def run_train_model():
-    """
-    Retrain the model from train_data.csv & test_data.csv.
-    Returns (metrics, None) or (None, error message).
-    """
-    for name in ('train_data.csv', 'test_data.csv'):
-        if not os.path.exists(os.path.join(PROJECT_ROOT, 'data', name)):
-            return None, "Train/test data files not found. Run prepare_data.py first."
-    return train(), None
-
 
 # ════════════════════════════════════════
 #  APP SETUP
@@ -439,11 +426,10 @@ def train_model_route():
     result = None
     if request.method == 'POST':
         try:
-            result, error = run_train_model()
-            if error:
-                flash(error, 'error')
-            else:
-                flash('AI Model trained successfully!', 'success')
+            result = retrain()
+            flash('AI Model trained successfully!', 'success')
+        except ExportError as e:
+            flash(f'{e} The current model was kept.', 'error')
         except Exception as e:
             flash(f'Training error: {str(e)}', 'error')
     return render_template('train_model.html', result=result)

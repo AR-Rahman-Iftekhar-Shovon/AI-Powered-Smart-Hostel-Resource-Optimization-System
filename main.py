@@ -639,7 +639,7 @@ def handle_train_model():
     print("-" * 70)
     
     print("\nThis will retrain the prediction model with current data.")
-    print("Process may take 1-2 minutes.\n")
+    print("This takes a few seconds.\n")
     
     confirm = input("Continue? (yes/no): ").strip().lower()
     
@@ -651,31 +651,22 @@ def handle_train_model():
     print("\nTraining in progress...\n")
     
     try:
-        import subprocess
-        
-        # Step 1: Prepare data
-        print("[1/2] Preparing training data...")
-        result1 = subprocess.run(['python', 'ml/prepare_data.py'], 
-                                capture_output=True, text=True)
-        
-        if result1.returncode != 0:
-            print("Error preparing data")
-            print(result1.stderr)
+        from ml.pipeline import ExportError, retrain
+        from ml.train_model import print_metrics
+
+        try:
+            result = retrain()
+        except ExportError as e:
+            print(f"\n{e} The current model was kept.")
             pause()
             return
-        
-        # Step 2: Train model
-        print("[2/2] Training model...")
-        result2 = subprocess.run(['python', 'ml/train_model.py'], 
-                                capture_output=True, text=True)
-        
-        if result2.returncode == 0:
-            print("\nModel training completed successfully!")
-            print("\nYou can now use updated predictions (Option 7)")
-        else:
-            print("\nModel training failed")
-            print(result2.stderr)
-            
+
+        print()
+        print_metrics()
+        if result['skipped_meals']:
+            print(f"Skipped {result['skipped_meals']} meals with incomplete attendance.")
+        print("\nYou can now use updated predictions (Option 7)")
+
     except Exception as e:
         print(f"\nError: {e}")
     

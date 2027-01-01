@@ -62,15 +62,15 @@
             <div class="pipe-icon teal"><i class="bi bi-database"></i></div>
             <div>
               <div class="pipe-title">Load Data</div>
-              <div class="pipe-desc">Read train_data.csv & test_data.csv</div>
+              <div class="pipe-desc">Read the latest attendance from MySQL</div>
             </div>
           </div>
           <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
           <div class="pipe-step">
             <div class="pipe-icon gold"><i class="bi bi-diagram-3"></i></div>
             <div>
-              <div class="pipe-title">Train Model</div>
-              <div class="pipe-desc">Fit Linear Regression on training set</div>
+              <div class="pipe-title">Compare Models</div>
+              <div class="pipe-desc">Train four models and keep the best one</div>
             </div>
           </div>
           <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
@@ -78,7 +78,7 @@
             <div class="pipe-icon green"><i class="bi bi-graph-up"></i></div>
             <div>
               <div class="pipe-title">Evaluate</div>
-              <div class="pipe-desc">Calculate MAE, RMSE, R² Score</div>
+              <div class="pipe-desc">Test it on the newest 20% of days</div>
             </div>
           </div>
           <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
@@ -106,9 +106,8 @@
 
         <div class="train-note mt-3">
           <i class="bi bi-info-circle text-teal"></i>
-          Make sure <span class="mono text-gold"><br><data/train_data.csv</span> and
-          <span class="mono text-gold">data/test_data.csv</span> exist before training.
-          Run <span class="mono text-teal">prepare_data.py</span> first if needed.
+          Uses all attendance recorded so far. At least 30 days are needed, and meals
+          with incomplete attendance are skipped.
         </div>
 
       </div>
@@ -171,10 +170,18 @@
 
         <div class="result-summary">
           <i class="bi bi-stars text-gold"></i>
-          Model can predict meal attendance with an error of
-          <span class="text-gold mono">±{{ result.test_mae }}</span> students.
-          Model saved to <span class="mono text-teal">ml/trained_model.pkl</span>.
+          <div>
+            On average, the forecast is wrong by
+            <span class="text-gold mono">{{ result.test_mae }}</span> students per meal.
+          </div>
         </div>
+
+        {% if result.skipped_meals %}
+        <div class="train-note mt-3">
+          <i class="bi bi-info-circle text-teal"></i>
+          {{ result.skipped_meals }} meal(s) with incomplete attendance were skipped.
+        </div>
+        {% endif %}
 
         <div class="d-flex gap-2 mt-3">
           <a href="{{ url_for('predict') }}" class="btn-gold flex-fill justify-content-center">
@@ -200,29 +207,22 @@
         <div class="prereq-item">
           <div class="prereq-icon"><i class="bi bi-1-circle text-gold"></i></div>
           <div>
-            <div class="prereq-title">Generate Attendance Data</div>
-            <div class="prereq-desc">Run <span class="mono text-teal">data_to_pandas.py</span> to export attendance from MySQL to CSV.</div>
+            <div class="prereq-title">Record Attendance</div>
+            <div class="prereq-desc">Mark every student for each meal on the Attendance page.</div>
           </div>
         </div>
         <div class="prereq-item">
           <div class="prereq-icon"><i class="bi bi-2-circle text-gold"></i></div>
           <div>
-            <div class="prereq-title">Feature Engineering</div>
-            <div class="prereq-desc">Run <span class="mono text-teal">ml/feature_engineering.py</span> to create ML features.</div>
+            <div class="prereq-title">Train</div>
+            <div class="prereq-desc">Click <span class="text-gold">Train AI Model Now</span>. Every step runs automatically.</div>
           </div>
         </div>
         <div class="prereq-item">
           <div class="prereq-icon"><i class="bi bi-3-circle text-gold"></i></div>
           <div>
-            <div class="prereq-title">Prepare Train/Test Split</div>
-            <div class="prereq-desc">Run <span class="mono text-teal">ml/prepare_data.py</span> to split data 80/20.</div>
-          </div>
-        </div>
-        <div class="prereq-item">
-          <div class="prereq-icon"><i class="bi bi-4-circle text-teal"></i></div>
-          <div>
-            <div class="prereq-title">Train Model ✓</div>
-            <div class="prereq-desc">Click the <span class="text-gold">Train AI Model</span> button — done automatically here.</div>
+            <div class="prereq-title">Check the Result</div>
+            <div class="prereq-desc">See the average error, then open the new forecast.</div>
           </div>
         </div>
       </div>
