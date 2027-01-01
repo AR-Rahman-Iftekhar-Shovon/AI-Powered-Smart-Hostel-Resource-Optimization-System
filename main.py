@@ -175,6 +175,8 @@ def handle_update_student():
             pause()
             return
             
+        if not student_id_input.isdecimal():
+            raise ValueError('The student ID must be a number.')
         student_id = int(student_id_input)
         
         print("\nWhat do you want to update? (leave blank to skip)")
@@ -207,10 +209,10 @@ def handle_update_student():
         if success:
             print("\nSUCCESS: Student updated!")
         else:
-            print("\nFAILED: Could not find student or same data provided")
+            print("\nFAILED: The student was not updated. Check the database and try again.")
             
-    except ValueError:
-        print("\nError: Invalid student ID (Must be a number)")
+    except ValueError as e:
+        print(f"\nError: {e}")
     except Exception as e:
         print(f"\nError: {e}")
     
@@ -224,7 +226,10 @@ def handle_delete_student():
     print("-" * 70)
     
     try:
-        Student_ID = int(input("\nEnter Student ID to delete: ").strip())
+        student_id_input = input("\nEnter Student ID to delete: ").strip()
+        if not student_id_input.isdecimal():
+            raise ValueError('The student ID must be a number.')
+        Student_ID = int(student_id_input)
         
         confirm = input(f"\nAre you sure you want to delete student ID {Student_ID}? (yes/no): ").strip().lower()
         
@@ -243,11 +248,10 @@ def handle_delete_student():
         if success:
             print("\nSUCCESS: Student deleted!")
         else:
-            print("\nFAILED: Could not delete student")
-            print("Note: Cannot delete students with attendance records")
+            print("\nFAILED: The student was not deleted. Check the database and try again.")
             
-    except ValueError:
-        print("\nError: Invalid student ID")
+    except ValueError as e:
+        print(f"\nError: {e}")
     except Exception as e:
         print(f"\nError: {e}")
     
@@ -296,11 +300,22 @@ def handle_record_attendance():
             return
         
         cursor = connection.cursor()
-        cursor.execute("SELECT student_id, name, room_no, department FROM students ORDER BY student_id")
+        cursor.execute("""
+            SELECT student_id, name, room_no, department FROM students
+            WHERE student_id NOT IN (
+                SELECT student_id FROM daily_attendance WHERE date = %s AND meal_type = %s
+            )
+            ORDER BY student_id
+        """, (selected_date, meal_type))
         students = cursor.fetchall()
         
+        if not students:
+            print(f"\n{meal_type} on {selected_date} is already recorded for every student.")
+            input("\nPress Enter to continue...")
+            return
+        
         print(f"\nRecording attendance for: {selected_date} - {meal_type}")
-        print(f"Total Students: {len(students)}\n")
+        print(f"Students not recorded yet: {len(students)}\n")
         
         attendance_records = []
         

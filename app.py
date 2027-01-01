@@ -270,7 +270,7 @@ def student_add():
         if result:
             flash(f'Student "{name}" added successfully!', 'success')
         else:
-            flash('Failed to add student.', 'error')
+            flash('The student was not added. Check the database and try again.', 'error')
     except ValueError as e:
         flash(str(e), 'error')
     except Exception as e:
@@ -287,7 +287,7 @@ def student_update(student_id):
         if result:
             flash('Student updated successfully!', 'success')
         else:
-            flash('Could not update student.', 'error')
+            flash('The student was not updated. Check the database and try again.', 'error')
     except ValueError as e:
         flash(str(e), 'error')
     except Exception as e:
@@ -303,7 +303,9 @@ def student_delete(student_id):
         if result:
             flash('Student deleted successfully.', 'info')
         else:
-            flash('Cannot delete — student may have attendance records.', 'error')
+            flash('The student was not deleted. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
     return redirect(url_for('students'))
@@ -435,8 +437,8 @@ def read_attendance_form():
         raise ValueError('Choose breakfast, lunch or dinner.')
     if is_present not in ('0', '1'):
         raise ValueError('Choose present or absent.')
-    if student_id is None or not get_student_by_id(student_id):
-        raise ValueError('This student was not found. Choose a student from the list.')
+    if student_id is None:
+        raise ValueError('Choose a student from the list.')
     return student_id, date, meal_type, int(is_present)
 
 
@@ -479,7 +481,7 @@ def attendance_record():
         if result:
             flash('Attendance recorded successfully!', 'success')
         else:
-            flash('Could not record attendance.', 'error')
+            flash('The attendance was not recorded. Check the database and try again.', 'error')
     except ValueError as e:
         flash(str(e), 'error')
     except Exception as e:
@@ -495,7 +497,9 @@ def attendance_delete(attendance_id):
         if result:
             flash('Record deleted.', 'info')
         else:
-            flash('Could not delete record.', 'error')
+            flash('The record was not deleted. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
     return redirect(url_for('attendance'))

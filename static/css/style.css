@@ -576,9 +576,12 @@ body {
   box-shadow: var(--shadow);
 }
 
-.flash-success { background: rgba(74,222,128,0.12);  border: 1px solid var(--success); color: var(--success); }
-.flash-error   { background: rgba(255,107,107,0.12); border: 1px solid var(--danger);  color: var(--danger); }
-.flash-info    { background: rgba(245,166,35,0.12);  border: 1px solid var(--gold);    color: var(--gold); }
+/* The tint lies on a solid color, so the page behind does not show through the text */
+.flash-msg     { background: linear-gradient(var(--flash-tint), var(--flash-tint)), var(--bg-surface); border: 1px solid var(--flash-color); color: var(--text-primary); }
+.flash-msg i   { color: var(--flash-color); }
+.flash-success { --flash-color: var(--success); --flash-tint: rgba(74,222,128,0.12); }
+.flash-error   { --flash-color: var(--danger);  --flash-tint: rgba(255,107,107,0.12); }
+.flash-info    { --flash-color: var(--gold);    --flash-tint: rgba(245,166,35,0.12); }
 
 /* ════════════════════════════════════════
    STATUS DOT

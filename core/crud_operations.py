@@ -1,5 +1,5 @@
 import mysql.connector
-from mysql.connector import Error
+from mysql.connector import Error, errorcode
 #from core.db_connection import create_connection, close_connection
 try:
     from core.db_connection import create_connection, close_connection
@@ -45,6 +45,7 @@ def insert_student(Name, Room_NO, Department, Join_Date):
 def insert_attendance(Student_ID, Date, Meal_Type, Is_Present=1):
     """
     INSERT - Record student attendance
+    Raises ValueError if the student does not exist or this meal is already recorded.
     """
     connection = create_connection()
     if not connection:
@@ -64,6 +65,11 @@ def insert_attendance(Student_ID, Date, Meal_Type, Is_Present=1):
         return True
         
     except Error as e:
+        if e.errno == errorcode.ER_DUP_ENTRY:
+            raise ValueError(f'{Meal_Type} on {Date} is already recorded for this student. '
+                             'To change it, delete the old record first.') from None
+        if e.errno == errorcode.ER_NO_REFERENCED_ROW_2:
+            raise ValueError('This student was not found. Choose a student from the list.') from None
         print(f"Error recording attendance: {e}")
         return False
     finally:
@@ -236,6 +242,7 @@ def get_holidays():
 def update_student(Student_ID, Name=None, Room_NO=None, Department=None):
     """
     UPDATE - Modify student information
+    Raises ValueError if the student does not exist.
     """
     connection = create_connection()
     if not connection:
@@ -279,8 +286,7 @@ def update_student(Student_ID, Name=None, Room_NO=None, Department=None):
                 print(f"Student ID {Student_ID} exists, but no changes were made (Same data).")
                 return True
             else:
-                print(f"No student found with ID: {Student_ID}")
-                return False
+                raise ValueError(f'There is no student with ID {Student_ID}.')
         
     except Error as e:
         print(f"Error updating student: {e}")
@@ -323,7 +329,7 @@ def update_attendance(Attendance_ID, Is_Present):
 def delete_student(student_id):
     """
     DELETE - Remove student from database
-    NOTE: This will fail if student has attendance records (Foreign Key constraint)
+    Raises ValueError if the student does not exist or has attendance records (foreign key).
     """
     connection = create_connection()
     if not connection:
@@ -338,8 +344,7 @@ def delete_student(student_id):
         existing = cursor.fetchone()
         
         if not existing:
-            print(f"No student found with ID: {student_id}")
-            return False
+            raise ValueError(f'There is no student with ID {student_id}.')
         
         # Try to delete
         query = "DELETE FROM students WHERE student_id = %s"
@@ -354,9 +359,10 @@ def delete_student(student_id):
             return False
         
     except Error as e:
+        if e.errno == errorcode.ER_ROW_IS_REFERENCED_2:
+            raise ValueError('This student has attendance records, so the student cannot be deleted. '
+                             'The records are needed for the reports and the forecast.') from None
         print(f"Error deleting student: {e}")
-        if "foreign key constraint" in str(e).lower():
-            print("    (Student has attendance records - delete those first)")
         return False
     finally:
         cursor.close()
@@ -365,6 +371,7 @@ def delete_student(student_id):
 def delete_attendance(Attendance_ID):
     """
     DELETE - Remove attendance record
+    Raises ValueError if the record does not exist.
     """
     connection = create_connection()
     if not connection:
@@ -380,8 +387,7 @@ def delete_attendance(Attendance_ID):
             print(f"Attendance ID {Attendance_ID} deleted")
             return True
         else:
-            print(f"No attendance found with ID: {Attendance_ID}")
-            return False
+            raise ValueError('This attendance record was already deleted.')
         
     except Error as e:
         print(f"Error deleting attendance: {e}")
