@@ -1,0 +1,127 @@
+/* ═══════════════════════════════════════════
+   WEEKLY MENU PAGE CSS
+═══════════════════════════════════════════ */
+.page-header .menu-intro { max-width: 70ch; color: var(--text-secondary); line-height: 1.6; }
+
+.menu-card { margin-bottom: 24px; overflow: hidden; color: var(--text-primary); }
+.menu-card:hover { transform: none; box-shadow: var(--shadow); }
+
+/* ── WEEK ── */
+.week-row {
+  display: grid;
+  grid-template-columns: 130px repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+}
+.week-head {
+  border-top: 0;
+  background: var(--bg-hover);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.week-row > * { padding: 14px 16px; }
+.week-head > * { padding-block: 10px; }
+.week-row.is-today { background: rgba(245,166,35,0.07); }
+.week-day { margin: 0; font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.week-day .badge-gold { margin-top: 4px; color: var(--text-primary); }
+
+.week-meal { display: flex; flex-direction: row-reverse; justify-content: space-between; gap: 8px; }
+.week-meal ul, .food-list { list-style: none; margin: 0; padding: 0; }
+.week-meal li { font-size: 13px; line-height: 1.75; color: var(--text-primary); }
+.week-meal li span, .food-choices span { color: var(--text-secondary); font-size: 12px; white-space: nowrap; }
+.week-meal h3 { display: none; }
+.week-none { margin: 0; font-size: 13px; color: var(--text-secondary); }
+
+/* ── SMALL BUTTONS ── */
+.menu-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.menu-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--gold); }
+.menu-btn.danger:hover { color: var(--danger); border-color: var(--danger); }
+.menu-card button:focus-visible,
+.menu-dialog button:focus-visible,
+.menu-dialog input[type=checkbox]:focus-visible { outline: 2px solid var(--gold-dark); outline-offset: 2px; }
+
+/* ── FOOD ITEMS ── */
+.food-list { display: grid; grid-template-columns: 1fr 1fr; }
+.food-list li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.food-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; overflow-wrap: anywhere; }
+.food-name span { display: block; font-size: 12px; font-weight: 400; color: var(--text-secondary); }
+.food-amount { margin-right: 8px; font-size: 13.5px; white-space: nowrap; }
+
+.menu-empty { padding: 48px 20px; text-align: center; color: var(--text-secondary); font-size: 13px; }
+.menu-empty i { display: block; margin-bottom: 10px; font-size: 32px; }
+.menu-empty strong { color: var(--text-primary); font-size: 15px; }
+.menu-empty p { max-width: 52ch; margin: 6px auto 0; }
+
+/* ── DIALOGS ── */
+.menu-dialog {
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  box-shadow: var(--shadow);
+}
+.menu-dialog::backdrop { background: rgba(0,0,0,0.5); }
+.menu-dialog form { padding: 24px; }
+.menu-dialog h2 { margin: 0 0 4px; font-size: 18px; font-weight: 700; overflow-wrap: anywhere; }
+.menu-dialog p { margin: 0 0 18px; font-size: 13px; color: var(--text-secondary); }
+.menu-dialog .form-label { color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
+.menu-dialog button:disabled { opacity: 0.6; cursor: default; }
+.dialog-actions { display: flex; gap: 10px; margin-top: 20px; }
+
+.food-choices { max-height: 46vh; overflow-y: auto; border-block: 1px solid var(--border); }
+.food-choices label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 6px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+.food-choices label:hover { background: var(--bg-hover); }
+.food-choices label span { margin-left: auto; }
+.food-choices input { width: 18px; height: 18px; accent-color: var(--gold-dark); flex-shrink: 0; }
+
+/* ── SMALLER SCREENS: one day under another ── */
+@media (max-width: 1100px) {
+  .week-head { display: none; }
+  .week-row { grid-template-columns: 1fr; padding: 14px 18px; }
+  .week-row:nth-child(2) { border-top: 0; }
+  .week-row > * { padding: 0; }
+  .week-day { font-size: 15px; }
+  .week-meal { display: block; padding-top: 12px; }
+  .week-meal-top { display: flex; align-items: center; justify-content: space-between; }
+  .week-meal h3 { display: block; margin: 0; font-size: 13px; font-weight: 600; color: var(--text-secondary); }
+  .food-list { grid-template-columns: 1fr; }
+}
+@media (min-width: 600px) and (max-width: 1100px) {
+  .week-row { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
+  .week-day { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-btn { transition: none; }
+}

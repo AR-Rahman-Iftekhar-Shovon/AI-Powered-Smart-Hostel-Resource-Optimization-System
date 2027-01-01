@@ -47,7 +47,10 @@ except Exception as e:
     DB_CONNECTED = False
 
 
-from ml.forecasting import MODEL_PATH, load_metrics, load_model, predict_meal, predict_next_days, predict_tomorrow
+from core.menu_operations import (
+    DAYS, add_menu_item, delete_menu_item, food_needed, get_menu_items, get_weekly_menu, set_meal, update_menu_item
+)
+from ml.forecasting import MEAL_TYPES, MODEL_PATH, load_metrics, load_model, predict_meal, predict_next_days, predict_tomorrow
 from ml.pipeline import ExportError, retrain
 
 
@@ -298,6 +301,118 @@ def student_delete(student_id):
 
 
 # ════════════════════════════════════════
+#  WEEKLY MENU
+# ════════════════════════════════════════
+MAX_AMOUNT = {'g': 2000, 'piece': 20}  # per student, catches typing mistakes
+
+
+def read_item_form():
+    """Return (name, unit, amount) from the food item form. Raises ValueError with a clear message."""
+    name = ' '.join(request.form.get('name', '').split())
+    unit = request.form.get('unit', '')
+    if not name or len(name) > 60:
+        raise ValueError('Enter a food name of up to 60 characters.')
+    if unit not in MAX_AMOUNT:
+        raise ValueError('Choose grams or pieces.')
+    try:
+        amount = round(float(request.form.get('amount', '')), 2)
+    except ValueError:
+        raise ValueError('Enter the amount as a number.') from None
+    if not 0 < amount <= MAX_AMOUNT[unit]:
+        unit_name = 'grams' if unit == 'g' else 'pieces'
+        raise ValueError(f'The amount must be more than 0 and at most {MAX_AMOUNT[unit]} {unit_name} per student.')
+    return name, unit, amount
+
+
+def find_menu_item(**match):
+    """Find one food item by Item_ID or Name (upper or lower case). Returns None if there is none."""
+    for item in get_menu_items() or []:
+        if all(str(item[key]).lower() == str(value).lower() for key, value in match.items()):
+            return item
+    return None
+
+
+@app.route('/menu')
+@login_required
+def weekly_menu():
+    return render_template(
+        'menu.html',
+        menu  = get_weekly_menu(),
+        items = get_menu_items(),
+        days  = DAYS,
+        meals = MEAL_TYPES,
+        today = datetime.now().strftime('%A'),
+        max_amount = MAX_AMOUNT,
+    )
+
+
+@app.route('/menu/meal', methods=['POST'])
+@login_required
+def menu_meal_update():
+    day      = request.form.get('day')
+    meal     = request.form.get('meal')
+    item_ids = list(dict.fromkeys(request.form.getlist('item_id', type=int)))
+
+    if day not in DAYS or meal not in MEAL_TYPES:
+        flash('Choose a day and a meal from the menu.', 'error')
+    elif set_meal(day, meal, item_ids):
+        flash(f'{day} {meal.lower()} saved.', 'success')
+    else:
+        flash(f'{day} {meal.lower()} was not saved. Reload the page and try again.', 'error')
+    return redirect(url_for('weekly_menu'))
+
+
+@app.route('/menu/items/add', methods=['POST'])
+@login_required
+def menu_item_add():
+    try:
+        name, unit, amount = read_item_form()
+        if find_menu_item(Name=name):
+            flash(f'"{name}" is already in the list. Edit that one instead.', 'error')
+        elif add_menu_item(name, unit, amount):
+            flash(f'"{name}" added. You can now put it on the menu.', 'success')
+        else:
+            flash(f'"{name}" was not added. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
+    return redirect(url_for('weekly_menu'))
+
+
+@app.route('/menu/items/update/<int:item_id>', methods=['POST'])
+@login_required
+def menu_item_update(item_id):
+    try:
+        name, unit, amount = read_item_form()
+        same_name = find_menu_item(Name=name)
+        if not find_menu_item(Item_ID=item_id):
+            flash('This food item no longer exists.', 'error')
+        elif same_name and same_name['Item_ID'] != item_id:
+            flash(f'Another food item is already called "{name}".', 'error')
+        elif update_menu_item(item_id, name, unit, amount):
+            flash(f'"{name}" saved.', 'success')
+        else:
+            flash(f'"{name}" was not saved. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
+    return redirect(url_for('weekly_menu'))
+
+
+@app.route('/menu/items/delete/<int:item_id>', methods=['POST'])
+@login_required
+def menu_item_delete(item_id):
+    item = find_menu_item(Item_ID=item_id)
+    if not item:
+        flash('This food item no longer exists.', 'error')
+    elif item['Times_Used']:
+        flash(f'"{item["Name"]}" is used in {item["Times_Used"]} meal(s). Take it off the menu first.', 'error')
+    elif delete_menu_item(item_id):
+        flash(f'"{item["Name"]}" deleted.', 'success')
+    else:
+        flash(f'"{item["Name"]}" was not deleted. Check the database and try again.', 'error')
+    return redirect(url_for('weekly_menu'))
+
+
+# ════════════════════════════════════════
 #  ATTENDANCE
 # ════════════════════════════════════════
 @app.route('/attendance')
@@ -362,8 +477,10 @@ def attendance_delete(attendance_id):
 @app.route('/predict')
 @login_required
 def predict():
-    tomorrow_pred = None
     week_pred     = []
+    cooking_list  = []
+    weekly_food   = []
+    menu          = None
     model_exists  = os.path.exists(MODEL_PATH)
 
     if model_exists:
@@ -372,8 +489,13 @@ def predict():
             if total_students is None:
                 flash('Could not read the number of students, so no forecast is available.', 'error')
             else:
-                week_pred     = predict_next_days(load_model(), 'Lunch', total_students, get_holidays())
-                tomorrow_pred = week_pred[0]
+                model, holidays = load_model(), get_holidays()
+                forecasts = {meal: predict_next_days(model, meal, total_students, holidays) for meal in MEAL_TYPES}
+                week_pred = forecasts['Lunch']
+                menu      = get_weekly_menu()
+                if menu is not None:
+                    cooking_list = [(days[0], food_needed(days[:1], menu)) for days in forecasts.values()]
+                    weekly_food  = food_needed([day for days in forecasts.values() for day in days], menu)
         except Exception as e:
             flash(f'Predict error: {str(e)}', 'error')
     else:
@@ -381,8 +503,11 @@ def predict():
 
     return render_template(
         'predict.html',
-        tomorrow     = tomorrow_pred,
+        tomorrow     = week_pred[0] if week_pred else None,
         week         = week_pred,
+        cooking_list = cooking_list,
+        weekly_food  = weekly_food,
+        menu_loaded  = menu is not None,
         model_exists = model_exists,
     )
 

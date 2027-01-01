@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block title %}Weekly Menu{% endblock %}
+{% block page_title %}Weekly Menu{% endblock %}
+{% block page_subtitle %}What the mess serves at each meal{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+{% endblock %}
+
+{% macro amount(item) -%}
+  {{ '%g'|format(item.Amount_Per_Student) }} {% if item.Unit == 'g' %}g{% elif item.Amount_Per_Student == 1 %}piece{% else %}pieces{% endif %}
+{%- endmacro %}
+
+{% block content %}
+
+<div class="page-header">
+  <h1>Weekly <span class="text-gold">Menu</span></h1>
+  <p class="menu-intro">
+    The same menu repeats every week. Amounts are for one student, weighed before cooking.
+    The starting amounts are estimates, so replace them with what your kitchen uses.
+  </p>
+</div>
+
+{% if menu is none or items is none %}
+<div class="card">
+  <div class="menu-empty">
+    <i class="bi bi-database-exclamation"></i>
+    <strong>The menu could not be loaded</strong>
+    <p>Check that MySQL is running. If this is a new database, run
+      <span class="mono">py -3.12 core/setup_menu.py</span>, then reload this page.</p>
+  </div>
+</div>
+{% else %}
+
+<!-- ═══ WEEK ═══ -->
+<section class="card menu-card" aria-label="Menu for the week">
+  <div class="week-row week-head" aria-hidden="true">
+    <div>Day</div>
+    {% for meal in meals %}<div>{{ meal }}</div>{% endfor %}
+  </div>
+  {% for day in days %}
+  <div class="week-row {% if day == today %}is-today{% endif %}">
+    <h2 class="week-day">{{ day }}{% if day == today %} <span class="badge-gold">Today</span>{% endif %}</h2>
+    {% for meal in meals %}
+    {% set foods = menu.get((day, meal), []) %}
+    <div class="week-meal">
+      <div class="week-meal-top">
+        <h3>{{ meal }}</h3>
+        <button type="button" class="menu-btn" aria-label="Edit {{ day }} {{ meal|lower }}"
+                data-day="{{ day }}" data-meal="{{ meal }}"
+                data-items="{{ foods|map(attribute='Item_ID')|join(',') }}"
+                onclick="openMeal(this)"><i class="bi bi-pencil"></i> Edit</button>
+      </div>
+      {% if foods %}
+      <ul>
+        {% for food in foods %}<li>{{ food.Name }} <span>{{ amount(food) }}</span></li>{% endfor %}
+      </ul>
+      {% else %}
+      <p class="week-none">No food chosen yet</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endfor %}
+</section>
+
+<!-- ═══ FOOD ITEMS ═══ -->
+<section class="card menu-card">
+  <div class="card-header">
+    <h2 class="card-title mb-0">Food items</h2>
+    <button type="button" class="btn-gold" onclick="openItem()"><i class="bi bi-plus-lg"></i> Add food item</button>
+  </div>
+  {% if items %}
+  <ul class="food-list">
+    {% for item in items %}
+    <li>
+      <div class="food-name">
+        {{ item.Name }}
+        <span>{% if item.Times_Used %}In {{ item.Times_Used }} meal{{ 's' if item.Times_Used != 1 }} a week{% else %}Not on the menu{% endif %}</span>
+      </div>
+      <div class="food-amount">{{ amount(item) }}</div>
+      <button type="button" class="menu-btn" aria-label="Edit {{ item.Name }}"
+              data-id="{{ item.Item_ID }}" data-name="{{ item.Name }}" data-unit="{{ item.Unit }}"
+              data-amount="{{ '%g'|format(item.Amount_Per_Student) }}"
+              onclick="openItem(this)"><i class="bi bi-pencil"></i></button>
+      <button type="button" class="menu-btn danger" aria-label="Delete {{ item.Name }}"
+              data-id="{{ item.Item_ID }}" data-name="{{ item.Name }}" data-used="{{ item.Times_Used }}"
+              onclick="openDelete(this)"><i class="bi bi-trash"></i></button>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <div class="menu-empty">
+    <i class="bi bi-egg-fried"></i>
+    <strong>No food items yet</strong>
+    <p>Add rice, dal and the other foods you cook. Then choose them for each meal.</p>
+  </div>
+  {% endif %}
+</section>
+
+<!-- ═══ EDIT A MEAL ═══ -->
+<dialog class="menu-dialog" id="mealDialog" aria-labelledby="mealTitle">
+  <form method="POST" action="{{ url_for('menu_meal_update') }}">
+    <h2 id="mealTitle">Edit meal</h2>
+    <p>Tick everything that is served at this meal.</p>
+    <input type="hidden" name="day" id="mealDay">
+    <input type="hidden" name="meal" id="mealName">
+    <div class="food-choices">
+      {% for item in items %}
+      <label>
+        <input type="checkbox" name="item_id" value="{{ item.Item_ID }}">
+        {{ item.Name }} <span>{{ amount(item) }}</span>
+      </label>
+      {% else %}
+      <p>Add a food item first.</p>
+      {% endfor %}
+    </div>
+    <div class="dialog-actions">
+      <button type="submit" class="btn-gold" {% if not items %}disabled{% endif %}>Save meal</button>
+      <button type="button" class="btn-ghost" onclick="closeDialog(this)">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ ADD OR EDIT A FOOD ITEM ═══ -->
+<dialog class="menu-dialog" id="itemDialog" aria-labelledby="itemTitle">
+  <form method="POST" id="itemForm" data-add="{{ url_for('menu_item_add') }}"
+        data-update="{{ url_for('menu_item_update', item_id=0) }}">
+    <h2 id="itemTitle">Add food item</h2>
+    <p id="itemNote"></p>
+    <div class="form-group">
+      <label class="form-label" for="itemName">Food name</label>
+      <input class="form-control" id="itemName" name="name" maxlength="60" placeholder="e.g. Chicken" required>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="itemUnit">Measured in</label>
+      <select class="form-select" id="itemUnit" name="unit" onchange="updateAmountLimit()">
+        <option value="g" data-max="{{ max_amount.g }}">Grams</option>
+        <option value="piece" data-max="{{ max_amount.piece }}">Pieces</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="itemAmount">Amount for one student</label>
+      <input class="form-control" id="itemAmount" name="amount" type="number" min="0.01" step="0.01" required>
+    </div>
+    <div class="dialog-actions">
+      <button type="submit" class="btn-gold">Save food item</button>
+      <button type="button" class="btn-ghost" onclick="closeDialog(this)">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- ═══ DELETE A FOOD ITEM ═══ -->
+<dialog class="menu-dialog" id="deleteDialog" aria-labelledby="deleteTitle">
+  <form method="POST" id="deleteForm" data-delete="{{ url_for('menu_item_delete', item_id=0) }}">
+    <h2 id="deleteTitle">Delete food item</h2>
+    <p id="deleteNote"></p>
+    <div class="dialog-actions">
+      <button type="submit" class="btn-danger" id="deleteButton">Delete food item</button>
+      <button type="button" class="btn-ghost" onclick="closeDialog(this)">Cancel</button>
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
+{% endblock %}
