@@ -50,7 +50,7 @@ except Exception as e:
 from core.menu_operations import (
     DAYS, add_menu_item, delete_menu_item, food_needed, get_menu_items, get_weekly_menu, set_meal, update_menu_item
 )
-from core.validation import STUDENT_LIMITS, clean_student_field, parse_attendance_date
+from core.validation import STUDENT_LIMITS, clean_student_field, parse_attendance_date, parse_date
 from ml.forecasting import MEAL_TYPES, MODEL_PATH, load_metrics, load_model, predict_meal, predict_next_days, predict_tomorrow
 from ml.pipeline import ExportError, retrain
 
@@ -442,6 +442,15 @@ def read_attendance_form():
     return student_id, date, meal_type, int(is_present)
 
 
+def redirect_to_attendance():
+    """Return to the date of the submitted form, or to today if that date is not valid."""
+    try:
+        date = parse_date(request.form.get('date', ''))
+    except ValueError:
+        date = None
+    return redirect(url_for('attendance', date=date))
+
+
 @app.route('/attendance')
 @login_required
 def attendance():
@@ -486,7 +495,7 @@ def attendance_record():
         flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
-    return redirect(url_for('attendance'))
+    return redirect_to_attendance()
 
 
 @app.route('/attendance/delete/<int:attendance_id>', methods=['POST'])
@@ -502,7 +511,7 @@ def attendance_delete(attendance_id):
         flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
-    return redirect(url_for('attendance'))
+    return redirect_to_attendance()
 
 
 # ════════════════════════════════════════
