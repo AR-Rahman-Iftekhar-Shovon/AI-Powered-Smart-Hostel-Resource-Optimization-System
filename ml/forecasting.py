@@ -12,7 +12,6 @@ MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trained_m
 METRICS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model_metrics.json')
 MEAL_TYPES = ('Breakfast', 'Lunch', 'Dinner')
 FEATURES = ['day_of_week', 'meal_type', 'is_weekend', 'is_holiday']
-FOOD_KG_PER_STUDENT = 0.25
 WEEKEND_DAYS = (4, 5)  # Friday and Saturday (0=Monday)
 
 
@@ -64,7 +63,6 @@ def predict_meal(model, date_str, meal_type, total_students, holidays=()):
         'is_weekend': features['is_weekend'],
         'is_holiday': features['is_holiday'],
         'prediction': count,
-        'food_kg': round(count * FOOD_KG_PER_STUDENT, 2),
     }
 
 

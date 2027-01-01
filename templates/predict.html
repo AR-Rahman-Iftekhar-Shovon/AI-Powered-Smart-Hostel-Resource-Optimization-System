@@ -42,6 +42,42 @@
 
 {% else %}
 
+{% if tomorrow %}
+<!-- ═══ COOKING LIST ═══ -->
+<section class="card cook-card mb-4">
+  <div class="card-header">
+    <h2 class="card-title mb-0">Cooking list for tomorrow, {{ tomorrow.day }}</h2>
+    <a href="{{ url_for('weekly_menu') }}" class="btn-ghost">Change the menu</a>
+  </div>
+  {% if menu_loaded %}
+  <div class="cook-grid">
+    {% for meal, foods in cooking_list %}
+    <div class="cook-meal">
+      <h3>{{ meal.meal_type }}</h3>
+      <p>About {{ meal.prediction }} students</p>
+      {% if foods %}
+      <ul class="food-amounts">
+        {% for food in foods %}
+        <li><span>{{ food.name }}</span> <strong>{{ food.quantity }} {{ food.unit }}</strong></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p>No food is chosen for this meal. Add it on the <a href="{{ url_for('weekly_menu') }}">weekly menu</a>.</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="cook-note">
+    Weights are before cooking and rounded up.
+    {% if metrics %}The forecast is usually off by about {{ metrics.test_mae|round|int }} students, so keep a little extra ready.{% endif %}
+  </p>
+  {% else %}
+  <p class="cook-note">The weekly menu could not be loaded, so there is no cooking list.
+    Open the <a href="{{ url_for('weekly_menu') }}">weekly menu</a> to see what to do.</p>
+  {% endif %}
+</section>
+{% endif %}
+
 <!-- ═══ TOMORROW PREDICTION ═══ -->
 <div class="row g-3 mb-4">
 
@@ -74,14 +110,6 @@
               {{ tomorrow.prediction }}
             </div>
             <div class="pred-unit">students</div>
-
-            <div class="pred-food-box">
-              <i class="bi bi-basket2 text-teal"></i>
-              <div>
-                <div class="pred-food-val text-teal mono">{{ tomorrow.food_kg }} kg</div>
-                <div class="pred-food-label">Recommended food prep</div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -202,9 +230,6 @@
         {% endif %}
         <div class="day-pred">{{ day.prediction }}</div>
         <div class="day-pred-label">students</div>
-        <div class="day-food">
-          <i class="bi bi-basket2"></i> {{ day.food_kg }}kg
-        </div>
         <!-- Bar visual -->
         <div class="day-bar-wrap">
           <div class="day-bar"
@@ -218,17 +243,11 @@
 
     <!-- Summary -->
     {% set avg_pred = (week | map(attribute='prediction') | sum / week|length)|round|int %}
-    {% set total_food = week | map(attribute='food_kg') | sum %}
 
     <div class="week-summary">
       <div class="ws-item">
         <div class="ws-val text-gold mono">{{ avg_pred }}</div>
         <div class="ws-label">Avg Daily Attendance</div>
-      </div>
-      <div class="ws-sep"></div>
-      <div class="ws-item">
-        <div class="ws-val text-teal mono">{{ "%.1f"|format(total_food) }} kg</div>
-        <div class="ws-label">Total Weekly Food</div>
       </div>
       <div class="ws-sep"></div>
       <div class="ws-item">
@@ -250,6 +269,19 @@
     <div style="margin-top:24px;">
       <canvas id="weekChart" height="80"></canvas>
     </div>
+
+    {% if weekly_food %}
+    <!-- Food for the week -->
+    <div class="week-food">
+      <h3>Food for the next 7 days</h3>
+      <p>Breakfast, lunch and dinner together, before cooking.</p>
+      <ul class="food-amounts">
+        {% for food in weekly_food %}
+        <li><span>{{ food.name }}</span> <strong>{{ food.quantity }} {{ food.unit }}</strong></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
 
     {% else %}
     <div class="empty-state">

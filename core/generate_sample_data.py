@@ -18,7 +18,8 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.db_connection import create_connection, close_connection
-from ml.forecasting import FOOD_KG_PER_STUDENT, is_weekend
+from core.setup_menu import ITEMS, MENU
+from ml.forecasting import is_weekend
 
 SEED = 2026
 START_DATE = date(2026, 7, 1)
@@ -31,6 +32,9 @@ MEALS = {  # usual share of students who eat, serving time, share the kitchen co
     'Lunch': (0.89, time(13, 30), 0.95),
     'Dinner': (0.87, time(20, 30), 0.95),
 }
+
+# Assumed raw weight of one piece, needed because food records are in kg
+PIECE_GRAMS = {'Paratha': 60, 'Ruti': 40, 'Egg': 55, 'Banana': 100}
 
 # Source: https://www.officeholidays.com/countries/bangladesh/2026 and /2027
 HOLIDAYS = [
@@ -65,6 +69,13 @@ LAST_NAMES = {
 }
 DEPARTMENTS = {'CSE': 0.24, 'EEE': 0.18, 'BBA': 0.14, 'SWE': 0.10, 'CE': 0.10, 'ME': 0.08,
                'ENG': 0.06, 'LAW': 0.04, 'ARCH': 0.03, 'CHEM': 0.03}
+
+
+def kg_per_student(day, meal):
+    """Raw food one student gets at a meal, from the starting menu in core/setup_menu.py."""
+    foods = MENU[day.strftime('%A')][list(MEALS).index(meal)]
+    grams = sum(ITEMS[food][1] * (PIECE_GRAMS[food] if ITEMS[food][0] == 'piece' else 1) for food in foods)
+    return grams / 1000
 
 
 def build_students(rng):
@@ -142,8 +153,9 @@ def simulate_meals(rng, students, end_date):
 
             # The kitchen cooks by habit, without a forecast.
             share = cooked_share - (0.20 if is_weekend(day) else 0)
-            prepared = float(round(registered.sum() * share * FOOD_KG_PER_STUDENT))
-            eaten = eats.sum() * FOOD_KG_PER_STUDENT * rng.normal(1, 0.04)
+            portion = kg_per_student(day, meal)
+            prepared = float(round(registered.sum() * share * portion))
+            eaten = eats.sum() * portion * rng.normal(1, 0.04)
             consumed = round(min(prepared, float(eaten)), 2)
             summaries.append((day, meal, int(eats.sum()), prepared, consumed, round(prepared - consumed, 2)))
     return attendance, summaries

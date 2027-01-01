@@ -257,6 +257,8 @@
               {% if tomorrow.is_holiday or tomorrow.is_weekend %}
                 Fewer students usually eat on {{ 'holidays' if tomorrow.is_holiday else 'weekends' }}.
               {% endif %}
+              <br/><br/>
+              <a href="{{ url_for('predict') }}" class="text-gold">See tomorrow's cooking list</a>
               {% if stats.wastage_share is not none %}
                 <br/><br/>
                 In the last 7 days, <span class="text-gold mono">{{ stats.wastage_share }}%</span>

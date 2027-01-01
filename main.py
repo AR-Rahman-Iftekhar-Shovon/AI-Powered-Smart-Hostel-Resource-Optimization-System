@@ -6,7 +6,20 @@ from mysql.connector import Error
 
 from core import db_connection
 from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student
+from core.menu_operations import food_needed, get_weekly_menu
 from ml.forecasting import is_weekend, load_metrics, load_model, predict_meal
+
+
+def print_cooking_list(forecast, menu, indent=''):
+    """Print the food to prepare for one forecast meal."""
+    if menu is None:
+        print(f"{indent}The weekly menu could not be loaded.")
+        return
+    foods = food_needed([forecast], menu)
+    if not foods:
+        print(f"{indent}No food is chosen for this meal. Add it on the Weekly Menu page of the web app.")
+    for food in foods:
+        print(f"{indent}{food['name']:<20} {food['quantity']:>8} {food['unit']}")
 
 
 def clear_screen():
@@ -768,15 +781,17 @@ def handle_predict_tomorrow():
         print("PREDICTION RESULTS:")
         print("=" * 70)
         
+        menu = get_weekly_menu()
         if choice == '4':
             # All meals
             for meal_num, meal_name in meal_map.items():
                 forecast = predict_meal(model, tomorrow_str, meal_name, total_students, holidays)
-                pred, food_kg = forecast['prediction'], forecast['food_kg']
+                pred = forecast['prediction']
                 
                 print(f"\n{meal_name}:")
                 print(f"  Predicted Attendance: {pred} students")
-                print(f"  Recommended Food: {food_kg:.2f} kg")
+                print("  Food to prepare (before cooking):")
+                print_cooking_list(forecast, menu, indent='    ')
                 
                 # Historical pattern info
                 if connection:
@@ -805,14 +820,15 @@ def handle_predict_tomorrow():
             # Single meal
             meal_name = meal_map[choice]
             forecast = predict_meal(model, tomorrow_str, meal_name, total_students, holidays)
-            pred, food_kg = forecast['prediction'], forecast['food_kg']
+            pred = forecast['prediction']
             
             print(f"\nMeal: {meal_name}")
             print(f"Date: {tomorrow_str} ({day_name})")
             print(f"Day Type: {'Weekend' if weekend else 'Weekday'}")
             print("\n" + "-" * 70)
             print(f"PREDICTED ATTENDANCE: {pred} students")
-            print(f"RECOMMENDED FOOD: {food_kg:.2f} kg")
+            print("FOOD TO PREPARE (before cooking):")
+            print_cooking_list(forecast, menu, indent='  ')
             print("-" * 70)
             
             metrics = load_metrics()

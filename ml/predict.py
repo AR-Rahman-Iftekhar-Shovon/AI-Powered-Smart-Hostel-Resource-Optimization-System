@@ -8,6 +8,7 @@ project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, project_root)
 
 from core.crud_operations import count_students, get_holidays
+from core.menu_operations import food_needed, get_weekly_menu
 from ml.forecasting import MEAL_TYPES, load_model, predict_next_days
 
 
@@ -33,14 +34,19 @@ def main():
                  for day in forecasts['Lunch']],
         **{meal: [day['prediction'] for day in days] for meal, days in forecasts.items()},
     })
-    food_kg = sum(day['food_kg'] for days in forecasts.values() for day in days)
+    menu = get_weekly_menu()
 
     print("\n" + "=" * 60)
     print("     NEXT 7 DAYS FORECAST (students per meal)")
     print("=" * 60)
     print("\n" + table.to_string(index=False))
     print(f"\nRegistered students: {total_students}")
-    print(f"Food needed for all meals: {food_kg:.2f} kg")
+    if menu is None:
+        print("The weekly menu could not be loaded, so there is no food list.")
+        return 0
+    print("\nFood for all these meals, before cooking:")
+    for food in food_needed([day for days in forecasts.values() for day in days], menu):
+        print(f"  {food['name']:<20} {food['quantity']:>8} {food['unit']}")
     return 0
 
 
