@@ -415,12 +415,43 @@ def menu_item_delete(item_id):
 # ════════════════════════════════════════
 #  ATTENDANCE
 # ════════════════════════════════════════
+def read_attendance_form():
+    """Return (student_id, date, meal_type, is_present). Raises ValueError with a clear message."""
+    student_id = request.form.get('student_id', type=int)
+    meal_type  = request.form.get('meal_type')
+    is_present = request.form.get('is_present')
+    today      = datetime.now().date()
+    try:
+        date = datetime.strptime(request.form.get('date', ''), '%Y-%m-%d').date()
+    except ValueError:
+        raise ValueError('Choose a valid date.') from None
+
+    if date > today:
+        raise ValueError('Attendance cannot be recorded for a future date.')
+    if date < today - timedelta(days=365):
+        raise ValueError('The date is more than a year ago. Check the year.')
+    if meal_type not in MEAL_TYPES:
+        raise ValueError('Choose breakfast, lunch or dinner.')
+    if is_present not in ('0', '1'):
+        raise ValueError('Choose present or absent.')
+    if student_id is None or not get_student_by_id(student_id):
+        raise ValueError('This student was not found. Choose a student from the list.')
+    return student_id, date.isoformat(), meal_type, int(is_present)
+
+
 @app.route('/attendance')
 @login_required
 def attendance():
     history       = []
     all_students  = []
-    selected_date = request.args.get('date', datetime.now().strftime('%Y-%m-%d'))
+    today         = datetime.now().strftime('%Y-%m-%d')
+    selected_date = request.args.get('date', today)
+
+    try:
+        selected_date = datetime.strptime(selected_date, '%Y-%m-%d').strftime('%Y-%m-%d')
+    except ValueError:
+        flash('That date is not valid, so today is shown.', 'error')
+        selected_date = today
 
     try:
         records = get_attendance_by_date(selected_date)
@@ -435,6 +466,7 @@ def attendance():
         history       = history,
         students      = all_students,
         selected_date = selected_date,
+        today         = today,
     )
 
 
@@ -442,16 +474,13 @@ def attendance():
 @login_required
 def attendance_record():
     try:
-        student_id = int(request.form['student_id'])
-        date       = request.form['date']
-        meal_type  = request.form['meal_type']
-        is_present = int(request.form.get('is_present', 1))
-
-        result = insert_attendance(student_id, date, meal_type, is_present)
+        result = insert_attendance(*read_attendance_form())
         if result:
             flash('Attendance recorded successfully!', 'success')
         else:
             flash('Could not record attendance.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
     return redirect(url_for('attendance'))
