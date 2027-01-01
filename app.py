@@ -50,7 +50,7 @@ except Exception as e:
 from core.menu_operations import (
     DAYS, add_menu_item, delete_menu_item, food_needed, get_menu_items, get_weekly_menu, set_meal, update_menu_item
 )
-from core.validation import parse_attendance_date
+from core.validation import STUDENT_LIMITS, clean_student_field, parse_attendance_date
 from ml.forecasting import MEAL_TYPES, MODEL_PATH, load_metrics, load_model, predict_meal, predict_next_days, predict_tomorrow
 from ml.pipeline import ExportError, retrain
 
@@ -239,6 +239,15 @@ def dashboard():
 # ════════════════════════════════════════
 #  STUDENTS
 # ════════════════════════════════════════
+def read_student_form():
+    """Return (name, room_no, department). Raises ValueError with a clear message."""
+    return (
+        clean_student_field('name', request.form.get('name', '')),
+        clean_student_field('room number', request.form.get('room_no', '')),
+        clean_student_field('department', request.form.get('department', '')),
+    )
+
+
 @app.route('/students')
 @login_required
 def students():
@@ -247,23 +256,23 @@ def students():
         all_students = get_all_students()
     except Exception as e:
         flash(f'Error loading students: {str(e)}', 'error')
-    return render_template('students.html', students=all_students)
+    return render_template('students.html', students=all_students, limits=STUDENT_LIMITS)
 
 
 @app.route('/students/add', methods=['POST'])
 @login_required
 def student_add():
     try:
-        name       = request.form['name'].strip()
-        room_no    = request.form['room_no'].strip()
-        department = request.form['department'].strip()
-        join_date  = datetime.now().strftime('%Y-%m-%d')
+        name, room_no, department = read_student_form()
+        join_date = datetime.now().strftime('%Y-%m-%d')
 
         result = insert_student(name, room_no, department, join_date)
         if result:
             flash(f'Student "{name}" added successfully!', 'success')
         else:
             flash('Failed to add student.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
     return redirect(url_for('students'))
@@ -273,15 +282,14 @@ def student_add():
 @login_required
 def student_update(student_id):
     try:
-        name       = request.form.get('name', '').strip() or None
-        room_no    = request.form.get('room_no', '').strip() or None
-        department = request.form.get('department', '').strip() or None
-
+        name, room_no, department = read_student_form()
         result = update_student(student_id, Name=name, Room_NO=room_no, Department=department)
         if result:
             flash('Student updated successfully!', 'success')
         else:
             flash('Could not update student.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
     return redirect(url_for('students'))

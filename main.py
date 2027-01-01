@@ -7,7 +7,7 @@ from mysql.connector import Error
 from core import db_connection
 from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student
 from core.menu_operations import food_needed, get_weekly_menu
-from core.validation import parse_attendance_date
+from core.validation import clean_student_field, parse_attendance_date, parse_date
 from ml.forecasting import is_weekend, load_metrics, load_model, predict_meal
 
 
@@ -87,6 +87,16 @@ def handle_add_student():
     
     if not all([name, room_no, department, join_date]):
         print("\nError: All fields are required!")
+        pause()
+        return
+    
+    try:
+        name = clean_student_field('name', name)
+        room_no = clean_student_field('room number', room_no)
+        department = clean_student_field('department', department)
+        join_date = parse_date(join_date).isoformat()
+    except ValueError as e:
+        print(f"\nError: {e}")
         pause()
         return
     
@@ -175,6 +185,15 @@ def handle_update_student():
     
         if not any([name, room_no, department]):
             print("\nNo changes specified!")
+            pause()
+            return
+        
+        try:
+            name = name and clean_student_field('name', name)
+            room_no = room_no and clean_student_field('room number', room_no)
+            department = department and clean_student_field('department', department)
+        except ValueError as e:
+            print(f"\nError: {e}")
             pause()
             return
         

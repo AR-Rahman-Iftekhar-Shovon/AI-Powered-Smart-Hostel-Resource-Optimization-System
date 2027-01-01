@@ -158,12 +158,14 @@
     <div class="form-group">
       <label class="form-label">Full Name</label>
       <input type="text" name="name" class="form-control"
-             placeholder="e.g. Rahim Uddin" required />
+             placeholder="e.g. Rahim Uddin"
+             maxlength="{{ limits['name'] }}" pattern=".*\S.*" title="Enter the name of the student" required />
     </div>
     <div class="form-group">
       <label class="form-label">Room Number</label>
       <input type="text" name="room_no" class="form-control"
-             placeholder="e.g. 10101" required />
+             placeholder="e.g. A-101"
+             maxlength="{{ limits['room number'] }}" pattern=".*\S.*" title="Enter the room number of the student" required />
     </div>
     <div class="form-group">
       <label class="form-label">Department</label>
@@ -206,11 +208,13 @@
   <form method="POST" id="editForm" class="side-modal-body">
     <div class="form-group">
       <label class="form-label">Full Name</label>
-      <input type="text" name="name" id="editName" class="form-control" required />
+      <input type="text" name="name" id="editName" class="form-control"
+             maxlength="{{ limits['name'] }}" pattern=".*\S.*" title="Enter the name of the student" required />
     </div>
     <div class="form-group">
       <label class="form-label">Room Number</label>
-      <input type="text" name="room_no" id="editRoom" class="form-control" required />
+      <input type="text" name="room_no" id="editRoom" class="form-control"
+             maxlength="{{ limits['room number'] }}" pattern=".*\S.*" title="Enter the room number of the student" required />
     </div>
     <div class="form-group">
       <label class="form-label">Department</label>
