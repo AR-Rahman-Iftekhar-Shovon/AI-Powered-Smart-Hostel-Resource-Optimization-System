@@ -56,7 +56,7 @@
 
       <p class="hero-para anim-fade-up delay-2">
         An intelligent system that predicts daily food demand using 
-        Machine Learning, reduces wastage, and optimizes hostel 
+        Machine Learning, helps reduce wastage, and manages hostel 
         resources — all from a single dashboard.
       </p>
 
@@ -73,26 +73,28 @@
 
       <!-- Stats bar -->
       <div class="hero-stats anim-fade-up delay-4">
+        {% if metrics %}
         <div class="hero-stat">
-          <span class="hero-stat-val text-gold mono">95%</span>
-          <span class="hero-stat-label">Prediction Accuracy</span>
+          <span class="hero-stat-val text-gold mono">±{{ metrics.test_mae|round|int }}</span>
+          <span class="hero-stat-label">Students Average Error*</span>
         </div>
         <div class="hero-stat-sep"></div>
+        {% endif %}
         <div class="hero-stat">
-          <span class="hero-stat-val text-teal mono">30%</span>
-          <span class="hero-stat-label">Wastage Reduced</span>
+          <span class="hero-stat-val text-teal mono">3</span>
+          <span class="hero-stat-label">Meals a Day</span>
         </div>
         <div class="hero-stat-sep"></div>
         <div class="hero-stat">
           <span class="hero-stat-val mono" style="color:var(--success)">7</span>
           <span class="hero-stat-label">Day Forecast</span>
         </div>
-        <div class="hero-stat-sep"></div>
-        <div class="hero-stat">
-          <span class="hero-stat-val mono" style="color:var(--warning)">ML</span>
-          <span class="hero-stat-label">Linear Regression</span>
-        </div>
       </div>
+      {% if metrics %}
+      <p style="font-size:12px;color:var(--text-secondary);margin-top:12px;">
+        * Measured on simulated hostel data, for meals with about {{ metrics.average_attendance|round|int }} students.
+      </p>
+      {% endif %}
 
     </div>
 
@@ -100,21 +102,18 @@
     <div class="floating-cards">
       <div class="f-card fc1 anim-float">
         <i class="bi bi-cpu text-teal"></i>
-        <span>AI Predicting...</span>
-        <span class="mono text-gold" style="font-size:18px;font-weight:800;">248</span>
-        <span style="font-size:10px;color:var(--text-muted)">meals tomorrow</span>
+        <span>Forecast</span>
+        <span style="font-size:10px;color:var(--text-secondary)">for the next 7 days</span>
       </div>
       <div class="f-card fc2 anim-float" style="animation-delay:1s;">
         <i class="bi bi-graph-down-arrow" style="color:var(--success)"></i>
-        <span>Wastage Today</span>
-        <span class="mono" style="font-size:18px;font-weight:800;color:var(--success);">↓ 12kg</span>
-        <span style="font-size:10px;color:var(--text-muted)">vs last week</span>
+        <span>Food waste</span>
+        <span style="font-size:10px;color:var(--text-secondary)">measured in kg</span>
       </div>
       <div class="f-card fc3 anim-float" style="animation-delay:2s;">
         <i class="bi bi-people text-gold"></i>
-        <span>Students Present</span>
-        <span class="mono text-gold" style="font-size:18px;font-weight:800;">186/200</span>
-        <span style="font-size:10px;color:var(--text-muted)">93% attendance</span>
+        <span>Attendance</span>
+        <span style="font-size:10px;color:var(--text-secondary)">for every meal</span>
       </div>
     </div>
 
@@ -132,7 +131,7 @@
         <h3 class="feat-title">AI Food Prediction</h3>
         <p class="feat-desc">
           Predicts tomorrow's and next 7 days' food demand using 
-          a trained Linear Regression model based on attendance patterns.
+          a model trained on past attendance, weekdays and holidays.
         </p>
         <div class="feat-tag">Machine Learning</div>
       </div>
@@ -172,7 +171,7 @@
         <h3 class="feat-title">Model Training</h3>
         <p class="feat-desc">
           Retrain the AI model anytime from the dashboard 
-          with one click to keep predictions accurate.
+          with one click to learn from new attendance.
         </p>
         <div class="feat-tag">Scikit-learn</div>
       </div>
@@ -203,7 +202,7 @@
       <div class="tech-pill"><i class="bi bi-table" style="color:var(--success)"></i> Pandas</div>
       <div class="tech-pill"><i class="bi bi-bootstrap text-gold"></i> Bootstrap 5</div>
       <div class="tech-pill"><i class="bi bi-bar-chart text-teal"></i> Chart.js</div>
-      <div class="tech-pill"><i class="bi bi-cpu" style="color:var(--success)"></i> Linear Regression</div>
+      <div class="tech-pill"><i class="bi bi-cpu" style="color:var(--success)"></i> Ridge Regression</div>
     </div>
   </section>
 

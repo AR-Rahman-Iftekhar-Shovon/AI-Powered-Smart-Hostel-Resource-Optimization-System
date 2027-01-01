@@ -47,7 +47,7 @@ except Exception as e:
     DB_CONNECTED = False
 
 
-from ml.forecasting import MODEL_PATH, load_model, predict_meal, predict_next_days, predict_tomorrow
+from ml.forecasting import MODEL_PATH, load_metrics, load_model, predict_meal, predict_next_days, predict_tomorrow
 from ml.pipeline import ExportError, retrain
 
 
@@ -72,6 +72,12 @@ ADMIN_PASSWORD_HASH = getattr(config, 'ADMIN_PASSWORD_HASH', '')
 
 # Without a configured key, use a random one: safe, but logins end on restart.
 app.secret_key = getattr(config, 'SECRET_KEY', '') or secrets.token_hex(32)
+
+
+@app.context_processor
+def add_metrics():
+    """Every page shows the measured results of the current model."""
+    return {'metrics': load_metrics()}
 
 
 # ════════════════════════════════════════

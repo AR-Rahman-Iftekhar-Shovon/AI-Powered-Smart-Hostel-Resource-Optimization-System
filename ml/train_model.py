@@ -23,10 +23,9 @@ from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures
 project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, project_root)
 
-from ml.forecasting import FEATURES, MODEL_PATH
+from ml.forecasting import FEATURES, METRICS_PATH, MODEL_PATH, load_metrics
 
 DATA_DIR = os.path.join(project_root, 'data')
-METRICS_PATH = os.path.join(project_root, 'ml', 'model_metrics.json')
 TARGET = 'attendance_rate'
 BASELINE = 'Overall average'
 # A more complex model must beat a simpler one by this much to be chosen.
@@ -44,7 +43,7 @@ def candidates():
         BASELINE: DummyRegressor(),
         'Linear Regression': make_pipeline(encoder(), LinearRegression()),
         # Also learns pairs, such as "Friday breakfast" or "holiday lunch"
-        'Ridge Regression with pairs': make_pipeline(
+        'Ridge Regression': make_pipeline(
             encoder(), PolynomialFeatures(interaction_only=True, include_bias=False), Ridge(alpha=1.0)),
         'Random Forest': make_pipeline(
             encoder(), RandomForestRegressor(n_estimators=200, min_samples_leaf=3, random_state=42)),
@@ -115,8 +114,7 @@ def train():
 
 def print_metrics():
     """Print the results of the last training."""
-    with open(METRICS_PATH, encoding='utf-8') as f:
-        metrics = json.load(f)
+    metrics = load_metrics()
     print("Average error on later days, in students (cross-validation):")
     for name, error in metrics['cv_mae'].items():
         print(f"  {name:<30} {error:>6.2f}{'  <- chosen' if name == metrics['model'] else ''}")

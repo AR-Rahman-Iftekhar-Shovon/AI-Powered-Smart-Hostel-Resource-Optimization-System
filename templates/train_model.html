@@ -2,7 +2,7 @@
 
 {% block title %}Train AI Model{% endblock %}
 {% block page_title %}Train AI Model{% endblock %}
-{% block page_subtitle %}Retrain the Linear Regression model with latest data{% endblock %}
+{% block page_subtitle %}Teach the model with the latest attendance{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/train_model.css') }}">
@@ -13,7 +13,7 @@
 <!-- ═══ PAGE HEADER ═══ -->
 <div class="page-header">
   <h1>Train <span class="text-gold">AI Model</span></h1>
-  <p>Retrain the Linear Regression model using the latest hostel attendance data.</p>
+  <p>Retrain the forecast model with the latest attendance.</p>
 </div>
 
 <div class="row g-3">
@@ -155,15 +155,17 @@
 
         <div class="divider"></div>
 
-        <!-- Performance bar -->
+        <!-- Model comparison -->
         <div class="perf-section">
-          <div class="d-flex justify-content-between mb-1">
-            <span style="font-size:12px;color:var(--text-muted);">Model Accuracy (R²)</span>
-            <span class="text-gold mono" style="font-size:12px;">{{ (result.test_r2 * 100)|round(1) }}%</span>
+          <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
+            Models compared (average error in students, lower is better)
           </div>
-          <div class="conf-bar">
-            <div class="conf-fill" style="width:{{ (result.test_r2 * 100)|round }}%"></div>
+          {% for name, error in result.cv_mae.items() %}
+          <div class="d-flex justify-content-between" style="font-size:13px;padding:4px 0;">
+            <span>{{ name }}{% if name == result.model %} <span class="badge-green">Chosen</span>{% endif %}</span>
+            <span class="mono">{{ error }}</span>
           </div>
+          {% endfor %}
         </div>
 
         <div class="divider"></div>
@@ -172,7 +174,7 @@
           <i class="bi bi-stars text-gold"></i>
           <div>
             On average, the forecast is wrong by
-            <span class="text-gold mono">{{ result.test_mae }}</span> students per meal.
+            <span class="text-gold mono">{{ result.test_mae }}</span> students per meal in the final test.
           </div>
         </div>
 
@@ -240,7 +242,7 @@
         <div class="arch-grid">
           <div class="arch-item">
             <div class="arch-label">Algorithm</div>
-            <div class="arch-val">Linear Regression</div>
+            <div class="arch-val">{{ metrics.model if metrics else 'Not trained yet' }}</div>
           </div>
           <div class="arch-item">
             <div class="arch-label">Library</div>

@@ -1,5 +1,5 @@
 {
-  "model": "Ridge Regression with pairs",
+  "model": "Ridge Regression",
   "test_mae": 5.45,
   "test_r2": 0.9558,
   "baseline_mae": 26.86,
@@ -7,12 +7,12 @@
   "cv_mae": {
     "Overall average": 27.03,
     "Linear Regression": 10.01,
-    "Ridge Regression with pairs": 8.23,
+    "Ridge Regression": 8.23,
     "Random Forest": 8.94
   },
   "train_records": 441,
   "test_records": 111,
   "test_from": "2026-11-25",
   "test_to": "2026-12-31",
-  "trained_at": "2027-01-01 18:31"
+  "trained_at": "2027-01-01 23:19"
 }

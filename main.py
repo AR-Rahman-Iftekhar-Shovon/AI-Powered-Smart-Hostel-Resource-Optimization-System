@@ -6,7 +6,7 @@ from mysql.connector import Error
 
 from core import db_connection
 from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student
-from ml.forecasting import is_weekend, load_model, predict_meal
+from ml.forecasting import is_weekend, load_metrics, load_model, predict_meal
 
 
 def clear_screen():
@@ -608,13 +608,11 @@ def handle_wastage_report():
         # Summary
         if count > 0:
             avg_error = total_error / count
-            accuracy = max(0, 100 - (avg_error * 2))   # Simple accuracy calculation
             
             print("-" * 85)
             print("SUMMARY:")
             print(f"Total Records Analyzed     : {count}")
             print(f"Average Prediction Error   : {avg_error:.1f} students")
-            print(f"Overall Prediction Accuracy: {accuracy:.1f}%")
             
             if total_error > 0:
                 print(f"Total Wastage/Shortage Impact: {total_error} students")
@@ -725,7 +723,8 @@ def handle_predict_tomorrow():
             except:
                 pass
         
-        print(f"  Model Type: Linear Regression")
+        metrics = load_metrics()
+        print(f"  Model Type: {metrics['model'] if metrics else 'Unknown'}")
         print(f"  Features: day_of_week, meal_type, is_weekend, is_holiday")
         
         # Get prediction date (tomorrow)
@@ -816,16 +815,10 @@ def handle_predict_tomorrow():
             print(f"RECOMMENDED FOOD: {food_kg:.2f} kg")
             print("-" * 70)
             
-            # Confidence level
-            if total_days >= 30:
-                confidence = "High"
-            elif total_days >= 14:
-                confidence = "Medium"
-            else:
-                confidence = "Low"
-            
-            print(f"\nConfidence Level: {confidence}")
-            print(f"  Based on {total_days} days of historical data")
+            metrics = load_metrics()
+            if metrics:
+                print(f"\nAverage error in tests: {metrics['test_mae']} students")
+                print(f"  Based on {total_days} days of attendance")
             
             # Historical pattern
             if connection:
@@ -1013,7 +1006,8 @@ def handle_system_info():
                 except:
                     pass
             
-            print(f"  Model Type: Linear Regression")
+            metrics = load_metrics()
+            print(f"  Model Type: {metrics['model'] if metrics else 'Unknown'}")
             print(f"  Features Used: day_of_week, meal_type, is_weekend, is_holiday")
             
         else:

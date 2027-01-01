@@ -2,7 +2,7 @@
 
 {% block title %}AI Prediction{% endblock %}
 {% block page_title %}AI Food Demand Prediction{% endblock %}
-{% block page_subtitle %}Linear Regression model forecasting meal attendance{% endblock %}
+{% block page_subtitle %}How many students will eat, and how much to cook{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/predict.css') }}">
@@ -14,7 +14,7 @@
 <div class="page-header d-flex align-items-center justify-content-between">
   <div>
     <h1>AI <span class="text-gold">Prediction</span> Engine</h1>
-    <p>Machine Learning powered food demand forecasting using Linear Regression.</p>
+    <p>The forecast is learned from past attendance, weekdays and public holidays.</p>
   </div>
   {% if model_exists %}
     <span class="model-ready-badge">
@@ -85,19 +85,13 @@
           </div>
         </div>
 
-        <!-- Confidence bar -->
-        <div class="confidence-section">
-          <div class="d-flex justify-content-between mb-1">
-            <span style="font-size:11px;color:var(--text-muted);">Model Confidence</span>
-            <span style="font-size:11px;color:var(--gold);">85%</span>
-          </div>
-          <div class="conf-bar">
-            <div class="conf-fill" style="width:85%"></div>
-          </div>
-          <div style="font-size:11px;color:var(--text-muted);margin-top:6px;">
-            ±18 students error margin (MAE)
-          </div>
+        {% if metrics %}
+        <div class="confidence-section" style="font-size:12px;color:var(--text-secondary);">
+          In tests, this forecast was wrong by
+          <strong>{{ metrics.test_mae|round|int }} students</strong> on average, for meals with
+          about {{ metrics.average_attendance|round|int }} students.
         </div>
+        {% endif %}
 
         {% else %}
         <div class="empty-state">
@@ -118,36 +112,42 @@
         </div>
       </div>
       <div class="card-body">
+        {% if metrics %}
         <div class="model-info-grid">
           <div class="model-info-item">
             <div class="mi-icon gold"><i class="bi bi-diagram-3"></i></div>
             <div>
-              <div class="mi-label">Algorithm</div>
-              <div class="mi-value">Linear Regression</div>
+              <div class="mi-label">Model</div>
+              <div class="mi-value">{{ metrics.model }}</div>
             </div>
           </div>
           <div class="model-info-item">
             <div class="mi-icon teal"><i class="bi bi-bullseye"></i></div>
             <div>
-              <div class="mi-label">R² Score</div>
-              <div class="mi-value text-teal mono">0.8546</div>
+              <div class="mi-label">Average Error</div>
+              <div class="mi-value">{{ metrics.test_mae }} students</div>
             </div>
           </div>
           <div class="model-info-item">
             <div class="mi-icon green"><i class="bi bi-graph-up"></i></div>
             <div>
-              <div class="mi-label">Training MAE</div>
-              <div class="mi-value text-gold mono">13.60</div>
+              <div class="mi-label">Error If We Guess the Average</div>
+              <div class="mi-value">{{ metrics.baseline_mae }} students</div>
             </div>
           </div>
           <div class="model-info-item">
             <div class="mi-icon gold"><i class="bi bi-clipboard-data"></i></div>
             <div>
-              <div class="mi-label">Test MAE</div>
-              <div class="mi-value mono">18.24</div>
+              <div class="mi-label">Tested On</div>
+              <div class="mi-value">{{ metrics.test_records }} meals</div>
             </div>
           </div>
         </div>
+        <p style="font-size:12px;color:var(--text-secondary);margin:12px 0 0;">
+          Measured on simulated data, {{ metrics.test_from }} to {{ metrics.test_to }}.
+          The model did not see these meals before the test.
+        </p>
+        {% endif %}
 
         <div class="divider"></div>
 

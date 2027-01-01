@@ -1,6 +1,7 @@
 """
 Shared prediction code for the web app, the console menu and ml/predict.py.
 """
+import json
 import os
 import pickle
 from datetime import datetime, timedelta
@@ -8,6 +9,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 
 MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'trained_model.pkl')
+METRICS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'model_metrics.json')
 MEAL_TYPES = ('Breakfast', 'Lunch', 'Dinner')
 FEATURES = ['day_of_week', 'meal_type', 'is_weekend', 'is_holiday']
 FOOD_KG_PER_STUDENT = 0.25
@@ -25,6 +27,14 @@ def load_model():
         return None
     with open(MODEL_PATH, 'rb') as f:
         return pickle.load(f)
+
+
+def load_metrics():
+    """Load the measured results of the last training. Returns None if there are none."""
+    if not os.path.exists(METRICS_PATH):
+        return None
+    with open(METRICS_PATH, encoding='utf-8') as f:
+        return json.load(f)
 
 
 def create_features(date_str, meal_type, holidays=()):
