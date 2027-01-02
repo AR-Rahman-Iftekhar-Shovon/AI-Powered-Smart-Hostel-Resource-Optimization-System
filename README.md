@@ -284,7 +284,8 @@ erDiagram
 
 Each student has one attendance row per date and meal. Public holidays are stored in
 `special_events`. A sixth table, `daily_meal_summary`, keeps meal totals and food weights.
-All tables are in [schema.sql](schema.sql).
+All tables are in [schema.sql](schema.sql), and
+[docs/database_schema.md](docs/database_schema.md) explains every table and design choice.
 
 ## Project structure
 
