@@ -71,6 +71,59 @@ function useThemeInCharts() {
   }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
 }
 
+// ── Show a long table of students in pages. All rows are in the page, so a search finds
+//    students on every page. Returns a function that keeps only the rows that pass a test.
+const ROWS_PER_PAGE = 20;
+
+function addPager(table) {
+  const rows = [...table.querySelectorAll('tbody tr')];
+  let matching = rows;
+  let page = 1;
+
+  const none = document.createElement('p');
+  none.className = 'no-match';
+  none.textContent = 'No student matches this search.';
+  const pager = document.createElement('nav');
+  pager.className = 'pager';
+  pager.setAttribute('aria-label', 'Table pages');
+  pager.innerHTML = `
+    <span aria-live="polite"></span>
+    <button type="button" class="btn-ghost"><i class="bi bi-chevron-left"></i> Previous</button>
+    <button type="button" class="btn-ghost">Next <i class="bi bi-chevron-right"></i></button>`;
+  const [text, previous, next] = pager.children;
+  table.parentElement.after(none, pager);
+
+  const draw = () => {
+    const pages = Math.ceil(matching.length / ROWS_PER_PAGE);
+    const start = (page - 1) * ROWS_PER_PAGE;
+    const shown = new Set(matching.slice(start, start + ROWS_PER_PAGE));
+    rows.forEach(row => { row.style.display = shown.has(row) ? '' : 'none'; });
+    none.hidden = matching.length > 0;
+    pager.hidden = pages < 2;
+    text.textContent = `${start + 1}–${start + shown.size} of ${matching.length} students`;
+    previous.disabled = page === 1;
+    next.disabled = page >= pages;
+  };
+
+  const turn = (step) => {
+    page += step;
+    draw();
+    // The pressed button may be locked now. Keep the keyboard in the pager.
+    (step > 0 ? (next.disabled ? previous : next) : (previous.disabled ? next : previous)).focus({ preventScroll: true });
+    table.closest('.card').scrollIntoView({ block: 'start' });
+  };
+  previous.addEventListener('click', () => turn(-1));
+  next.addEventListener('click', () => turn(1));
+
+  draw();
+  return (test) => {
+    matching = rows.filter(test);
+    page = 1;
+    draw();
+    return matching.length;
+  };
+}
+
 // ── Show progress on the pressed button and stop a second click from sending twice
 document.addEventListener('submit', (e) => {
   const button = e.submitter || e.target.querySelector('[type=submit]');

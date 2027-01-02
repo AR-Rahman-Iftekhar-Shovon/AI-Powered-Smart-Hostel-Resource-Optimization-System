@@ -926,4 +926,17 @@ button.is-loading::before {
   }
 }
 
+/* Page buttons under a long table, see addPager() in main.js */
+.pager { display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); }
+.pager[hidden] { display: none; }
+.pager span { margin-right: auto; }
+.pager button { padding: 8px 14px; font-size: 13px; }
+.pager button:disabled { opacity: 0.45; cursor: default; transform: none; }
+.card:has(> .card-body > .pager) { scroll-margin-top: 80px; }  /* below the fixed top bar */
+@media (max-width: 600px) {
+  .pager { flex-wrap: wrap; padding: 12px 16px; }
+  .pager span { flex: 1 0 100%; }
+  .pager button { flex: 1; justify-content: center; min-height: 44px; }
+}
+
 .no-match { margin: 0; padding: 28px 20px; text-align: center; font-size: 13px; color: var(--text-secondary); }

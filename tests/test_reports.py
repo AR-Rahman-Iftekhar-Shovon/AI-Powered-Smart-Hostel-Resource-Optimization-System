@@ -53,6 +53,12 @@ def test_bangla_names_stay_and_formulas_are_made_harmless(db, admin):
     assert {row[1] for row in download(admin, 'attendance-summary')[1:]} == {'রহিম', "'=1+1"}
 
 
+def test_student_rows_can_be_searched(admin, meals):
+    page = admin.get('/reports').text
+    assert 'id="studentSearch"' in page
+    assert page.count('data-search="student 3 cse 3"') == 2  # in the summary and low attendance
+
+
 def test_download_needs_login(visitor):
     assert visitor.get('/reports/meals.csv').headers['Location'] == '/login'
 

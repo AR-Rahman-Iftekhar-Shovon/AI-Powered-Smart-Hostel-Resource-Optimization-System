@@ -8,7 +8,18 @@ function showTab(tabId, btn) {
   document.querySelectorAll('.report-tab').forEach(b => b.classList.remove('active'));
   document.getElementById(tabId).style.display = 'block';
   btn.classList.add('active');
+  document.getElementById('reportFind').hidden = tabId === 'meal-tab';  // it has no students
 }
+
+// ── Pages and one search for the three student tables
+const studentTables = [...document.querySelectorAll('.tab-content table')]
+  .filter(table => table.querySelector('[data-search]'))
+  .map(addPager);
+
+document.getElementById('studentSearch').addEventListener('input', (e) => {
+  const search = e.target.value.trim().toLowerCase();
+  studentTables.forEach(show => show(row => row.dataset.search.includes(search)));
+});
 
 window.addEventListener('DOMContentLoaded', () => {
 

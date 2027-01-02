@@ -43,6 +43,11 @@
   </button>
 </div>
 
+<div class="report-find" id="reportFind">
+  <input class="form-control" type="search" id="studentSearch" placeholder="Find a name, department or ID"
+         aria-label="Find a student by name, department or ID">
+</div>
+
 
 <!-- ══════════════════════════════════════
      TAB 1 — ATTENDANCE SUMMARY
@@ -81,7 +86,7 @@
               {% set pres  = row.meals_present|default(0)|int %}
               {% set abs   = row.meals_absent|default(0)|int %}
               {% set rate  = ((pres / total) * 100)|round(1) if total > 0 else 0 %}
-              <tr>
+              <tr data-search="{{ row.name|lower }} {{ row.department|lower }} {{ row.student_id }}">
                 <td class="mono text-muted-c phone-hide">{{ loop.index }}</td>
                 <td class="phone-main">
                   <div class="rep-student-info">
@@ -249,7 +254,7 @@
             {% if low_attendance %}
               {% for row in low_attendance %}
               {% set rate = row.attendance_rate|float|round(1) %}
-              <tr>
+              <tr data-search="{{ row.name|lower }} {{ row.department|lower }} {{ row.student_id }}">
                 <td class="mono text-muted-c phone-hide">{{ loop.index }}</td>
                 <td class="phone-main">
                   <div class="rep-student-info">
@@ -333,7 +338,7 @@
           <tbody>
             {% if above_average %}
               {% for row in above_average %}
-              <tr>
+              <tr data-search="{{ row.name|lower }} {{ row.department|lower }} {{ row.student_id }}">
                 <td class="phone-action">
                   <span class="rank-badge {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% else %}normal{% endif %}">
                     {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}

@@ -44,6 +44,9 @@
   border-radius: 10px;
 }
 
+/* ── Search */
+.report-find { max-width: 320px; margin-bottom: 16px; }
+
 /* ── Student info in table */
 .rep-student-info {
   display: flex;
@@ -162,6 +165,7 @@
 /* On a phone the tabs are two by two and the table rows are cards */
 @media (max-width: 600px) {
   .report-tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .report-find { max-width: none; }
   .report-tab  { padding: 10px 4px; gap: 5px; font-size: 11.5px; }
   .tab-content .card-header { flex-wrap: wrap; gap: 10px; }
   .tab-content .card-title { flex: 1 0 100%; }

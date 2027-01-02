@@ -37,29 +37,15 @@ function confirmDelete(button) {
 }
 
 // ── SEARCH & FILTER
+const showStudents = document.querySelector('.student-row') && addPager(document.getElementById('studentsTable'));
+
 function filterStudents() {
+  if (!showStudents) return;
   const search = document.getElementById('searchInput').value.trim().toLowerCase();
   const dept   = document.getElementById('deptFilter').value.toLowerCase();
-  const rows   = document.querySelectorAll('.student-row');
-  let visible  = 0;
 
-  rows.forEach(row => {
-    const name  = row.dataset.name;
-    const room  = row.dataset.room;
-    const rdept = row.dataset.dept;
-
-    const matchSearch = !search || name.includes(search) || room.includes(search) || rdept.includes(search);
-    const matchDept   = !dept   || rdept === dept;
-
-    if (matchSearch && matchDept) {
-      row.style.display = '';
-      visible++;
-    } else {
-      row.style.display = 'none';
-    }
-  });
-
-  document.getElementById('studentNone').hidden = visible > 0 || !rows.length;
-  const label = document.getElementById('countLabel');
-  if (label) label.textContent = `Showing ${visible} student(s)`;
+  const found = showStudents(({ dataset }) =>
+    (!search || dataset.name.includes(search) || dataset.room.includes(search) || dataset.dept.includes(search))
+    && (!dept || dataset.dept === dept));
+  document.getElementById('countLabel').textContent = `${found} student${found === 1 ? '' : 's'} found`;
 }
