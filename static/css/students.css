@@ -90,12 +90,13 @@
   background: var(--bg-surface);
   border-left: 1px solid var(--border);
   z-index: 1200;
-  transition: right 0.35s cubic-bezier(.4,0,.2,1);
+  visibility: hidden;  /* closed: no shadow at the edge, not reachable with Tab */
+  transition: right 0.35s cubic-bezier(.4,0,.2,1), visibility 0.35s;
   display: flex;
   flex-direction: column;
   box-shadow: -8px 0 40px rgba(0,0,0,0.35);
 }
-.side-modal.open { right: 0; }
+.side-modal.open { right: 0; visibility: visible; }
 
 .side-modal-header {
   padding: 24px 24px 20px;

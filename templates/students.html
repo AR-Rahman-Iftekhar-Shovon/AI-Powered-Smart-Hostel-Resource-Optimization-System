@@ -61,7 +61,7 @@
   </div>
   <div class="card-body" style="padding:0;">
     <div class="table-responsive">
-      <table class="table-custom" id="studentsTable">
+      <table class="table-custom phone-cards" id="studentsTable">
         <thead>
           <tr>
             <th>#</th>
@@ -80,9 +80,9 @@
                 data-room="{{ s['Room_NO']|lower }}"
                 data-dept="{{ s['Department']|lower }}">
 
-              <td class="mono text-muted-c">{{ loop.index }}</td>
+              <td class="mono text-muted-c phone-hide">{{ loop.index }}</td>
 
-              <td>
+              <td class="phone-main">
                 <div class="student-info">
                   <div class="student-avatar">{{ s['Name'][0]|upper }}</div>
                   <div>
@@ -95,13 +95,13 @@
               <td><span class="badge-teal">{{ s['Room_NO'] }}</span></td>
               <td><span class="badge-gold">{{ s['Department'] }}</span></td>
               <td class="mono" style="font-size:12px;color:var(--text-muted);">
-                {{ s['Join_Date'] }}
+                <span class="phone-only">Joined</span> {{ s['Join_Date'] }}
               </td>
 
-              <td>
+              <td class="phone-action">
                 <div class="d-flex gap-2">
                   <button class="action-btn edit"
-                    title="Edit"
+                    title="Edit" aria-label="Edit {{ s['Name'] }}"
                     data-id="{{ s['Student_ID'] }}"
                     data-name="{{ s['Name'] }}"
                     data-room="{{ s['Room_NO'] }}"
@@ -110,7 +110,7 @@
                     <i class="bi bi-pencil"></i>
                   </button>
                   <button class="action-btn delete"
-                    title="Delete"
+                    title="Delete" aria-label="Delete {{ s['Name'] }}"
                     data-id="{{ s['Student_ID'] }}"
                     data-name="{{ s['Name'] }}"
                     onclick="confirmDelete(this)">

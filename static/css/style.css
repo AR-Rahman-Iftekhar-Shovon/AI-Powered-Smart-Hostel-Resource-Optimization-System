@@ -505,6 +505,8 @@ body {
   vertical-align: middle;
 }
 .table-custom tbody tr:last-child td { border-bottom: none; }
+.phone-only { display: none; }
+.phone-cards span { white-space: nowrap; }
 .table-custom tbody tr:hover td {
   background: var(--bg-hover);
   color: var(--text-primary);
@@ -814,7 +816,23 @@ body {
   .cook-meal, .cook-meal:hover { transition: none; transform: none; }
 }
 
+/* On a phone each row becomes a small card, so nothing is hidden at the side */
+@media (max-width: 600px) {
+  .phone-only { display: inline; }
+  .phone-cards, .phone-cards tbody { display: block; }
+  .phone-cards thead { display: none; }
+  .phone-cards tbody tr { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .phone-cards tbody tr:last-child { border-bottom: 0; }
+  .phone-cards tbody tr td { padding: 0; border: 0; order: 1; }
+  .phone-cards tbody tr:hover td { background: none; }
+  .phone-cards tbody tr td[colspan] { width: 100%; }
+  .phone-cards tbody tr .phone-main { order: 0; flex: 0 0 100%; padding-right: 100px; }
+  .phone-cards tbody tr .phone-action { position: absolute; top: 14px; right: 16px; }
+  .phone-cards .phone-action button { width: 40px; height: 40px; font-size: 16px; }
+}
+
 @media (max-width: 768px) {
+  .phone-cards .phone-hide, .phone-cards th:first-child { display: none; }
   .page-header.d-flex { flex-wrap: wrap; gap: 14px; }
   .sidebar { transform: translateX(-100%); }
   .sidebar.open { transform: translateX(0); }

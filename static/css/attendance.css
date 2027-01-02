@@ -55,6 +55,11 @@
   border-color: var(--danger);
 }
 
+/* Search and meal filter above the table */
+.att-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.att-filters .form-control { width: 200px; padding: 6px 12px; font-size: 12px; }
+.att-none { margin: 0; padding: 28px 20px; text-align: center; font-size: 13px; color: var(--text-secondary); }
+
 /* Empty state */
 .empty-state { text-align:center; padding:60px 20px; }
 .empty-icon  { font-size:48px; margin-bottom:12px; }
@@ -78,11 +83,12 @@
   background: var(--bg-surface);
   border-left: 1px solid var(--border);
   z-index: 1200;
-  transition: right 0.35s cubic-bezier(.4,0,.2,1);
+  visibility: hidden;  /* closed: no shadow at the edge, not reachable with Tab */
+  transition: right 0.35s cubic-bezier(.4,0,.2,1), visibility 0.35s;
   display: flex; flex-direction: column;
   box-shadow: -8px 0 40px rgba(0,0,0,0.35);
 }
-.side-modal.open { right: 0; }
+.side-modal.open { right: 0; visibility: visible; }
 
 .side-modal-header {
   padding: 24px 24px 20px;
@@ -166,5 +172,8 @@
 
 @media (max-width:600px) {
   .side-modal { width:100%; right:-100%; }
+  .att-filters { width: 100%; }
+  .att-filters .form-control { width: 100%; }
+  .att-filters .form-control, .att-filters .form-select { font-size: 16px !important; }  /* smaller text makes iPhones zoom in */
   .meal-selector, .status-selector { flex-wrap: wrap; }
 }

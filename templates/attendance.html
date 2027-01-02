@@ -98,33 +98,35 @@
 
 <!-- ═══ ATTENDANCE TABLE ═══ -->
 <div class="card anim-fade-up delay-2">
-  <div class="card-header">
+  <div class="card-header flex-wrap gap-2">
     <div class="card-title">
       <i class="bi bi-calendar-check text-gold me-2"></i>
       Attendance Records — {{ selected_date }}
     </div>
-    <div class="d-flex gap-2">
+    <div class="att-filters">
+      <input type="search" class="form-control" id="attSearch" oninput="filterRecords()"
+             placeholder="Find a name or room" aria-label="Find a name or room"/>
       <!-- Meal filter -->
-      <select class="form-select" id="mealFilter" onchange="filterByMeal()"
+      <select class="form-select" id="mealFilter" onchange="filterRecords()" aria-label="Meal"
               style="width:140px; font-size:12px; padding:6px 10px;">
         <option value="">All Meals</option>
         <option value="Breakfast">Breakfast</option>
         <option value="Lunch">Lunch</option>
         <option value="Dinner">Dinner</option>
       </select>
-      <span class="badge-gold align-self-center">{{ history|length }} Records</span>
+      <span class="badge-gold align-self-center" id="attCount" aria-live="polite">{{ history|length }} Records</span>
     </div>
   </div>
   <div class="card-body" style="padding:0;">
     <div class="table-responsive">
-      <table class="table-custom" id="attendanceTable">
+      <table class="table-custom phone-cards" id="attendanceTable">
         <thead>
           <tr>
             <th>#</th>
             <th>Student</th>
             <th>Room</th>
             <th>Meal Type</th>
-            <th>Date</th>
+            <th class="phone-hide">Date</th>
             <th>Status</th>
             <th>Action</th>
           </tr>
@@ -132,9 +134,10 @@
         <tbody>
           {% if history %}
             {% for rec in history %}
-            <tr class="att-row" data-meal="{{ rec['Meal_Type'] }}">
-              <td class="mono text-muted-c">{{ loop.index }}</td>
-              <td>
+            <tr class="att-row" data-meal="{{ rec['Meal_Type'] }}"
+                data-search="{{ rec['Name']|lower }} {{ rec['Room_NO']|lower }}">
+              <td class="mono text-muted-c phone-hide">{{ loop.index }}</td>
+              <td class="phone-main">
                 <div class="student-info">
                   <div class="att-avatar {% if rec['Is_Present'] %}present{% else %}absent{% endif %}">
                     {{ rec['Name'][0]|upper }}
@@ -152,7 +155,7 @@
                   {{ rec['Meal_Type'] }}
                 </span>
               </td>
-              <td class="mono" style="font-size:12px;color:var(--text-muted);">
+              <td class="mono phone-hide" style="font-size:12px;color:var(--text-muted);">
                 {{ rec['Date'] }}
               </td>
               <td>
@@ -162,13 +165,14 @@
                   <span class="badge-red">✗ Absent</span>
                 {% endif %}
               </td>
-              <td>
+              <td class="phone-action">
                 <form method="POST"
                       action="{{ url_for('attendance_delete', attendance_id=rec['Attendance_ID']) }}"
                       onsubmit="return confirm('Delete this record?')">
                   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                   <input type="hidden" name="date" value="{{ selected_date }}">
-                  <button type="submit" class="action-btn-att delete" title="Delete">
+                  <button type="submit" class="action-btn-att delete" title="Delete"
+                          aria-label="Delete the {{ rec['Meal_Type']|lower }} record of {{ rec['Name'] }}">
                     <i class="bi bi-trash"></i>
                   </button>
                 </form>
@@ -193,6 +197,7 @@
           {% endif %}
         </tbody>
       </table>
+      <p class="att-none" id="attNone" hidden>No record matches this search.</p>
     </div>
   </div>
 </div>

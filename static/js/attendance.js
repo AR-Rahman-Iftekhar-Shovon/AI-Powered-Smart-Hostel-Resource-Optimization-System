@@ -12,14 +12,20 @@ function closeRecordModal() {
   document.getElementById('recordModalOverlay').classList.remove('show');
 }
 
-// ── Meal filter
-function filterByMeal() {
-  const meal = document.getElementById('mealFilter').value.toLowerCase();
-  const rows = document.querySelectorAll('.att-row');
-  rows.forEach(row => {
-    const rowMeal = row.dataset.meal.toLowerCase();
-    row.style.display = (!meal || rowMeal === meal) ? '' : 'none';
+// ── Search and meal filter
+function filterRecords() {
+  const meal   = document.getElementById('mealFilter').value;
+  const search = document.getElementById('attSearch').value.trim().toLowerCase();
+  let visible  = 0;
+
+  document.querySelectorAll('.att-row').forEach(row => {
+    const match = (!meal || row.dataset.meal === meal) && row.dataset.search.includes(search);
+    row.style.display = match ? '' : 'none';
+    if (match) visible++;
   });
+
+  document.getElementById('attCount').textContent = `${visible} Records`;
+  document.getElementById('attNone').hidden = visible > 0 || !document.querySelector('.att-row');
 }
 
 // ── Escape key closes modal
