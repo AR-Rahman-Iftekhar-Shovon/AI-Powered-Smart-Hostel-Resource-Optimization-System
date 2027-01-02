@@ -6,10 +6,12 @@
 ═══════════════════════════════════════════════════════════════
 """
 
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import Flask, Response, abort, render_template, request, redirect, url_for, session, flash
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from functools import wraps
 from datetime import datetime, timedelta
+import csv
+import io
 import sys
 import os
 import secrets
@@ -824,6 +826,68 @@ def reports():
         low_limit          = LOW_ATTENDANCE_LIMIT,
         load_failed        = None in (attendance_summary, meal_wise, low_attendance, above_average),
     )
+
+
+# The reports that can be downloaded: the query, then the title and content of each column
+STUDENT_COLUMNS = {
+    'Student ID': lambda r: r['student_id'],
+    'Name'      : lambda r: r['name'],
+    'Department': lambda r: r['department'],
+}
+CSV_REPORTS = {
+    'attendance-summary': (query_1_student_attendance_summary, {
+        **STUDENT_COLUMNS,
+        'Total meals' : lambda r: r['total_meals_attended'],
+        'Meals eaten' : lambda r: r['meals_present'],
+        'Meals missed': lambda r: r['meals_absent'],
+        'Rate (%)'    : lambda r: round(r['meals_present'] / r['total_meals_attended'] * 100, 1),
+    }),
+    'meals': (query_2_meal_wise_attendance, {
+        'Meal'          : lambda r: r['meal_type'],
+        'Students'      : lambda r: r['unique_students'],
+        'Meals marked'  : lambda r: r['total_records'],
+        'Meals eaten'   : lambda r: r['total_present'],
+        'Attendance (%)': lambda r: round(r['attendance_percentage'], 1),
+    }),
+    'low-attendance': (query_6_low_attendance_students, {
+        **STUDENT_COLUMNS,
+        'Total meals': lambda r: r['total_meals'],
+        'Meals eaten': lambda r: r['attended'],
+        'Rate (%)'   : lambda r: round(r['attendance_rate'], 1),
+    }),
+    'above-average': (query_3_students_above_average_attendance, {
+        **STUDENT_COLUMNS,
+        'Meals eaten': lambda r: r['total_attendance'],
+    }),
+}
+
+
+def csv_cell(value):
+    """Stop a spreadsheet from running text such as "=1+1" in a name as a formula."""
+    if isinstance(value, str) and value.startswith(('=', '+', '-', '@', '\t', '\r')):
+        return "'" + value
+    return value
+
+
+@app.route('/reports/<name>.csv')
+@login_required
+def report_csv(name):
+    if name not in CSV_REPORTS:
+        abort(404)
+    read_rows, columns = CSV_REPORTS[name]
+    rows = normalize_rows(read_rows())
+    if rows is None:
+        flash('The report was not downloaded. Check that MySQL is running and try again.', 'error')
+        return redirect(url_for('reports'))
+
+    text = io.StringIO()
+    writer = csv.writer(text)
+    writer.writerow(columns)
+    writer.writerows([csv_cell(content(row)) for content in columns.values()] for row in rows)
+    filename = f'{name}-{datetime.now():%Y-%m-%d}.csv'
+    # utf-8-sig adds a mark that Excel needs to show Bangla names correctly
+    return Response(text.getvalue().encode('utf-8-sig'), mimetype='text/csv',
+                    headers={'Content-Disposition': f'attachment; filename="{filename}"'})
 
 
 # ════════════════════════════════════════

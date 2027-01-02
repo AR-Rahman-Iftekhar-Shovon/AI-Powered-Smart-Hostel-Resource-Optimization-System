@@ -88,7 +88,7 @@ each food to prepare.
 - **Students:** add, edit, delete, search and filter.
 - **Attendance:** record a whole meal at once or one student at a time, and correct mistakes later.
 - **Food wastage:** record what was cooked and left over, and see what cooking for the forecast would have saved or left short.
-- **Reports:** attendance by meal and by student, and who eats least often.
+- **Reports:** attendance by meal and by student, and who eats least often. Every report downloads as a CSV file for Excel.
 - **Retraining:** one button trains the model again on the latest attendance.
 - **Safe by default:** login with a hashed password, CSRF protection, input checks on the server and clear error messages.
 - **Console menu:** the main tasks also work without a browser.

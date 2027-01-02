@@ -17,7 +17,7 @@
 <div class="page-header d-flex align-items-center justify-content-between">
   <div>
     <h1>Reports & <span class="text-gold">Analytics</span></h1>
-    <p>See who eats and who often misses meals. All data is simulated.</p>
+    <p>See who eats and who often misses meals. The CSV files open in Excel. All data is simulated.</p>
   </div>
   <a href="{{ url_for('predict') }}" class="btn-teal">
     <i class="bi bi-cpu"></i> AI Prediction
@@ -54,6 +54,11 @@
         <i class="bi bi-people text-gold me-2"></i> Student Attendance Summary
       </div>
       <span class="badge-gold">{{ attendance_summary|length }} Students</span>
+      {% if attendance_summary %}
+      <a class="btn-ghost csv-btn" href="{{ url_for('report_csv', name='attendance-summary') }}" aria-label="Download the attendance summary as a CSV file">
+        <i class="bi bi-download"></i> CSV
+      </a>
+      {% endif %}
     </div>
     <div class="card-body" style="padding:0;">
       <div class="table-responsive">
@@ -195,6 +200,11 @@
       <div class="card-title">
         <i class="bi bi-pie-chart text-gold me-2"></i> Meal-wise Comparison
       </div>
+      {% if meal_wise %}
+      <a class="btn-ghost csv-btn" href="{{ url_for('report_csv', name='meals') }}" aria-label="Download the meal numbers as a CSV file">
+        <i class="bi bi-download"></i> CSV
+      </a>
+      {% endif %}
     </div>
     <div class="card-body">
       <div class="report-chart"><canvas id="mealChart"></canvas></div>
@@ -215,6 +225,11 @@
         Low Attendance Students (Below {{ low_limit }}%)
       </div>
       <span class="badge-red">{{ low_attendance|length }} Students</span>
+      {% if low_attendance %}
+      <a class="btn-ghost csv-btn" href="{{ url_for('report_csv', name='low-attendance') }}" aria-label="Download the low attendance list as a CSV file">
+        <i class="bi bi-download"></i> CSV
+      </a>
+      {% endif %}
     </div>
     <div class="card-body" style="padding:0;">
       <div class="table-responsive">
@@ -297,6 +312,11 @@
         Students Above Average Attendance
       </div>
       <span class="badge-teal">{{ above_average|length }} Students</span>
+      {% if above_average %}
+      <a class="btn-ghost csv-btn" href="{{ url_for('report_csv', name='above-average') }}" aria-label="Download the above average list as a CSV file">
+        <i class="bi bi-download"></i> CSV
+      </a>
+      {% endif %}
     </div>
     <div class="card-body" style="padding:0;">
       <div class="table-responsive">

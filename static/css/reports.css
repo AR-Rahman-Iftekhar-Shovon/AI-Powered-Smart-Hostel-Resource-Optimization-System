@@ -142,6 +142,8 @@
 .empty-title { font-size:14px; font-weight:600; color:var(--text-muted); }
 
 .card-header > span { flex-shrink: 0; white-space: nowrap; }
+.card-header .card-title { margin-right: auto; }
+.csv-btn { flex-shrink: 0; margin-left: 10px; padding: 6px 12px; font-size: 12px; }
 
 /* Charts keep a fixed height, so they stay readable on a phone */
 .report-chart { position: relative; height: 300px; }
@@ -161,5 +163,8 @@
 @media (max-width: 600px) {
   .report-tabs { display: grid; grid-template-columns: 1fr 1fr; }
   .report-tab  { padding: 10px 4px; gap: 5px; font-size: 11.5px; }
+  .tab-content .card-header { flex-wrap: wrap; gap: 10px; }
+  .tab-content .card-title { flex: 1 0 100%; }
+  .csv-btn { margin-left: auto; min-height: 40px; }
   .phone-cards tbody tr .rate-cell { order: 2; flex: 0 0 100%; }
 }
