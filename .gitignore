@@ -30,10 +30,12 @@ share/python-wheels/
 MANIFEST
 .vscode/
 *.txt
+!requirements.txt
 
 # Data files (sensitive)
 *.env
 *.sql
+!schema.sql
 *.db
 
 # OS generated files

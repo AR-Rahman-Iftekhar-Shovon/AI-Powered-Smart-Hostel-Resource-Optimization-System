@@ -1,7 +1,6 @@
 import os
 import sys
 from datetime import datetime, timedelta
-from django import db
 from mysql.connector import Error
 
 from core import db_connection
