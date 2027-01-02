@@ -133,7 +133,8 @@ meal, so nobody is counted twice.
 - A saved forecast can be in the table before the meal happens. `Total_Present` is then 0,
   which means "not recorded yet" and not "nobody ate".
 - Forecasts are saved from the console menu. The web pages calculate them when they are opened.
-- The food weights come from the simulated data. The app has no form for entering them yet.
+- The food weights are entered on the Food Wastage page. The demo data has simulated ones. That page
+  uses the saved forecast of a meal, or calculates one if none was saved.
 
 ### special_events
 
@@ -217,6 +218,7 @@ present amount of data. A much larger hostel could add one.
 |---|---|
 | `core/db_connection.py` | Opens and closes connections. Each function opens its own. There is no connection pool. |
 | `core/crud_operations.py` | Adds, reads, changes and deletes students and attendance. Saves forecasts. |
+| `core/food_records.py` | Saves the food weights of a meal and compares them with the forecast |
 | `core/menu_operations.py` | Reads and changes the menu, and works out the food to cook |
 | `core/advanced_queries.py` | Report queries with joins, grouping, `HAVING`, `CASE` and a subquery |
 | `core/data_to_pandas.py` | Turns attendance into the training data for the model |

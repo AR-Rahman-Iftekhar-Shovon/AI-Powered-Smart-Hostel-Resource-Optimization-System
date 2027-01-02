@@ -1,0 +1,67 @@
+/* ═══════════════════════════════════════════
+   FOOD WASTAGE PAGE CSS
+═══════════════════════════════════════════ */
+.page-header .waste-intro { max-width: 70ch; color: var(--text-secondary); line-height: 1.6; }
+
+.waste-form, .waste-card, .waste-empty { color: var(--text-primary); }
+.waste-form:hover, .waste-card:hover, .waste-empty:hover { transform: none; box-shadow: var(--shadow); }
+
+/* ── FORM ── */
+.waste-form { margin-bottom: 20px; padding: 18px 20px; }
+.waste-form h2 { margin: 0 0 14px; font-size: 16px; font-weight: 700; }
+.waste-form form { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; }
+.waste-form form > div { flex: 1 1 140px; max-width: 200px; }
+.waste-form .form-label { color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
+.waste-form p { margin: 12px 0 0; font-size: 13px; color: var(--text-secondary); }
+
+/* ── TABLE ── */
+.waste-card { overflow: hidden; }
+.waste-card td { white-space: nowrap; }
+.waste-card td strong { display: block; color: var(--text-primary); }
+.waste-date { font-size: 12px; }
+.waste-label { display: none; }
+.waste-card td .mono { margin-right: 4px; }
+.waste-actions { display: flex; gap: 6px; }
+.waste-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.waste-btn:hover { background: var(--bg-hover); color: var(--text-primary); border-color: var(--gold); }
+.waste-btn.danger:hover { color: var(--red-text); border-color: var(--danger); }
+.waste-note { display: flex; gap: 10px; margin: 0; padding: 14px 20px; border-top: 1px solid var(--border); font-size: 13px; color: var(--text-secondary); }
+.waste-note span { max-width: 90ch; }
+.waste-note .bi { color: var(--gold); }
+
+/* ── EMPTY ── */
+.waste-empty { padding: 48px 20px; text-align: center; }
+.waste-empty i { font-size: 32px; color: var(--text-secondary); }
+.waste-empty p { margin: 6px 0 0; font-size: 13px; color: var(--text-secondary); }
+
+/* Between phone and desktop the badges go under the numbers, so the table fits */
+@media (min-width: 601px) and (max-width: 1150px) {
+  .waste-card .table-custom tr > * { padding-inline: 10px; }
+  .waste-card td .mono { display: block; width: max-content; margin-bottom: 2px; }
+}
+@media (max-width: 768px) {
+  .phone-cards th.meal-head { display: table-cell; }
+}
+
+/* On a phone every value gets its own line with a name */
+@media (max-width: 600px) {
+  .waste-form form > div { flex: 1 1 120px; max-width: none; }
+  .waste-form button, .waste-form .btn-ghost { flex: 1 1 100%; justify-content: center; }
+  .waste-card .phone-cards tbody tr { gap: 8px; }
+  .waste-card .phone-cards tbody tr td:not(.phone-main):not(.phone-action) { display: flex; align-items: center; gap: 6px; flex: 0 0 100%; }
+  .waste-label { display: block; margin-right: auto; }
+  .waste-btn, .phone-cards .phone-action .waste-btn { width: 40px; height: 40px; }
+}

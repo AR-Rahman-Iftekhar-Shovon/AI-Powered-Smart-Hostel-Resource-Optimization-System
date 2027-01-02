@@ -49,6 +49,9 @@ except Exception as e:
     print(f"[WARNING] Core modules error: {e}")
 
 
+from core.food_records import (
+    MAX_KG, compare_with_forecast, delete_food_record, get_food_record, get_food_records, read_weights, save_food_record
+)
 from core.menu_operations import (
     DAYS, add_menu_item, delete_menu_item, food_needed, get_menu_items, get_weekly_menu, set_meal, update_menu_item
 )
@@ -494,6 +497,12 @@ def menu_item_delete(item_id):
 # ════════════════════════════════════════
 #  ATTENDANCE
 # ════════════════════════════════════════
+def current_meal():
+    """The meal that is most likely being recorded now."""
+    hour = datetime.now().hour
+    return 'Breakfast' if hour < 11 else 'Lunch' if hour < 17 else 'Dinner'
+
+
 def read_attendance_form():
     """Return (student_id, date, meal_type, is_present). Raises ValueError with a clear message."""
     student_id = request.form.get('student_id', type=int)
@@ -551,7 +560,7 @@ def meal_attendance():
     now  = datetime.now()
     meal = request.args.get('meal')
     if meal not in MEAL_TYPES:
-        meal = 'Breakfast' if now.hour < 11 else 'Lunch' if now.hour < 17 else 'Dinner'
+        meal = current_meal()
     try:
         date = parse_attendance_date(request.args.get('date') or now.strftime('%Y-%m-%d'))
     except ValueError as e:
@@ -620,6 +629,121 @@ def attendance_delete(attendance_id):
     except Exception as e:
         flash(f'Error: {str(e)}', 'error')
     return redirect_to_attendance()
+
+
+# ════════════════════════════════════════
+#  FOOD WASTAGE
+# ════════════════════════════════════════
+def read_food_meal(source):
+    """Return (date, meal) from a form or a link. Raises ValueError with a clear message."""
+    date = parse_attendance_date(source.get('date', ''), 'Food')
+    if source.get('meal') not in MEAL_TYPES:
+        raise ValueError('Choose breakfast, lunch or dinner.')
+    return date, source['meal']
+
+
+def add_forecasts(records):
+    """Add 'forecast' (students) and 'compared' to each record. Returns False without a forecast."""
+    model, total_students = load_model(), count_students()
+    if not model or not total_students:
+        return False
+    holidays = get_holidays()
+    for record in records:
+        # A forecast saved before the meal is the fairest one. Otherwise ask the current model.
+        forecast = record['Predicted_Students']
+        if forecast is None:
+            forecast = predict_meal(model, str(record['Date']), record['Meal_Type'], total_students, holidays)['prediction']
+        record['forecast'] = forecast
+        record['compared'] = compare_with_forecast(record, forecast)
+    return True
+
+
+def sum_food(records):
+    """Totals for the cards at the top of the Food Wastage page."""
+    compared = [r for r in records if r.get('compared')]
+    cooked   = float(sum(r['Food_Prepared_Kg'] for r in records))
+    left     = float(sum(r['Wastage_Kg'] for r in records))
+    return {
+        'days'         : len({r['Date'] for r in records}),
+        'left'         : left,
+        'left_percent' : round(left / cooked * 100) if cooked else 0,
+        'compared'     : len(compared),
+        'compared_left': float(sum(r['Wastage_Kg'] for r in compared)),
+        'forecast_left': sum(r['compared']['left'] for r in compared),
+        'short_meals'  : sum(r['compared']['short'] >= 0.05 for r in compared),
+        'short_kg'     : sum(r['compared']['short'] for r in compared),
+    }
+
+
+@app.route('/wastage')
+@login_required
+def wastage():
+    today   = datetime.now().strftime('%Y-%m-%d')
+    date, meal, editing = today, current_meal(), None
+    if 'date' in request.args:  # a link to one meal, to correct it
+        try:
+            date, meal = read_food_meal(request.args)
+            editing = (get_food_record(date, meal) or [None])[0]
+        except ValueError as e:
+            flash(str(e), 'error')
+
+    records      = get_food_records()
+    has_forecast = False
+    try:
+        has_forecast = bool(records) and add_forecasts(records)
+    except Exception as e:
+        print(f"Wastage forecast error: {e}")
+
+    return render_template(
+        'wastage.html',
+        records      = records,
+        totals       = sum_food(records or []),
+        has_forecast = has_forecast,
+        editing      = editing,
+        date         = date,
+        meal         = meal,
+        meals        = MEAL_TYPES,
+        today        = today,
+        max_kg       = MAX_KG,
+    )
+
+
+@app.route('/wastage/save', methods=['POST'])
+@login_required
+def wastage_save():
+    try:
+        date, meal = read_food_meal(request.form)
+    except ValueError as e:
+        flash(str(e), 'error')
+        return redirect(url_for('wastage'))
+
+    try:
+        cooked, left = read_weights(request.form.get('cooked', ''), request.form.get('left', ''))
+        existing = get_food_record(date, meal)
+        if existing and 'replace' not in request.form:
+            flash(f'{meal} on {date} already has weights, so nothing was changed. Correct them here.', 'info')
+        elif existing is not None and save_food_record(date, meal, cooked, left):
+            flash(f'{meal} on {date} saved: {cooked:g} kg cooked, {left:g} kg left over.', 'success')
+            return redirect(url_for('wastage'))
+        else:
+            flash('The weights were not saved. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
+    return redirect(url_for('wastage', date=date, meal=meal))
+
+
+@app.route('/wastage/delete', methods=['POST'])
+@login_required
+def wastage_delete():
+    try:
+        date, meal = read_food_meal(request.form)
+        if delete_food_record(date, meal):
+            flash(f'The weights of {meal.lower()} on {date} were deleted.', 'info')
+        else:
+            flash('The weights were not deleted. Check the database and try again.', 'error')
+    except ValueError as e:
+        flash(str(e), 'error')
+    return redirect(url_for('wastage'))
 
 
 # ════════════════════════════════════════

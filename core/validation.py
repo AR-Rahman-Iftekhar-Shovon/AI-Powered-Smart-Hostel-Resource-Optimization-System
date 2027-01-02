@@ -27,12 +27,12 @@ def parse_date(text):
         raise ValueError('Choose a valid date (YYYY-MM-DD).') from None
 
 
-def parse_attendance_date(text):
+def parse_attendance_date(text, what='Attendance'):
     """Return the date as YYYY-MM-DD. Raises ValueError with a clear message."""
     today = datetime.now().date()
     date = parse_date(text)
     if date > today:
-        raise ValueError('Attendance cannot be recorded for a future date.')
+        raise ValueError(f'{what} cannot be recorded for a future date.')
     if date < today - timedelta(days=365):
         raise ValueError('The date is more than a year ago. Check the year.')
     return date.isoformat()

@@ -6,7 +6,7 @@ import pytest
 
 from conftest import PASSWORD, TODAY, csrf_token
 
-PRIVATE_PAGES = ['/dashboard', '/students', '/attendance', '/attendance/meal', '/menu',
+PRIVATE_PAGES = ['/dashboard', '/students', '/attendance', '/attendance/meal', '/menu', '/wastage',
                  '/predict', '/reports', '/train-model', '/system-status']
 
 
@@ -84,7 +84,7 @@ def test_form_without_token_changes_nothing(db, admin):
     assert db('SELECT COUNT(*) FROM students') == [(3,)]
 
 
-@pytest.mark.parametrize('url', ['/dashboard', '/students', '/attendance', '/attendance/meal', '/reports'])
+@pytest.mark.parametrize('url', ['/dashboard', '/students', '/attendance', '/attendance/meal', '/reports', '/wastage'])
 def test_pages_say_when_the_database_is_down(admin, no_mysql, url):
     response = admin.get(url)
     assert response.status_code == 200 and 'could not be loaded' in response.text

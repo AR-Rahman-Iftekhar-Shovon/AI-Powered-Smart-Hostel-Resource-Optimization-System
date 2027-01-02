@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+
+{% block title %}Food Wastage{% endblock %}
+{% block page_title %}Food Wastage{% endblock %}
+{% block page_subtitle %}What was cooked, what was left over{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/wastage.css') }}">
+{% endblock %}
+
+{% block content %}
+{% if records is none %}
+{% include "_load_error.html" %}
+{% else %}
+
+<div class="page-header">
+  <h1>Food <span class="text-gold">Wastage</span></h1>
+  <p class="waste-intro">Weigh the food after each meal. The page then shows what would have been left over if the kitchen had cooked for the forecast. The demo data is simulated.</p>
+</div>
+
+<!-- ═══ RECORD OR CORRECT ONE MEAL ═══ -->
+<section class="card waste-form">
+  <h2>{% if editing %}Correct {{ meal|lower }}, {{ date }}{% else %}Record a meal{% endif %}</h2>
+  <form method="POST" action="{{ url_for('wastage_save') }}" id="wasteForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if editing %}
+    <input type="hidden" name="date" value="{{ date }}">
+    <input type="hidden" name="meal" value="{{ meal }}">
+    <input type="hidden" name="replace" value="1">
+    {% else %}
+    <div>
+      <label class="form-label" for="wasteDate">Date</label>
+      <input class="form-control" type="date" id="wasteDate" name="date" value="{{ date }}" max="{{ today }}" required>
+    </div>
+    <div>
+      <label class="form-label" for="wasteMeal">Meal</label>
+      <select class="form-select" id="wasteMeal" name="meal">
+        {% for m in meals %}<option {% if m == meal %}selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div>
+      <label class="form-label" for="wasteCooked">Cooked (kg)</label>
+      <input class="form-control" type="number" id="wasteCooked" name="cooked" min="0.01" max="{{ max_kg }}" step="0.01"
+             inputmode="decimal" value="{{ '%g'|format(editing.Food_Prepared_Kg) if editing }}" required>
+    </div>
+    <div>
+      <label class="form-label" for="wasteLeft">Left over (kg)</label>
+      <input class="form-control" type="number" id="wasteLeft" name="left" min="0" max="{{ max_kg }}" step="0.01"
+             inputmode="decimal" value="{{ '%g'|format(editing.Wastage_Kg) if editing }}" required>
+    </div>
+    <button type="submit" class="btn-gold">Save weights</button>
+    {% if editing %}<a class="btn-ghost" href="{{ url_for('wastage') }}">Cancel</a>{% endif %}
+  </form>
+  <p>Use raw weight for both, as on the cooking list. Include plate waste in the food left over.</p>
+</section>
+
+{% if not records %}
+<div class="card waste-empty">
+  <i class="bi bi-trash3"></i>
+  <strong>No food weights yet</strong>
+  <p>Record the first meal above. The comparison also needs the attendance of that meal.</p>
+</div>
+{% else %}
+
+<!-- ═══ TOTALS ═══ -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="stat-card red h-100">
+      <div class="stat-icon red"><i class="bi bi-trash3-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Left over</div>
+        <div class="stat-value">{{ '%.1f'|format(totals.left) }} kg</div>
+        <div class="stat-change">{{ totals.left_percent }}% of the food cooked, last {{ totals.days }} recorded day{{ 's' if totals.days != 1 }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card teal h-100">
+      <div class="stat-icon teal"><i class="bi bi-stars"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Left over with the forecast</div>
+        {% if totals.compared %}
+        <div class="stat-value">{{ '%.1f'|format(totals.forecast_left) }} kg</div>
+        <div class="stat-change">Instead of {{ '%.1f'|format(totals.compared_left) }} kg at the same {{ totals.compared }} meal{{ 's' if totals.compared != 1 }}</div>
+        {% else %}
+        <div class="stat-value">–</div>
+        <div class="stat-change">{{ 'Record attendance to compare' if has_forecast else 'No forecast available' }}</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="stat-card gold h-100">
+      <div class="stat-icon gold"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div class="stat-info">
+        <div class="stat-label">Too little with the forecast</div>
+        {% if totals.compared %}
+        <div class="stat-value">{{ totals.short_meals }} of {{ totals.compared }}</div>
+        <div class="stat-change">{% if totals.short_meals %}meals, {{ '%.1f'|format(totals.short_kg) }} kg short in total{% else %}meals would have run short{% endif %}</div>
+        {% else %}
+        <div class="stat-value">–</div>
+        <div class="stat-change">Nothing to compare yet</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MEALS ═══ -->
+<section class="card waste-card">
+  <div class="card-header"><h2 class="card-title mb-0">Recorded meals</h2></div>
+  <div class="table-responsive">
+    <table class="table-custom phone-cards">
+      <thead>
+        <tr>
+          <th class="meal-head">Meal</th><th>Cooked</th><th>Left over</th><th>Students ate</th>
+          <th>Forecast</th><th>Food for the forecast</th><th><span class="visually-hidden">Actions</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        {% set percent = (r.Wastage_Kg / r.Food_Prepared_Kg * 100)|round|int if r.Food_Prepared_Kg else 0 %}
+        <tr>
+          <td class="phone-main"><strong>{{ r.Meal_Type }}</strong><span class="waste-date">{{ r.Date.strftime('%a') }}, {{ r.Date }}</span></td>
+          <td><span class="waste-label">Cooked</span><span class="mono">{{ '%.1f'|format(r.Food_Prepared_Kg) }} kg</span></td>
+          <td><span class="waste-label">Left over</span><span class="mono">{{ '%.1f'|format(r.Wastage_Kg) }} kg</span>
+            <span class="badge-{{ 'red' if percent >= 20 else 'gold' if percent >= 10 else 'green' }}">{{ percent }}%</span></td>
+          <td><span class="waste-label">Students ate</span><span class="mono">{{ r.Total_Present if r.Marked else 'Not recorded' }}</span></td>
+          <td><span class="waste-label">Forecast</span><span class="mono">{{ r.forecast if r.forecast is defined else '–' }}</span></td>
+          <td><span class="waste-label">Food for the forecast</span>
+            {% if r.compared %}
+            <span class="mono">{{ '%.1f'|format(r.compared.needed) }} kg</span>
+            {% if r.compared.short >= 0.05 %}<span class="badge-red">{{ '%.1f'|format(r.compared.short) }} kg short</span>
+            {% else %}<span class="badge-teal">{{ '%.1f'|format(r.compared.left) }} kg left</span>{% endif %}
+            {% elif has_forecast %}<span>Needs attendance</span>{% else %}–{% endif %}
+          </td>
+          <td class="phone-action">
+            <div class="waste-actions">
+              <a class="waste-btn" href="{{ url_for('wastage', date=r.Date, meal=r.Meal_Type) }}"
+                 aria-label="Correct {{ r.Meal_Type }} on {{ r.Date }}"><i class="bi bi-pencil"></i></a>
+              <form method="POST" action="{{ url_for('wastage_delete') }}"
+                    onsubmit="return confirm('Delete the food weights of this meal? Attendance is kept.')">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="date" value="{{ r.Date }}">
+                <input type="hidden" name="meal" value="{{ r.Meal_Type }}">
+                <button type="submit" class="waste-btn danger" aria-label="Delete the weights of {{ r.Meal_Type }} on {{ r.Date }}"><i class="bi bi-trash"></i></button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="waste-note">
+    <i class="bi bi-info-circle"></i>
+    <span>Food for the forecast = forecast students × the weight each student really ate at that meal.
+    Unless a forecast was saved before the meal, it is calculated now. The model may have learned from
+    that day, so real results can be a little worse. Cook slightly more than the forecast, so nobody goes without food.</span>
+  </p>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/wastage.js') }}"></script>
+{% endblock %}
