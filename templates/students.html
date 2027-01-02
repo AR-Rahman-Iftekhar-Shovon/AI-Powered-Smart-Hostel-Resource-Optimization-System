@@ -30,11 +30,11 @@
     <div class="d-flex gap-3 align-items-center flex-wrap">
       <div class="search-wrap">
         <i class="bi bi-search search-icon"></i>
-        <input type="text" id="searchInput" class="form-control search-input"
+        <input type="text" id="searchInput" class="form-control search-input" aria-label="Search students"
                placeholder="Search by name, room or department..."
                oninput="filterStudents()"/>
       </div>
-      <select class="form-select" id="deptFilter" onchange="filterStudents()"
+      <select class="form-select" id="deptFilter" onchange="filterStudents()" aria-label="Department"
               style="width:200px;">
         <option value="">All Departments</option>
         {% set depts = [] %}
@@ -161,20 +161,20 @@
   <form method="POST" action="{{ url_for('student_add') }}" class="side-modal-body">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
-      <label class="form-label">Full Name</label>
-      <input type="text" name="name" class="form-control"
+      <label class="form-label" for="addName">Full Name</label>
+      <input type="text" name="name" id="addName" class="form-control"
              placeholder="e.g. Rahim Uddin"
              maxlength="{{ limits['name'] }}" pattern=".*\S.*" title="Enter the name of the student" required />
     </div>
     <div class="form-group">
-      <label class="form-label">Room Number</label>
-      <input type="text" name="room_no" class="form-control"
+      <label class="form-label" for="addRoom">Room Number</label>
+      <input type="text" name="room_no" id="addRoom" class="form-control"
              placeholder="e.g. A-101"
              maxlength="{{ limits['room number'] }}" pattern=".*\S.*" title="Enter the room number of the student" required />
     </div>
     <div class="form-group">
-      <label class="form-label">Department</label>
-      <select name="department" class="form-select" required>
+      <label class="form-label" for="addDept">Department</label>
+      <select name="department" id="addDept" class="form-select" required>
         <option value="">Select Department</option>
         <option value="CSE">CSE</option>
         <option value="EEE">EEE</option>
@@ -213,17 +213,17 @@
   <form method="POST" id="editForm" class="side-modal-body">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="form-group">
-      <label class="form-label">Full Name</label>
+      <label class="form-label" for="editName">Full Name</label>
       <input type="text" name="name" id="editName" class="form-control"
              maxlength="{{ limits['name'] }}" pattern=".*\S.*" title="Enter the name of the student" required />
     </div>
     <div class="form-group">
-      <label class="form-label">Room Number</label>
+      <label class="form-label" for="editRoom">Room Number</label>
       <input type="text" name="room_no" id="editRoom" class="form-control"
              maxlength="{{ limits['room number'] }}" pattern=".*\S.*" title="Enter the room number of the student" required />
     </div>
     <div class="form-group">
-      <label class="form-label">Department</label>
+      <label class="form-label" for="editDept">Department</label>
       <select name="department" id="editDept" class="form-select" required>
         <option value="CSE">CSE</option>
         <option value="EEE">EEE</option>

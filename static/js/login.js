@@ -6,12 +6,15 @@
 function togglePassword() {
   const input   = document.getElementById('passwordInput');
   const eyeIcon = document.getElementById('eyeIcon');
+  const button  = document.getElementById('passwordToggle');
   if (input.type === 'password') {
     input.type        = 'text';
     eyeIcon.className = 'bi bi-eye-slash';
+    button.setAttribute('aria-label', 'Hide password');
   } else {
     input.type        = 'password';
     eyeIcon.className = 'bi bi-eye';
+    button.setAttribute('aria-label', 'Show password');
   }
 }
 

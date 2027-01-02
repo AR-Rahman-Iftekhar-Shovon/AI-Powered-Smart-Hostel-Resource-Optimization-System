@@ -41,6 +41,17 @@ def test_popups_are_announced_as_dialogs(db, admin, url, popups):
         assert f'aria-labelledby="{popup}Title"' in tag and f'id="{popup}Title"' in html
 
 
+@pytest.mark.parametrize('url', ['/login'] + PRIVATE_PAGES)
+def test_every_form_field_has_a_label(db, admin, visitor, url):
+    html = (visitor if url == '/login' else admin).get(url).text
+    labels = set(re.findall(r'<label[^>]* for="([^"]+)"', html))
+    html = re.sub(r'<label[^>]*>(?:(?!</label>).)*</label>', '', html, flags=re.S)  # a label around its field is fine
+    for field in re.findall(r'<(?:input|select|textarea)\b[^>]*>', html):
+        field_id = re.search(r'\bid="([^"]+)"', field)
+        assert ('type="hidden"' in field or 'aria-label="' in field
+                or (field_id and field_id.group(1) in labels)), field
+
+
 def test_unknown_page_gives_404(visitor):
     assert visitor.get('/no-such-page').status_code == 404
 
