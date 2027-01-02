@@ -772,7 +772,7 @@ body {
   background: linear-gradient(160deg, rgba(var(--tint),0.24), rgba(var(--tint),0.06));
 }
 .cook-name { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
-.cook-name h3, .week-food h3 { margin: 0; font-size: 16px; font-weight: 700; }
+.cook-name h3 { margin: 0; font-size: 16px; font-weight: 700; }
 .cook-count { font: 800 42px/1 'JetBrains Mono', monospace; letter-spacing: -2px; margin-right: 4px; color: var(--text-primary); }
 .cook-bar { height: 8px; margin: 12px 0 6px; border-radius: 8px; background: rgba(var(--tint),0.25); overflow: hidden; }
 .cook-bar span { display: block; height: 100%; border-radius: 8px; background: var(--accent); animation: cook-fill 0.9s cubic-bezier(.2,.8,.2,1); }

@@ -46,218 +46,147 @@
 {% include "_cooking_list.html" %}
 {% endif %}
 
-<!-- ═══ TOMORROW PREDICTION ═══ -->
-<div class="row g-3 mb-4">
-
-  <div class="col-xl-5">
-    <div class="card tomorrow-card anim-zoom-in">
-      <div class="card-header">
-        <div class="card-title">
-          <i class="bi bi-stars text-gold me-2"></i> Tomorrow's Forecast
-        </div>
-        <span class="badge-gold">Lunch</span>
-      </div>
-      <div class="card-body">
-        {% if tomorrow %}
-        <div class="tomorrow-content">
-          <div class="tomorrow-date-info">
-            <div class="tomorrow-day">{{ tomorrow.day }}</div>
-            <div class="tomorrow-date mono">{{ tomorrow.date }}</div>
-            {% if tomorrow.is_weekend %}
-              <span class="badge-red mt-1">Weekend</span>
-            {% else %}
-              <span class="badge-teal mt-1">Weekday</span>
-            {% endif %}
-          </div>
-
-          <div class="tomorrow-divider"></div>
-
-          <div class="tomorrow-prediction">
-            <div class="pred-label">Predicted Attendance</div>
-            <div class="pred-value anim-float" data-target="{{ tomorrow.prediction }}">
-              {{ tomorrow.prediction }}
-            </div>
-            <div class="pred-unit">students</div>
-          </div>
-        </div>
-
-        {% if metrics %}
-        <div class="confidence-section" style="font-size:12px;color:var(--text-secondary);">
-          In tests, this forecast was wrong by
-          <strong>{{ metrics.test_mae|round|int }} students</strong> on average, for meals with
-          about {{ metrics.average_attendance|round|int }} students.
-        </div>
-        {% endif %}
-
-        {% else %}
-        <div class="empty-state">
-          <div class="empty-icon">🤖</div>
-          <div class="empty-title">No Prediction Available</div>
-        </div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-
-  <!-- Model Info -->
-  <div class="col-xl-7">
-    <div class="card anim-fade-up delay-2" style="height:100%;">
-      <div class="card-header">
-        <div class="card-title">
-          <i class="bi bi-cpu text-teal me-2"></i> Model Information
-        </div>
-      </div>
-      <div class="card-body">
-        {% if metrics %}
-        <div class="model-info-grid">
-          <div class="model-info-item">
-            <div class="mi-icon gold"><i class="bi bi-diagram-3"></i></div>
-            <div>
-              <div class="mi-label">Model</div>
-              <div class="mi-value">{{ metrics.model }}</div>
-            </div>
-          </div>
-          <div class="model-info-item">
-            <div class="mi-icon teal"><i class="bi bi-bullseye"></i></div>
-            <div>
-              <div class="mi-label">Average Error</div>
-              <div class="mi-value">{{ metrics.test_mae }} students</div>
-            </div>
-          </div>
-          <div class="model-info-item">
-            <div class="mi-icon green"><i class="bi bi-graph-up"></i></div>
-            <div>
-              <div class="mi-label">Error If We Guess the Average</div>
-              <div class="mi-value">{{ metrics.baseline_mae }} students</div>
-            </div>
-          </div>
-          <div class="model-info-item">
-            <div class="mi-icon gold"><i class="bi bi-clipboard-data"></i></div>
-            <div>
-              <div class="mi-label">Tested On</div>
-              <div class="mi-value">{{ metrics.test_records }} meals</div>
-            </div>
-          </div>
-        </div>
-        <p style="font-size:12px;color:var(--text-secondary);margin:12px 0 0;">
-          Measured on simulated data, {{ metrics.test_from }} to {{ metrics.test_to }}.
-          The model did not see these meals before the test.
-        </p>
-        {% endif %}
-
-        <div class="divider"></div>
-
-        <!-- Features used -->
-        <div style="margin-bottom:12px;">
-          <div style="font-size:11px;font-weight:700;text-transform:uppercase;
-                      letter-spacing:1px;color:var(--text-muted);margin-bottom:10px;">
-            Features Used
-          </div>
-          <div class="features-list">
-            <span class="feat-chip"><i class="bi bi-calendar-week"></i> Day of Week</span>
-            <span class="feat-chip"><i class="bi bi-sun"></i> Weekend Flag</span>
-            <span class="feat-chip"><i class="bi bi-calendar-event"></i> Public Holiday</span>
-            <span class="feat-chip"><i class="bi bi-egg-fried"></i> Meal Type</span>
-          </div>
-        </div>
-
-        <div class="divider"></div>
-
-        <a href="{{ url_for('train_model') }}" class="btn-ghost w-100 justify-content-center">
-          <i class="bi bi-lightning-charge"></i> Retrain Model
-        </a>
-      </div>
-    </div>
-  </div>
-
-</div>
-
 <!-- ═══ 7-DAY FORECAST ═══ -->
-<div class="card anim-fade-up delay-3 mb-4">
+<div class="card mb-4">
   <div class="card-header">
-    <div class="card-title">
+    <h2 class="card-title mb-0">
       <i class="bi bi-calendar-week text-gold me-2"></i>
-      Next 7 Days Forecast
-    </div>
-    <span class="badge-teal">Lunch Meal</span>
+      Students expected in the next 7 days
+    </h2>
   </div>
   <div class="card-body">
 
     {% if week %}
-    <!-- Week forecast cards -->
+    <div class="week-chart"><canvas id="weekChart" role="img" aria-label="Students expected at each meal in the next 7 days. The same numbers are listed below."></canvas></div>
+
     <div class="week-grid">
       {% for day in week %}
-      <div class="day-card anim-fade-up delay-{{ loop.index }}"
-           {% if day.is_weekend %}style="border-color:rgba(255,107,107,0.25);"{% endif %}>
-        <div class="day-name">{{ day.day[:3] }}</div>
-        <div class="day-date mono">{{ day.date[5:] }}</div>
-        {% if day.is_weekend %}
-          <span class="badge-red" style="font-size:9px;margin:4px 0;">Weekend</span>
+      <div class="day-card">
+        <div class="day-name">{{ day.day }}</div>
+        <div class="day-date">{{ day.date }}</div>
+        {% if day.is_holiday %}
+          <span class="badge-gold">Public holiday</span>
+        {% elif day.is_weekend %}
+          <span class="badge-red">Weekend</span>
         {% else %}
-          <span class="badge-teal" style="font-size:9px;margin:4px 0;">Weekday</span>
+          <span class="badge-teal">Weekday</span>
         {% endif %}
-        <div class="day-pred">{{ day.prediction }}</div>
-        <div class="day-pred-label">students</div>
-        <!-- Bar visual -->
-        <div class="day-bar-wrap">
-          <div class="day-bar"
-               style="height: {{ [((day.prediction / 250) * 60)|int, 8]|max }}px;
-                      background: {% if day.is_weekend %}var(--danger){% else %}var(--gold){% endif %};">
-          </div>
-        </div>
+        <ul class="day-meals">
+          {% for meal, students in day.meals %}
+          <li class="day-{{ meal|lower }}"><span>{{ meal }}</span> <strong>{{ students }}</strong></li>
+          {% endfor %}
+        </ul>
       </div>
       {% endfor %}
     </div>
 
-    <!-- Summary -->
-    {% set avg_pred = (week | map(attribute='prediction') | sum / week|length)|round|int %}
-
+    {% set busiest = week|max(attribute='total') %}
+    {% set quietest = week|min(attribute='total') %}
     <div class="week-summary">
       <div class="ws-item">
-        <div class="ws-val text-gold mono">{{ avg_pred }}</div>
-        <div class="ws-label">Avg Daily Attendance</div>
+        <div class="ws-val mono">{{ week|sum(attribute='total') }}</div>
+        <div class="ws-label">Meals in 7 days</div>
       </div>
       <div class="ws-sep"></div>
       <div class="ws-item">
-        <div class="ws-val mono" style="color:var(--success);">
-          {{ week | map(attribute='prediction') | max }}
-        </div>
-        <div class="ws-label">Peak Day Attendance</div>
+        <div class="ws-val">{{ busiest.day }}</div>
+        <div class="ws-label">Busiest day, {{ busiest.total }} meals</div>
       </div>
       <div class="ws-sep"></div>
       <div class="ws-item">
-        <div class="ws-val mono" style="color:var(--danger);">
-          {{ week | map(attribute='prediction') | min }}
-        </div>
-        <div class="ws-label">Lowest Day Attendance</div>
+        <div class="ws-val">{{ quietest.day }}</div>
+        <div class="ws-label">Quietest day, {{ quietest.total }} meals</div>
       </div>
     </div>
-
-    <!-- Chart -->
-    <div style="margin-top:24px;">
-      <canvas id="weekChart" height="80"></canvas>
-    </div>
-
-    {% if weekly_food %}
-    <!-- Food for the week -->
-    <div class="week-food">
-      <h3>Food for the next 7 days</h3>
-      <p>Breakfast, lunch and dinner together, before cooking.</p>
-      <ul class="food-amounts">
-        {% for food in weekly_food %}
-        <li><span>{{ food.name }}</span> <strong>{{ food.quantity }} {{ food.unit }}</strong></li>
-        {% endfor %}
-      </ul>
-    </div>
-    {% endif %}
 
     {% else %}
     <div class="empty-state">
-      <div class="empty-icon">📊</div>
-      <div class="empty-title">No forecast data</div>
+      <div class="empty-title">No forecast to show</div>
+      <div class="empty-desc">The number of students could not be read, or the model could not be used. Check System Status.</div>
     </div>
     {% endif %}
 
+  </div>
+</div>
+
+{% if weekly_food %}
+<!-- ═══ FOOD FOR THE WEEK ═══ -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h2 class="card-title mb-0">
+      <i class="bi bi-basket2 text-gold me-2"></i>
+      Food needed for the next 7 days
+    </h2>
+  </div>
+  <div class="card-body week-food">
+    <p>Breakfast, lunch and dinner together. Weights are before cooking.</p>
+    <ul class="food-amounts">
+      {% for food in weekly_food %}
+      <li><span>{{ food.name }}</span> <strong>{{ food.quantity }} {{ food.unit }}</strong></li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+{% endif %}
+
+<!-- ═══ MODEL INFORMATION ═══ -->
+<div class="card mb-4">
+  <div class="card-header">
+    <h2 class="card-title mb-0">
+      <i class="bi bi-cpu text-teal me-2"></i>
+      How accurate is the forecast?
+    </h2>
+    <a href="{{ url_for('train_model') }}" class="btn-ghost"><i class="bi bi-lightning-charge"></i> Retrain Model</a>
+  </div>
+  <div class="card-body">
+    {% if metrics %}
+    <div class="model-info-grid">
+      <div class="model-info-item">
+        <div class="mi-icon teal"><i class="bi bi-bullseye"></i></div>
+        <div>
+          <div class="mi-label">Average error</div>
+          <div class="mi-value">{{ metrics.test_mae }} students</div>
+        </div>
+      </div>
+      <div class="model-info-item">
+        <div class="mi-icon green"><i class="bi bi-graph-up"></i></div>
+        <div>
+          <div class="mi-label">Error if we guess the average</div>
+          <div class="mi-value">{{ metrics.baseline_mae }} students</div>
+        </div>
+      </div>
+      <div class="model-info-item">
+        <div class="mi-icon gold"><i class="bi bi-clipboard-data"></i></div>
+        <div>
+          <div class="mi-label">Tested on</div>
+          <div class="mi-value">{{ metrics.test_records }} meals</div>
+        </div>
+      </div>
+      <div class="model-info-item">
+        <div class="mi-icon gold"><i class="bi bi-diagram-3"></i></div>
+        <div>
+          <div class="mi-label">Model</div>
+          <div class="mi-value">{{ metrics.model }}</div>
+        </div>
+      </div>
+    </div>
+    <p class="model-note">
+      Measured on simulated data, {{ metrics.test_from }} to {{ metrics.test_to }}.
+      The model did not see these meals before the test.
+    </p>
+    {% else %}
+    <p class="model-note">There are no test results yet. Retrain the model to measure it.</p>
+    {% endif %}
+
+    <div class="divider"></div>
+
+    <div class="features-list">
+      <span class="features-title">The forecast looks at:</span>
+      <span class="feat-chip"><i class="bi bi-calendar-week"></i> Day of the week</span>
+      <span class="feat-chip"><i class="bi bi-house"></i> Weekend</span>
+      <span class="feat-chip"><i class="bi bi-calendar-event"></i> Public holiday</span>
+      <span class="feat-chip"><i class="bi bi-egg-fried"></i> Meal</span>
+    </div>
   </div>
 </div>
 

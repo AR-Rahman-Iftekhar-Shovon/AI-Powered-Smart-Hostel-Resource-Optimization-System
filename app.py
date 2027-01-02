@@ -590,12 +590,12 @@ def attendance_delete(attendance_id):
 @app.route('/predict')
 @login_required
 def predict():
-    week_pred     = []
-    cooking_list  = []
+    week           = []
+    cooking_list   = []
     total_students = None
-    weekly_food   = []
-    menu          = None
-    model_exists  = os.path.exists(MODEL_PATH)
+    weekly_food    = []
+    menu           = None
+    model_exists   = os.path.exists(MODEL_PATH)
 
     if model_exists:
         try:
@@ -605,8 +605,17 @@ def predict():
             else:
                 model, holidays = load_model(), get_holidays()
                 forecasts = {meal: predict_next_days(model, meal, total_students, holidays) for meal in MEAL_TYPES}
-                week_pred = forecasts['Lunch']
-                menu      = get_weekly_menu()
+                for meals in zip(*forecasts.values()):
+                    date = datetime.strptime(meals[0]['date'], '%Y-%m-%d')
+                    week.append({
+                        'day'       : meals[0]['day'],
+                        'date'      : f'{date.day} {date:%b}',
+                        'is_weekend': meals[0]['is_weekend'],
+                        'is_holiday': meals[0]['is_holiday'],
+                        'meals'     : [(meal['meal_type'], meal['prediction']) for meal in meals],
+                        'total'     : sum(meal['prediction'] for meal in meals),
+                    })
+                menu = get_weekly_menu()
                 if menu is not None:
                     cooking_list = [(days[0], food_needed(days[:1], menu)) for days in forecasts.values()]
                     weekly_food  = food_needed([day for days in forecasts.values() for day in days], menu)
@@ -617,13 +626,13 @@ def predict():
 
     return render_template(
         'predict.html',
-        tomorrow     = week_pred[0] if week_pred else None,
-        week         = week_pred,
-        cooking_list = cooking_list,
+        tomorrow       = week[0] if week else None,
+        week           = week,
+        cooking_list   = cooking_list,
         total_students = total_students,
-        weekly_food  = weekly_food,
-        menu_loaded  = menu is not None,
-        model_exists = model_exists,
+        weekly_food    = weekly_food,
+        menu_loaded    = menu is not None,
+        model_exists   = model_exists,
     )
 
 
