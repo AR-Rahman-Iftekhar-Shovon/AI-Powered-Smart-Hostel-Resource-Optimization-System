@@ -31,7 +31,7 @@ def print_header():
     """Print application header"""
     print("=" * 70)
     print("         SMART HOSTEL FOOD MANAGEMENT SYSTEM")
-    print("           AI-Driven Resource Optimization")
+    print("   Meal Demand Forecasting & Kitchen Planning System")
     print("=" * 70)
 
 def print_menu():

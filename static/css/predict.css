@@ -96,7 +96,7 @@
   margin-bottom: 24px;
 }
 .day-card {
-  padding: 14px;
+  padding: 14px 12px;
   background: var(--bg-hover);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -104,8 +104,8 @@
 .day-name { font-size: 14px; font-weight: 700; color: var(--text-primary); }
 .day-date { margin-bottom: 8px; font-size: 12px; color: var(--text-secondary); }
 .day-meals { list-style: none; margin: 10px 0 0; padding: 0; font-size: 13px; }
-.day-meals li { display: flex; align-items: center; gap: 8px; padding: 4px 0; color: var(--text-secondary); }
-.day-meals li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+.day-meals li { display: flex; align-items: center; gap: 5px; padding: 4px 0; color: var(--text-secondary); }
+.day-meals li::before { content: ''; flex: 0 0 8px; height: 8px; border-radius: 50%; background: var(--gold); }
 .day-meals .day-lunch::before  { background: var(--teal); }
 .day-meals .day-dinner::before { background: var(--success); }
 .day-meals strong { margin-left: auto; font: 700 16px 'JetBrains Mono', monospace; color: var(--text-primary); }

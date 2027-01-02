@@ -1,6 +1,6 @@
-# AI-Powered-Smart-Hostel-Resource-Optimization-System
+# SmartHostel AI: Meal Demand Forecasting & Kitchen Planning System
 
-An AI-powered, data-driven system designed uses **Machine Learning** to predict hostel/mess meal demand, reduce food wastage, and avoid shortages. By leveraging historical data and machine learning, the system ensures efficient resource management and optimized meal preparation.
+SmartHostel AI uses **Machine Learning** to predict how many students will eat each hostel meal, then tells the kitchen how much food to cook. The goal is less wasted food and fewer shortages.
 
 ---
 

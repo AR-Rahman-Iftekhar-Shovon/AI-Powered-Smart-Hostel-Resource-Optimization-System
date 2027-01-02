@@ -1,5 +1,5 @@
 # Database Design Documentation
-## AI-Driven Smart Hostel Resource Optimization System
+## SmartHostel AI: Meal Demand Forecasting & Kitchen Planning System
 
 ---
 
@@ -7,7 +7,7 @@
 
 **Database Name:** `smart_hostel_db`  
 **DBMS:** MySQL  
-**Purpose:** Store hostel attendance data, student information, and ML predictions for resource optimization
+**Purpose:** Store hostel attendance data, student information, and ML predictions for meal planning
 
 ---
 
