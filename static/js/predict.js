@@ -7,7 +7,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const ctx = document.getElementById('weekChart');
   if (!ctx) return;
 
-  Chart.defaults.color       = '#8B8FA8';
+  useThemeInCharts();
   Chart.defaults.font.family = "'Sora', sans-serif";
   Chart.defaults.font.size   = 12;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;

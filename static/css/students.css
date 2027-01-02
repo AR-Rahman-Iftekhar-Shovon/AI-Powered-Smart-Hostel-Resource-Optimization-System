@@ -127,7 +127,7 @@
   transition: all 0.2s;
   flex-shrink: 0;
 }
-.modal-close:hover { background: var(--danger); color: #fff; border-color: var(--danger); }
+.modal-close:hover { background: var(--danger); color: #000; border-color: var(--danger); }
 
 .side-modal-body {
   flex: 1;

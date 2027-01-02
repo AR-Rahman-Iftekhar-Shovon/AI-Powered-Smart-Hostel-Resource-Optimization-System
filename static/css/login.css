@@ -71,7 +71,7 @@
   gap: 8px;
   background: rgba(245,166,35,0.1);
   border: 1px solid rgba(245,166,35,0.25);
-  color: var(--gold);
+  color: var(--gold-text);
   font-size: 12px;
   font-weight: 600;
   padding: 6px 14px;
@@ -194,7 +194,7 @@
 .logo-sub {
   display: block;
   font-size: 11px;
-  color: var(--gold);
+  color: var(--gold-text);
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;

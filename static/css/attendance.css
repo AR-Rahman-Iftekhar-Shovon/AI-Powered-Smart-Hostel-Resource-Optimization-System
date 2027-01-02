@@ -21,7 +21,7 @@
   color: #000;
 }
 .att-avatar.present { background: linear-gradient(135deg, var(--success), #16a34a); }
-.att-avatar.absent  { background: linear-gradient(135deg, var(--danger),  #dc2626); }
+.att-avatar.absent  { background: linear-gradient(135deg, var(--danger),  #EF4444); }
 
 /* Meal badge */
 .meal-badge {
@@ -33,9 +33,9 @@
   padding: 4px 10px;
   border-radius: 20px;
 }
-.meal-breakfast { background: rgba(251,191,36,0.12); color: var(--warning); }
-.meal-lunch     { background: rgba(245,166,35,0.12);  color: var(--gold); }
-.meal-dinner    { background: rgba(139,92,246,0.12);  color: #a78bfa; }
+.meal-breakfast { background: rgba(251,191,36,0.12); color: var(--gold-text); }
+.meal-lunch     { background: rgba(245,166,35,0.12);  color: var(--gold-text); }
+.meal-dinner    { background: rgba(139,92,246,0.12);  color: var(--purple-text); }
 
 /* Action button */
 .action-btn-att {
@@ -107,7 +107,7 @@
   display: flex; align-items: center; justify-content: center;
   cursor: pointer; font-size: 14px; transition: all 0.2s; flex-shrink: 0;
 }
-.modal-close:hover { background: var(--danger); color:#fff; border-color:var(--danger); }
+.modal-close:hover { background: var(--danger); color:#000; border-color:var(--danger); }
 
 .side-modal-body { flex:1; overflow-y:auto; padding:24px; }
 
@@ -137,7 +137,7 @@
 .meal-option input:checked + .meal-opt-card {
   border-color: var(--gold);
   background: rgba(245,166,35,0.08);
-  color: var(--gold);
+  color: var(--gold-text);
 }
 
 /* Status selector */
@@ -162,12 +162,12 @@
 .status-option input:checked + .status-opt-card.present {
   border-color: var(--success);
   background: rgba(74,222,128,0.08);
-  color: var(--success);
+  color: var(--green-text);
 }
 .status-option input:checked + .status-opt-card.absent {
   border-color: var(--danger);
   background: rgba(255,107,107,0.08);
-  color: var(--danger);
+  color: var(--red-text);
 }
 
 @media (max-width:600px) {

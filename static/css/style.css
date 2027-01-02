@@ -21,8 +21,20 @@
   --bg-hover:     #2A2D3A;
   --border:       rgba(255,255,255,0.07);
   --text-primary: #F0F2F8;
-  --text-secondary:#8B8FA8;
-  --text-muted:   #555870;
+  --text-secondary:#A3A7BD;
+  --text-muted:   #969AB2;
+
+  /* Accent colours for words and numbers, at least 4.5:1 on every surface.
+     Icons, buttons and charts keep the bright colours above. */
+  --gold-text:    var(--gold);
+  --teal-text:    var(--teal);
+  --green-text:   var(--success);
+  --red-text:     #FF8A8A;
+  --purple-text:  #A78BFA;
+  /* Large headings and numbers, at least 3:1 */
+  --gold-big:     var(--gold);
+  --teal-big:     var(--teal);
+  --green-big:    var(--success);
 
   --sidebar-w:    260px;
   --topbar-h:     64px;
@@ -40,7 +52,15 @@
   --border:       rgba(0,0,0,0.08);
   --text-primary: #1A1D27;
   --text-secondary:#555870;
-  --text-muted:   #9094A8;
+  --text-muted:   #63677C;
+  --gold-text:    #875400;
+  --teal-text:    #0B6F64;
+  --green-text:   #166F38;
+  --red-text:     #B92C2C;
+  --purple-text:  #6B3FD0;
+  --gold-big:     #B8740A;
+  --teal-big:     #0F9485;
+  --green-big:    #16934A;
   --shadow:       0 4px 24px rgba(0,0,0,0.08);
 }
 
@@ -105,7 +125,7 @@ body {
 }
 .brand-text span {
   font-size: 10.5px;
-  color: var(--gold);
+  color: var(--gold-text);
   font-weight: 500;
   letter-spacing: 0.5px;
   text-transform: uppercase;
@@ -156,7 +176,7 @@ body {
 
 .nav-link.active {
   background: linear-gradient(90deg, rgba(245,166,35,0.15), rgba(245,166,35,0.04));
-  color: var(--gold);
+  color: var(--gold-text);
   border-left: 3px solid var(--gold);
 }
 
@@ -170,7 +190,7 @@ body {
   border-radius: 20px;
 }
 .nav-badge.default { background: var(--gold); color: #000; }
-.nav-badge.ai-badge { background: linear-gradient(135deg, var(--teal), #0ea5e9); color: #fff; }
+.nav-badge.ai-badge { background: linear-gradient(135deg, var(--teal), #0ea5e9); color: #000; }
 
 .sidebar-footer {
   padding: 14px 12px;
@@ -400,8 +420,8 @@ body {
   align-items: center;
   gap: 4px;
 }
-.stat-change.up   { color: var(--success); }
-.stat-change.down { color: var(--danger); }
+.stat-change.up   { color: var(--green-text); }
+.stat-change.down { color: var(--red-text); }
 
 /* ════════════════════════════════════════
    BUTTONS
@@ -468,7 +488,7 @@ body {
 
 .btn-danger {
   background: rgba(255,107,107,0.12);
-  color: var(--danger);
+  color: var(--red-text);
   border: 1px solid rgba(255,107,107,0.3);
   font-size: 13px;
   font-weight: 500;
@@ -477,7 +497,7 @@ body {
   transition: all 0.2s;
   cursor: pointer;
 }
-.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-danger:hover { background: var(--danger); color: #000; }
 
 /* ════════════════════════════════════════
    TABLE
@@ -515,10 +535,10 @@ body {
 /* ════════════════════════════════════════
    BADGES
 ════════════════════════════════════════ */
-.badge-gold  { background: rgba(245,166,35,0.15);  color: var(--gold);    font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
-.badge-teal  { background: rgba(45,212,191,0.15);  color: var(--teal);    font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
-.badge-green { background: rgba(74,222,128,0.15);  color: var(--success); font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
-.badge-red   { background: rgba(255,107,107,0.15); color: var(--danger);  font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
+.badge-gold  { background: rgba(245,166,35,0.15);  color: var(--gold-text);    font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
+.badge-teal  { background: rgba(45,212,191,0.15);  color: var(--teal-text);    font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
+.badge-green { background: rgba(74,222,128,0.15);  color: var(--green-text); font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
+.badge-red   { background: rgba(255,107,107,0.15); color: var(--red-text);  font-size:11px; padding:3px 9px; border-radius:20px; font-weight:600; display:inline-block; }
 
 /* ════════════════════════════════════════
    FORMS
@@ -614,8 +634,12 @@ body {
    UTILITY CLASSES
 ════════════════════════════════════════ */
 .mono         { font-family: 'JetBrains Mono', monospace; }
-.text-gold    { color: var(--gold); }
-.text-teal    { color: var(--teal); }
+.text-gold    { color: var(--gold-text); }
+.text-teal    { color: var(--teal-text); }
+.bi.text-gold { color: var(--gold); }
+.bi.text-teal { color: var(--teal); }
+h1 .text-gold, .hero-stat-val.text-gold, .mini-stat-value.text-gold, .metric-val.text-gold { color: var(--gold-big); }
+h1 .text-teal, .hero-stat-val.text-teal, .mini-stat-value.text-teal, .metric-val.text-teal { color: var(--teal-big); }
 .text-muted-c { color: var(--text-muted); }
 .divider      { border-top: 1px solid var(--border); margin: 16px 0; }
 .section-gap  { margin-bottom: 24px; }
@@ -803,6 +827,7 @@ body {
 .cook-card .cook-none { padding: 16px 18px; }
 .week-food p { margin: 2px 0 10px; font-size: 13px; color: var(--text-secondary); }
 .cook-card .cook-note { display: flex; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--border); }
+[data-theme="dark"] .cook-top p { color: var(--text-primary); }
 .cook-note .bi { color: var(--gold); }
 
 @media (max-width: 600px) {

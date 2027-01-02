@@ -165,7 +165,7 @@
   color: var(--text-secondary); padding: 5px 12px; border-radius: 20px;
   transition: all 0.2s;
 }
-.feat-chip:hover { border-color: var(--gold); color: var(--gold); }
+.feat-chip:hover { border-color: var(--gold); color: var(--gold-text); }
 
 /* Perf section */
 .perf-section { margin-bottom: 0; }

@@ -9,7 +9,7 @@
   gap: 8px;
   background: rgba(74,222,128,0.1);
   border: 1px solid rgba(74,222,128,0.3);
-  color: var(--success);
+  color: var(--green-text);
   font-size: 13px;
   font-weight: 600;
   padding: 8px 16px;
@@ -85,7 +85,7 @@
   border-radius: 20px;
   transition: all 0.2s;
 }
-.feat-chip:hover { border-color: var(--gold); color: var(--gold); }
+.feat-chip:hover { border-color: var(--gold); color: var(--gold-text); }
 
 /* ═══ 7-Day forecast ═══ */
 .week-chart { position: relative; height: 300px; margin-bottom: 24px; }

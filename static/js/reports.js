@@ -12,7 +12,7 @@ function showTab(tabId, btn) {
 
 window.addEventListener('DOMContentLoaded', () => {
 
-  Chart.defaults.color       = '#8B8FA8';
+  useThemeInCharts();
   Chart.defaults.font.family = "'Sora', sans-serif";
   Chart.defaults.font.size   = 12;
 
@@ -66,8 +66,8 @@ window.addEventListener('DOMContentLoaded', () => {
           }
         },
         scales: {
-          x: { grid: { color: muted }, ticks: { color: '#555870' } },
-          y: { grid: { color: muted }, ticks: { color: '#555870' }, stacked: false }
+          x: { grid: { color: muted } },
+          y: { grid: { color: muted }, stacked: false }
         }
       }
     });
@@ -128,9 +128,9 @@ window.addEventListener('DOMContentLoaded', () => {
           }
         },
         scales: {
-          y:  { position: 'left',  grid: { color: muted }, ticks: { color: '#555870' }, title: { display: wide, text: 'Meals eaten', color: '#555870' } },
-          y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#2DD4BF' }, title: { display: wide, text: 'Attendance %', color: '#2DD4BF' } },
-          x:  { grid: { color: muted }, ticks: { color: '#555870', autoSkip: false, maxRotation: 0, font: { size: wide ? 12 : 11 } } }
+          y:  { position: 'left',  grid: { color: muted }, title: { display: wide, text: 'Meals eaten' } },
+          y2: { position: 'right', grid: { drawOnChartArea: false }, title: { display: wide, text: 'Attendance %' } },
+          x:  { grid: { color: muted }, ticks: { autoSkip: false, maxRotation: 0, font: { size: wide ? 12 : 11 } } }
         }
       }
     });

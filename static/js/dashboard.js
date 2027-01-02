@@ -12,7 +12,7 @@ window.addEventListener('DOMContentLoaded', () => {
   const muted   = 'rgba(139,143,168,0.15)';
 
   // ── Chart default style
-  Chart.defaults.color           = '#8B8FA8';
+  useThemeInCharts();
   Chart.defaults.font.family     = "'Sora', sans-serif";
   Chart.defaults.font.size       = 12;
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
@@ -71,12 +71,10 @@ window.addEventListener('DOMContentLoaded', () => {
         },
         scales: {
           x: {
-            grid: { color: muted },
-            ticks: { color: '#555870' }
+            grid: { color: muted }
           },
           y: {
             grid: { color: muted },
-            ticks: { color: '#555870' },
             beginAtZero: false,
           }
         }

@@ -11,6 +11,24 @@ function toggleSidebar() {
   overlay.classList.toggle('show');
 }
 
+// ── Chart text follows the theme, also when it is switched
+function useThemeInCharts() {
+  const setColor = () => {
+    Chart.defaults.color = getComputedStyle(document.documentElement).getPropertyValue('--text-secondary').trim();
+  };
+  setColor();
+  new MutationObserver(() => {
+    setColor();
+    Object.values(Chart.instances).forEach(chart => {
+      // Each axis keeps its own copy of the colour from when the chart was made
+      Object.values(chart.options.scales).forEach(axis => {
+        axis.ticks.color = axis.title.color = Chart.defaults.color;
+      });
+      chart.update('none');
+    });
+  }).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+}
+
 // ── Show progress on the pressed button and stop a second click from sending twice
 document.addEventListener('submit', (e) => {
   const button = e.submitter || e.target.querySelector('[type=submit]');

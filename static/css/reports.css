@@ -37,7 +37,7 @@
 }
 .tab-badge {
   background: var(--danger);
-  color: #fff;
+  color: #000;
   font-size: 9px;
   font-weight: 700;
   padding: 1px 6px;
@@ -57,7 +57,7 @@
   display: flex; align-items: center; justify-content: center;
   font-size: 13px; font-weight: 700; color: #000; flex-shrink: 0;
 }
-.rep-avatar.danger  { background: linear-gradient(135deg, var(--danger), #dc2626); color: #fff; }
+.rep-avatar.danger  { background: linear-gradient(135deg, var(--danger), #EF4444); color: #000; }
 .rep-avatar.success { background: linear-gradient(135deg, var(--success), #16a34a); color: #000; }
 .rep-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
 .rep-meta { font-size: 11px; color: var(--text-muted); }
@@ -85,7 +85,7 @@
 .rate-fill.ok   { background: linear-gradient(90deg, var(--warning), var(--gold)); }
 .rate-fill.bad  { background: linear-gradient(90deg, var(--danger), #dc2626); }
 .rate-val { font-size: 12px; font-weight: 700; white-space: nowrap; }
-.rate-bad { color: var(--danger); }
+.rate-bad { color: var(--red-text); }
 
 /* ── Meal stat cards */
 .meal-stat-card { transition: transform 0.2s, box-shadow 0.2s; }
