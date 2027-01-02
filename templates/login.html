@@ -69,9 +69,8 @@
         </h1>
 
         <p class="hero-desc anim-fade-right delay-2">
-          An AI-driven platform that predicts daily food demand, 
-          helps reduce wastage, and supports hostel resource management 
-          using Machine Learning.
+          Predicts how many students will eat each meal and tells the
+          kitchen how much to cook, so less food is wasted.
         </p>
 
         <div class="feature-list anim-fade-right delay-3">
@@ -83,17 +82,17 @@
             </div>
           </div>
           <div class="feature-item">
-            <div class="feature-icon teal"><i class="bi bi-graph-up-arrow"></i></div>
+            <div class="feature-icon teal"><i class="bi bi-basket2"></i></div>
             <div>
-              <div class="feature-title">Wastage Analytics</div>
-              <div class="feature-desc">Real-time reports & charts</div>
+              <div class="feature-title">Cooking List</div>
+              <div class="feature-desc">Kilograms and pieces for every dish</div>
             </div>
           </div>
           <div class="feature-item">
             <div class="feature-icon green"><i class="bi bi-people"></i></div>
             <div>
               <div class="feature-title">Student Management</div>
-              <div class="feature-desc">Full CRUD with attendance</div>
+              <div class="feature-desc">Student records and meal attendance</div>
             </div>
           </div>
         </div>
@@ -106,12 +105,12 @@
             <div class="mini-stat-label">Students Avg Error*</div>
           </div>
           <div class="mini-stat-divider"></div>
-          {% endif %}
           <div class="mini-stat">
-            <div class="mini-stat-value text-teal">3</div>
-            <div class="mini-stat-label">Meals a Day</div>
+            <div class="mini-stat-value text-teal">{{ metrics.train_records + metrics.test_records }}</div>
+            <div class="mini-stat-label">Past Meals Studied*</div>
           </div>
           <div class="mini-stat-divider"></div>
+          {% endif %}
           <div class="mini-stat">
             <div class="mini-stat-value" style="color:var(--success)">7-Day</div>
             <div class="mini-stat-label">Forecast Horizon</div>
@@ -198,7 +197,7 @@
         <div class="login-footer">
           <span>AI-Driven Smart Hostel Resource Optimization</span>
           <span class="dot">·</span>
-          <span>University Project 2024</span>
+          <span>Built by AR Rahman Iftekhar Shovon</span>
         </div>
 
       </div>

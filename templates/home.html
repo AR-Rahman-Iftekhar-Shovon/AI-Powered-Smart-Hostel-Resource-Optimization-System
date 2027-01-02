@@ -59,9 +59,9 @@
       </h1>
 
       <p class="hero-para anim-fade-up delay-2">
-        An intelligent system that predicts daily food demand using 
-        Machine Learning, helps reduce wastage, and manages hostel 
-        resources — all from a single dashboard.
+        SmartHostel predicts how many students will eat each meal, then tells
+        the kitchen how much rice, dal, fish and vegetables to cook, so less
+        food is wasted.
       </p>
 
       <div class="hero-actions anim-fade-up delay-3">
@@ -88,12 +88,12 @@
           <span class="hero-stat-label">Students Average Error*</span>
         </div>
         <div class="hero-stat-sep"></div>
-        {% endif %}
         <div class="hero-stat">
-          <span class="hero-stat-val text-teal mono">3</span>
-          <span class="hero-stat-label">Meals a Day</span>
+          <span class="hero-stat-val text-teal mono">{{ metrics.train_records + metrics.test_records }}</span>
+          <span class="hero-stat-label">Past Meals Studied*</span>
         </div>
         <div class="hero-stat-sep"></div>
+        {% endif %}
         <div class="hero-stat">
           <span class="hero-stat-val mono" style="color:var(--success)">7</span>
           <span class="hero-stat-label">Day Forecast</span>
@@ -107,24 +107,12 @@
 
     </div>
 
-    <!-- Floating cards (decorative) -->
-    <div class="floating-cards">
-      <div class="f-card fc1 anim-float">
-        <i class="bi bi-cpu text-teal"></i>
-        <span>Forecast</span>
-        <span style="font-size:10px;color:var(--text-secondary)">for the next 7 days</span>
-      </div>
-      <div class="f-card fc2 anim-float" style="animation-delay:1s;">
-        <i class="bi bi-graph-down-arrow" style="color:var(--success)"></i>
-        <span>Food waste</span>
-        <span style="font-size:10px;color:var(--text-secondary)">measured in kg</span>
-      </div>
-      <div class="f-card fc3 anim-float" style="animation-delay:2s;">
-        <i class="bi bi-people text-gold"></i>
-        <span>Attendance</span>
-        <span style="font-size:10px;color:var(--text-secondary)">for every meal</span>
-      </div>
-    </div>
+    <!-- Real screenshot of the app -->
+    <figure class="hero-shot anim-fade-up delay-2">
+      <img src="{{ url_for('static', filename='images/app-dashboard.webp') }}" width="1440" height="900"
+           alt="Dashboard with tomorrow's cooking list: expected students and food amounts for breakfast, lunch and dinner">
+      <figcaption>The dashboard, showing simulated data</figcaption>
+    </figure>
 
   </section>
 
@@ -149,8 +137,8 @@
         <div class="feat-icon teal"><i class="bi bi-people"></i></div>
         <h3 class="feat-title">Student Management</h3>
         <p class="feat-desc">
-          Full CRUD operations — add, view, update, and delete 
-          student records with department and room information.
+          Add, search, edit and delete student records with
+          department and room information.
         </p>
         <div class="feat-tag">MySQL Database</div>
       </div>
@@ -159,8 +147,8 @@
         <div class="feat-icon green"><i class="bi bi-calendar-check"></i></div>
         <h3 class="feat-title">Attendance Tracking</h3>
         <p class="feat-desc">
-          Record and view daily attendance with meal type 
-          tracking. History view with filters for easy analysis.
+          Mark who ate breakfast, lunch and dinner, and search the
+          history by date, meal or student.
         </p>
         <div class="feat-tag">Daily Records</div>
       </div>
@@ -169,8 +157,8 @@
         <div class="feat-icon gold"><i class="bi bi-bar-chart-line"></i></div>
         <h3 class="feat-title">Reports & Analytics</h3>
         <p class="feat-desc">
-          Daily summary reports, wastage analysis, and 
-          prediction vs actual comparison with visual charts.
+          See which meals are popular, who eats most and who
+          often misses meals, with tables and charts.
         </p>
         <div class="feat-tag">Data Visualization</div>
       </div>
@@ -186,16 +174,38 @@
       </div>
 
       <div class="feat-card anim-zoom-in delay-4">
-        <div class="feat-icon green"><i class="bi bi-activity"></i></div>
-        <h3 class="feat-title">System Status</h3>
+        <div class="feat-icon green"><i class="bi bi-basket2"></i></div>
+        <h3 class="feat-title">Cooking List</h3>
         <p class="feat-desc">
-          Monitor database connection, model status, total 
-          records and system health from one place.
+          Turns the forecast and the weekly menu into kilograms
+          and pieces for every dish, ready for the kitchen.
         </p>
-        <div class="feat-tag">Live Monitoring</div>
+        <div class="feat-tag">Weekly Menu</div>
       </div>
 
     </div>
+  </section>
+
+  <!-- ═══ SCREENSHOTS ═══ -->
+  <section class="shots-section" id="screenshots">
+    <div class="section-label anim-fade-up">See It Working</div>
+    <h2 class="section-title anim-fade-up delay-1">Real screens<br/>from the app</h2>
+
+    <div class="shots-grid">
+      <figure class="shot anim-fade-up">
+        <img src="{{ url_for('static', filename='images/app-predict.webp') }}" width="1200" height="734" alt="Bar chart and day cards with the students expected at each meal in the next 7 days" loading="lazy">
+        <figcaption><strong>7-day forecast</strong>Expected students for every meal, with weekends and holidays taken into account.</figcaption>
+      </figure>
+      <figure class="shot anim-fade-up">
+        <img src="{{ url_for('static', filename='images/app-menu.webp') }}" width="1200" height="734" alt="Weekly menu table with the amount of each dish per student" loading="lazy">
+        <figcaption><strong>Weekly menu</strong>The kitchen sets what one student eats. The app does the multiplication.</figcaption>
+      </figure>
+      <figure class="shot anim-fade-up">
+        <img src="{{ url_for('static', filename='images/app-reports.webp') }}" width="1200" height="734" alt="Report with attendance numbers and a chart for breakfast, lunch and dinner" loading="lazy">
+        <figcaption><strong>Reports</strong>Attendance for each meal, in numbers and in a chart.</figcaption>
+      </figure>
+    </div>
+    <p class="shots-note">All students, attendance and food amounts in these screens are simulated.</p>
   </section>
 
   <!-- ═══ TECH STACK ═══ -->
