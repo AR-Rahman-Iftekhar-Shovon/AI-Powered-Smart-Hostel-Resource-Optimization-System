@@ -16,12 +16,16 @@ window.addEventListener('DOMContentLoaded', () => {
   Chart.defaults.font.family = "'Sora', sans-serif";
   Chart.defaults.font.size   = 12;
 
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
+
   const muted = 'rgba(139,143,168,0.1)';
 
   // ── Attendance Summary Bar Chart (Top 10)
   const attCtx = document.getElementById('attendanceSummaryChart');
   if (attCtx && attendanceSummaryData.length > 0) {
-    const top10    = attendanceSummaryData.slice(0, 10);
+    const top10    = [...attendanceSummaryData]
+      .sort((a, b) => b.meals_present - a.meals_present)
+      .slice(0, 10);
     const labels   = top10.map(r => r.name.split(' ')[0]);
     const present  = top10.map(r => r.meals_present);
     const absent   = top10.map(r => r.meals_absent);
@@ -51,6 +55,7 @@ window.addEventListener('DOMContentLoaded', () => {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: { position: 'top' },
           tooltip: {
@@ -75,13 +80,15 @@ window.addEventListener('DOMContentLoaded', () => {
     const present = mealWiseData.map(r => r.total_present);
     const pct     = mealWiseData.map(r => parseFloat(r.attendance_percentage).toFixed(1));
 
+    const wide    = innerWidth > 600;  // on a phone the legend names the axes
+
     new Chart(mealCtx, {
       type: 'bar',
       data: {
         labels,
         datasets: [
           {
-            label: 'Total Present',
+            label: 'Meals eaten',
             data: present,
             backgroundColor: [
               'rgba(251,191,36,0.75)',
@@ -110,6 +117,7 @@ window.addEventListener('DOMContentLoaded', () => {
       },
       options: {
         responsive: true,
+        maintainAspectRatio: false,
         plugins: {
           legend: { position: 'top' },
           tooltip: {
@@ -120,9 +128,9 @@ window.addEventListener('DOMContentLoaded', () => {
           }
         },
         scales: {
-          y:  { position: 'left',  grid: { color: muted }, ticks: { color: '#555870' }, title: { display: true, text: 'Students', color: '#555870' } },
-          y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#2DD4BF' }, title: { display: true, text: 'Percentage %', color: '#2DD4BF' } },
-          x:  { grid: { color: muted }, ticks: { color: '#555870' } }
+          y:  { position: 'left',  grid: { color: muted }, ticks: { color: '#555870' }, title: { display: wide, text: 'Meals eaten', color: '#555870' } },
+          y2: { position: 'right', grid: { drawOnChartArea: false }, ticks: { color: '#2DD4BF' }, title: { display: wide, text: 'Attendance %', color: '#2DD4BF' } },
+          x:  { grid: { color: muted }, ticks: { color: '#555870', autoSkip: false, maxRotation: 0, font: { size: wide ? 12 : 11 } } }
         }
       }
     });

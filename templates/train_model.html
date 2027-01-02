@@ -30,16 +30,18 @@
       </div>
       <div class="card-body">
         <div class="model-status-row">
-          <div class="ms-dot {% if result %}online{% else %}warning{% endif %}"></div>
+          <div class="ms-dot {% if result or metrics %}online{% else %}warning{% endif %}"></div>
           <div>
             <div class="ms-title">
-              {% if result %}Model Retrained Successfully{% else %}Model Loaded (Previous){% endif %}
+              {% if result %}Model Retrained Successfully{% elif metrics %}{{ metrics.model }} is in use{% else %}Not trained yet{% endif %}
             </div>
             <div class="ms-sub">
               {% if result %}
                 Trained on {{ result.train_records }} records
+              {% elif metrics %}
+                Trained on {{ metrics.trained_at }}. Off by about {{ metrics.test_mae|round|int }} students per meal in tests on simulated data.
               {% else %}
-                Using previously trained model from ml/trained_model.pkl
+                Click Train AI Model Now to create the first model.
               {% endif %}
             </div>
           </div>

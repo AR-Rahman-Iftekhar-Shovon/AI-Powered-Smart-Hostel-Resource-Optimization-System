@@ -9,6 +9,9 @@ except ModuleNotFoundError:
 # print("             ADVANCED SQL QUERIES - DATABASE COURSE")
 # print("="*60)
 
+# Students who eat less than this percentage of their meals are listed as low attendance
+LOW_ATTENDANCE_LIMIT = 60
+
 # ==================== COMPLEX JOINS ====================
 
 def query_1_student_attendance_summary():
@@ -74,7 +77,7 @@ def query_2_meal_wise_attendance():
             AVG(CASE WHEN da.is_present = 1 THEN 1 ELSE 0 END) * 100 as attendance_percentage
         FROM daily_attendance da
         GROUP BY da.meal_type
-        ORDER BY total_present DESC
+        ORDER BY da.meal_type
         """
         cursor.execute(query)
         results = cursor.fetchall()
@@ -276,10 +279,10 @@ def query_6_low_attendance_students():
         FROM students s
         LEFT JOIN daily_attendance da ON s.student_id = da.student_id
         GROUP BY s.student_id, s.name, s.department
-        HAVING attendance_rate < 75 OR attendance_rate IS NULL
+        HAVING attendance_rate < %s
         ORDER BY attendance_rate ASC
         """
-        cursor.execute(query)
+        cursor.execute(query, (LOW_ATTENDANCE_LIMIT,))
         results = cursor.fetchall()
         
         print("\n Query 6: Low Attendance Alert (HAVING + Percentage Calculation)")

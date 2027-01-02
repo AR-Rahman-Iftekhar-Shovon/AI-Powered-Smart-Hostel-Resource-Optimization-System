@@ -2,7 +2,7 @@
 
 {% block title %}Reports{% endblock %}
 {% block page_title %}Reports & Analytics{% endblock %}
-{% block page_subtitle %}Advanced database queries and data visualization{% endblock %}
+{% block page_subtitle %}Who eats, which meals, and who often misses them{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/reports.css') }}">
@@ -14,7 +14,7 @@
 <div class="page-header d-flex align-items-center justify-content-between">
   <div>
     <h1>Reports & <span class="text-gold">Analytics</span></h1>
-    <p>Advanced SQL queries with real-time data from MySQL database.</p>
+    <p>See who eats and who often misses meals. All data is simulated.</p>
   </div>
   <a href="{{ url_for('predict') }}" class="btn-teal">
     <i class="bi bi-cpu"></i> AI Prediction
@@ -54,13 +54,13 @@
     </div>
     <div class="card-body" style="padding:0;">
       <div class="table-responsive">
-        <table class="table-custom">
+        <table class="table-custom phone-cards">
           <thead>
             <tr>
               <th>#</th>
               <th>Student</th>
               <th>Department</th>
-              <th>Total Meals</th>
+              <th class="phone-hide">Total Meals</th>
               <th>Present</th>
               <th>Absent</th>
               <th>Rate</th>
@@ -74,8 +74,8 @@
               {% set abs   = row.meals_absent|default(0)|int %}
               {% set rate  = ((pres / total) * 100)|round(1) if total > 0 else 0 %}
               <tr>
-                <td class="mono text-muted-c">{{ loop.index }}</td>
-                <td>
+                <td class="mono text-muted-c phone-hide">{{ loop.index }}</td>
+                <td class="phone-main">
                   <div class="rep-student-info">
                     <div class="rep-avatar">{{ row.name[0]|upper if row.name else '?' }}</div>
                     <div>
@@ -84,17 +84,17 @@
                     </div>
                   </div>
                 </td>
-                <td><span class="badge-gold">{{ row.department }}</span></td>
-                <td class="mono">{{ total }}</td>
-                <td><span class="badge-green">{{ pres }}</span></td>
-                <td><span class="badge-red">{{ abs }}</span></td>
-                <td>
+                <td class="phone-action"><span class="badge-gold">{{ row.department }}</span></td>
+                <td class="mono phone-hide">{{ total }}</td>
+                <td><span class="badge-green">{{ pres }}<span class="phone-only"> present</span></span></td>
+                <td><span class="badge-red">{{ abs }}<span class="phone-only"> absent</span></span></td>
+                <td class="rate-cell">
                   <div class="rate-wrap">
                     <div class="rate-bar">
-                      <div class="rate-fill {% if rate >= 75 %}good{% elif rate >= 50 %}ok{% else %}bad{% endif %}"
+                      <div class="rate-fill {% if rate >= 75 %}good{% elif rate >= low_limit %}ok{% else %}bad{% endif %}"
                            style="width:{{ rate }}%"></div>
                     </div>
-                    <span class="rate-val {% if rate >= 75 %}text-gold{% elif rate >= 50 %}text-teal{% else %}rate-bad{% endif %}">
+                    <span class="rate-val {% if rate >= 75 %}text-gold{% elif rate >= low_limit %}text-teal{% else %}rate-bad{% endif %}">
                       {{ rate }}%
                     </span>
                   </div>
@@ -120,11 +120,11 @@
   <div class="card mt-3 anim-fade-up delay-2">
     <div class="card-header">
       <div class="card-title">
-        <i class="bi bi-bar-chart text-teal me-2"></i> Top 10 by Attendance
+        <i class="bi bi-bar-chart text-teal me-2"></i> Top 10 by Meals Eaten
       </div>
     </div>
     <div class="card-body">
-      <canvas id="attendanceSummaryChart" height="80"></canvas>
+      <div class="report-chart"><canvas id="attendanceSummaryChart"></canvas></div>
     </div>
   </div>
   {% endif %}
@@ -147,24 +147,24 @@
               </span>
               <div>
                 <div class="meal-stat-name">{{ row.meal_type }}</div>
-                <div class="meal-stat-sub">{{ row.unique_students }} unique students</div>
+                <div class="meal-stat-sub">{{ row.unique_students }} students</div>
               </div>
             </div>
             <div class="divider"></div>
             <div class="meal-stats-row">
               <div class="ms-item">
                 <div class="ms-val text-gold mono">{{ row.total_present }}</div>
-                <div class="ms-label">Total Present</div>
+                <div class="ms-label">Meals Eaten</div>
               </div>
               <div class="ms-item">
                 <div class="ms-val text-teal mono">{{ row.total_records }}</div>
-                <div class="ms-label">Total Records</div>
+                <div class="ms-label">Meals Marked</div>
               </div>
               <div class="ms-item">
                 <div class="ms-val mono" style="color:var(--success)">
                   {{ "%.1f"|format(row.attendance_percentage|float) }}%
                 </div>
-                <div class="ms-label">Attendance %</div>
+                <div class="ms-label">Attendance</div>
               </div>
             </div>
             <div class="meal-prog-bar mt-3">
@@ -193,7 +193,7 @@
       </div>
     </div>
     <div class="card-body">
-      <canvas id="mealChart" height="80"></canvas>
+      <div class="report-chart"><canvas id="mealChart"></canvas></div>
     </div>
   </div>
   {% endif %}
@@ -208,19 +208,19 @@
     <div class="card-header">
       <div class="card-title">
         <i class="bi bi-exclamation-triangle text-danger me-2"></i>
-        Low Attendance Students (Below 75%)
+        Low Attendance Students (Below {{ low_limit }}%)
       </div>
       <span class="badge-red">{{ low_attendance|length }} Students</span>
     </div>
     <div class="card-body" style="padding:0;">
       <div class="table-responsive">
-        <table class="table-custom">
+        <table class="table-custom phone-cards">
           <thead>
             <tr>
               <th>#</th>
               <th>Student</th>
               <th>Department</th>
-              <th>Total Meals</th>
+              <th class="phone-hide">Total Meals</th>
               <th>Attended</th>
               <th>Rate</th>
               <th>Alert</th>
@@ -229,10 +229,10 @@
           <tbody>
             {% if low_attendance %}
               {% for row in low_attendance %}
-              {% set rate = row.attendance_rate|float|round(1) if row.attendance_rate else 0 %}
+              {% set rate = row.attendance_rate|float|round(1) %}
               <tr>
-                <td class="mono text-muted-c">{{ loop.index }}</td>
-                <td>
+                <td class="mono text-muted-c phone-hide">{{ loop.index }}</td>
+                <td class="phone-main">
                   <div class="rep-student-info">
                     <div class="rep-avatar danger">{{ row.name[0]|upper if row.name else '?' }}</div>
                     <div>
@@ -242,9 +242,9 @@
                   </div>
                 </td>
                 <td><span class="badge-gold">{{ row.department }}</span></td>
-                <td class="mono">{{ row.total_meals }}</td>
-                <td class="mono">{{ row.attended }}</td>
-                <td>
+                <td class="mono phone-hide">{{ row.total_meals }}</td>
+                <td class="mono">{{ row.attended }}<span class="phone-only"> of {{ row.total_meals }} meals</span></td>
+                <td class="rate-cell">
                   <div class="rate-wrap">
                     <div class="rate-bar">
                       <div class="rate-fill bad" style="width:{{ rate }}%"></div>
@@ -252,13 +252,11 @@
                     <span class="rate-val rate-bad">{{ rate }}%</span>
                   </div>
                 </td>
-                <td>
+                <td class="phone-action">
                   {% if rate < 50 %}
                     <span class="badge-red">🔴 Critical</span>
-                  {% elif rate < 75 %}
-                    <span class="badge-gold">🟡 Warning</span>
                   {% else %}
-                    <span class="badge-green">🟢 OK</span>
+                    <span class="badge-gold">🟡 Warning</span>
                   {% endif %}
                 </td>
               </tr>
@@ -293,26 +291,26 @@
     </div>
     <div class="card-body" style="padding:0;">
       <div class="table-responsive">
-        <table class="table-custom">
+        <table class="table-custom phone-cards">
           <thead>
             <tr>
-              <th>Rank</th>
+              <th class="rank-head">Rank</th>
               <th>Student</th>
               <th>Department</th>
-              <th>Total Attendance</th>
-              <th>Performance</th>
+              <th>Meals Eaten</th>
+              <th class="phone-hide">Performance</th>
             </tr>
           </thead>
           <tbody>
             {% if above_average %}
               {% for row in above_average %}
               <tr>
-                <td>
+                <td class="phone-action">
                   <span class="rank-badge {% if loop.index == 1 %}gold{% elif loop.index == 2 %}silver{% elif loop.index == 3 %}bronze{% else %}normal{% endif %}">
                     {% if loop.index == 1 %}🥇{% elif loop.index == 2 %}🥈{% elif loop.index == 3 %}🥉{% else %}#{{ loop.index }}{% endif %}
                   </span>
                 </td>
-                <td>
+                <td class="phone-main">
                   <div class="rep-student-info">
                     <div class="rep-avatar success">{{ row.name[0]|upper if row.name else '?' }}</div>
                     <div>
@@ -326,8 +324,9 @@
                   <span class="mono text-teal" style="font-size:15px;font-weight:700;">
                     {{ row.total_attendance }}
                   </span>
+                  <span class="phone-only">meals eaten</span>
                 </td>
-                <td><span class="badge-green">⭐ Above Average</span></td>
+                <td class="phone-hide"><span class="badge-green">⭐ Above Average</span></td>
               </tr>
               {% endfor %}
             {% else %}

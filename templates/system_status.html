@@ -9,14 +9,14 @@
 <!-- ═══ PAGE HEADER ═══ -->
 <div class="page-header">
   <h1>System <span class="text-gold">Status</span></h1>
-  <p>Real-time health check of database, ML model and application.</p>
+  <p>Check that the database and the AI model are working. All data is simulated.</p>
 </div>
 
 <!-- ═══ STATUS CARDS ═══ -->
 <div class="row g-3 mb-4">
 
-  <div class="col-md-3">
-    <div class="stat-card {% if status.db_connected %}green{% else %}red{% endif %} anim-fade-up delay-1">
+  <div class="col-sm-6 col-xl-3">
+    <div class="h-100 stat-card {% if status.db_connected %}green{% else %}red{% endif %} anim-fade-up delay-1">
       <div class="stat-icon {% if status.db_connected %}green{% else %}red{% endif %}">
         <i class="bi bi-database{% if not status.db_connected %}-x{% endif %}"></i>
       </div>
@@ -33,8 +33,8 @@
     </div>
   </div>
 
-  <div class="col-md-3">
-    <div class="stat-card {% if status.model_trained %}teal{% else %}red{% endif %} anim-fade-up delay-2">
+  <div class="col-sm-6 col-xl-3">
+    <div class="h-100 stat-card {% if status.model_trained %}teal{% else %}red{% endif %} anim-fade-up delay-2">
       <div class="stat-icon {% if status.model_trained %}teal{% else %}red{% endif %}">
         <i class="bi bi-cpu"></i>
       </div>
@@ -51,8 +51,8 @@
     </div>
   </div>
 
-  <div class="col-md-3">
-    <div class="stat-card gold anim-fade-up delay-3">
+  <div class="col-sm-6 col-xl-3">
+    <div class="h-100 stat-card gold anim-fade-up delay-3">
       <div class="stat-icon gold"><i class="bi bi-people-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Total Students</div>
@@ -64,8 +64,8 @@
     </div>
   </div>
 
-  <div class="col-md-3">
-    <div class="stat-card teal anim-fade-up delay-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="h-100 stat-card teal anim-fade-up delay-4">
       <div class="stat-icon teal"><i class="bi bi-calendar-check-fill"></i></div>
       <div class="stat-info">
         <div class="stat-label">Total Attendance</div>
@@ -240,7 +240,6 @@
     align-items: center;
     font-size: 13px;
   }
-  .dept-row { margin-bottom: 10px; }
   .dept-info {
     display: flex;
     justify-content: space-between;

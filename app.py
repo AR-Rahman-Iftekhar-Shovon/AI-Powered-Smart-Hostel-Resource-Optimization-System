@@ -43,6 +43,7 @@ try:
         query_2_meal_wise_attendance,
         query_3_students_above_average_attendance,
         query_6_low_attendance_students,
+        LOW_ATTENDANCE_LIMIT,
     )
     DB_CONNECTED = True
 except Exception as e:
@@ -679,6 +680,7 @@ def reports():
         meal_wise          = meal_wise,
         low_attendance     = low_attendance,
         above_average      = above_average,
+        low_limit          = LOW_ATTENDANCE_LIMIT,
     )
 
 
@@ -743,14 +745,15 @@ def system_status():
 
         cursor.execute("""
             SELECT department, COUNT(*) as cnt
-            FROM students GROUP BY department ORDER BY cnt DESC LIMIT 5
+            FROM students GROUP BY department ORDER BY cnt DESC
         """)
         status_info['departments'] = cursor.fetchall()
 
         cursor.execute("""
-            SELECT date, meal_type, total_present
-            FROM daily_meal_summary
-            ORDER BY date DESC LIMIT 6
+            SELECT date, meal_type, SUM(is_present)
+            FROM daily_attendance
+            GROUP BY date, meal_type
+            ORDER BY date DESC, meal_type DESC LIMIT 6
         """)
         status_info['recent_meals'] = cursor.fetchall()
 
