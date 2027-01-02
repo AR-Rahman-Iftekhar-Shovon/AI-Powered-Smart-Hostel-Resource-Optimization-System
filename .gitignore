@@ -30,7 +30,7 @@ share/python-wheels/
 MANIFEST
 .vscode/
 *.txt
-!requirements.txt
+!requirements*.txt
 
 # Data files (sensitive)
 *.env

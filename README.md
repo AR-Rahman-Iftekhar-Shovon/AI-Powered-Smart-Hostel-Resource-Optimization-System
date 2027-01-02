@@ -232,6 +232,16 @@ Open http://localhost:5000 and log in as `admin` with the password you chose.
 
 </details>
 
+### Tests
+
+```bash
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests cover login, every page, the forms, the forecast rules and training. They create
+their own database, `smart_hostel_pytest`, and remove it afterwards, so your data is never changed.
+
 ## Database
 
 ```mermaid
@@ -289,6 +299,7 @@ data/               Simulated training and test data
 templates/          HTML pages
 static/             CSS, JavaScript and images
 docs/               Database notes and README images
+tests/              Automated tests
 ```
 
 **Built with** Python, Flask, MySQL, pandas, scikit-learn, JavaScript, Bootstrap 5 and Chart.js.
@@ -297,7 +308,6 @@ docs/               Database notes and README images
 
 - Record how much food was cooked and eaten, and compare it with the forecast
 - Export reports as CSV
-- Automated tests
 
 ## Developer
 
