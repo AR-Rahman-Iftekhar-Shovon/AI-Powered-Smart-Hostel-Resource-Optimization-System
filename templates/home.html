@@ -75,6 +75,11 @@
         </a>
       </div>
 
+      <a href="#developer" class="hero-byline anim-fade-up delay-3">
+        <img src="{{ url_for('static', filename='images/developer.jpg') }}" width="40" height="40" alt="">
+        <span>Designed and built by <strong>AR Rahman Iftekhar Shovon</strong></span>
+      </a>
+
       <!-- Stats bar -->
       <div class="hero-stats anim-fade-up delay-4">
         {% if metrics %}
@@ -210,18 +215,56 @@
     </div>
   </section>
 
-  <!-- ═══ TEAM SECTION ═══ -->
-  <section class="team-section">
-    <div class="section-label anim-fade-up">The Team</div>
-    <h2 class="section-title anim-fade-up delay-1">Project Contributors</h2>
+  <!-- ═══ DEVELOPER SECTION ═══ -->
+  <section class="dev-section" id="developer">
+    <div class="section-label anim-fade-up">The Developer</div>
+    <h2 class="section-title anim-fade-up delay-1">Designed and built<br/>by one person</h2>
 
-    <div class="team-card anim-zoom-in delay-2">
-      <div class="team-avatar anim-float">👨‍💻</div>
-      <div class="team-info">
-        <div class="team-name">AR Rahman Iftekhar Shovon</div>
-        <div class="team-role text-gold">Team Lead & Full Stack Developer</div>
-        <div class="team-desc">
-          Backend architecture, ML integration, database design & web development
+    <div class="dev-card anim-fade-up delay-2">
+      <div class="dev-photo">
+        <img src="{{ url_for('static', filename='images/developer.jpg') }}" width="720" height="900"
+             alt="Portrait of AR Rahman Iftekhar Shovon" loading="lazy">
+      </div>
+
+      <div class="dev-info">
+        <h3 class="dev-name">AR Rahman Iftekhar Shovon</h3>
+        <div class="dev-role">AI Engineer &amp; Researcher</div>
+        <div class="dev-titles">Machine Learning, Data Analysis and Full-Stack Development</div>
+
+        <p class="dev-bio">
+          SmartHostel AI is my solo project. I wanted to help a hostel kitchen answer
+          one daily question: how many meals should we cook tomorrow? I built every part
+          of it, from the database to the forecast model and this website.
+        </p>
+
+        <ul class="dev-work">
+          <li>
+            <i class="bi bi-cpu text-teal"></i>
+            <div><strong>Machine learning</strong>
+            Compared four forecasting models and tested the best one on days it had never seen.</div>
+          </li>
+          <li>
+            <i class="bi bi-database text-gold"></i>
+            <div><strong>Data</strong>
+            Designed the MySQL database and the steps that prepare attendance for training.</div>
+          </li>
+          <li>
+            <i class="bi bi-window" style="color:var(--success)"></i>
+            <div><strong>Web app</strong>
+            Turned the forecast into a cooking list that kitchen staff can read at a glance.</div>
+          </li>
+        </ul>
+
+        <div class="dev-links">
+          <a href="https://github.com/AR-Rahman-Iftekhar-Shovon" class="btn-gold" target="_blank" rel="noopener">
+            <i class="bi bi-github"></i> GitHub
+          </a>
+          <a href="https://www.linkedin.com/in/ar-rahman-iftekhar-shovon/" class="btn-teal" target="_blank" rel="noopener">
+            <i class="bi bi-linkedin"></i> LinkedIn
+          </a>
+          <a href="mailto:ar.rahmaniftekharshovon@gmail.com" class="btn-ghost dev-email">
+            <i class="bi bi-envelope"></i> ar.rahmaniftekharshovon@gmail.com
+          </a>
         </div>
       </div>
     </div>
@@ -246,7 +289,7 @@
     <span class="footer-dot">·</span>
     <span>AI-Driven Smart Hostel Resource Optimization System</span>
     <span class="footer-dot">·</span>
-    <span>University Project 2024</span>
+    <span>Built by AR Rahman Iftekhar Shovon</span>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
