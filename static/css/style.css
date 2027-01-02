@@ -816,8 +816,11 @@ body {
   .cook-meal, .cook-meal:hover { transition: none; transform: none; }
 }
 
-/* On a phone each row becomes a small card, so nothing is hidden at the side */
+/* On a phone the top bar keeps only the title, and each table row becomes a small card */
 @media (max-width: 600px) {
+  .topbar { padding: 0 16px; gap: 10px; }
+  .topbar-title { line-height: 1.25; }
+  .topbar-subtitle { display: none; }  /* the page heading below says the same */
   .phone-only { display: inline; }
   .phone-cards, .phone-cards tbody { display: block; }
   .phone-cards thead { display: none; }
