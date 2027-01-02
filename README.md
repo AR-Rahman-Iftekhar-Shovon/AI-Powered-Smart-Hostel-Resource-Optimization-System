@@ -1,261 +1,310 @@
-# SmartHostel AI: Meal Demand Forecasting & Kitchen Planning System
+<p align="center">
+  <img src="docs/images/banner.png" alt="SmartHostel AI: AI meal demand forecasting. The dashboard is shown on a computer and on a phone." width="100%">
+</p>
 
-SmartHostel AI uses **Machine Learning** to predict how many students will eat each hostel meal, then tells the kitchen how much food to cook. The goal is less wasted food and fewer shortages.
+<h1 align="center">SmartHostel AI: Meal Demand Forecasting &amp; Kitchen Planning System</h1>
 
----
+<p align="center">
+  A web app that predicts how many students will eat each hostel meal,<br>
+  then tells the kitchen how much rice, dal, fish and vegetables to cook.
+</p>
 
-## Problem Statement
-- University hostels face significant challenges in meal planning due to unpredictable student attendance. This leads to:
-- **Food Wastage:** Overestimation results in excess preparation
-- **Food Shortage:** Underestimation causes student dissatisfaction
-- **Budget Inefficiency:** Poor resource planning increases costs
-- Manual adjustment of meal quantities is inefficient and error-prone.
-- Historical data patterns are not utilized effectively for forecasting.
-This system addresses these challenges by predicting next-day meal demand and providing rule-based decisions on how much food should be prepared.
+<p align="center">
+  <img alt="Python 3.12" src="https://img.shields.io/badge/Python-3.12-F5A623?logo=python&logoColor=white">
+  <img alt="Flask 3.1" src="https://img.shields.io/badge/Flask-3.1-1A1D27?logo=flask&logoColor=white">
+  <img alt="MySQL 8" src="https://img.shields.io/badge/MySQL-8-14968A?logo=mysql&logoColor=white">
+  <img alt="scikit-learn 1.9" src="https://img.shields.io/badge/scikit--learn-1.9-F5A623?logo=scikitlearn&logoColor=white">
+  <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/License-MIT-14968A"></a>
+</p>
 
----
+<p align="center">
+  <a href="#screenshots">Screenshots</a> |
+  <a href="#how-it-works">How it works</a> |
+  <a href="#results">Results</a> |
+  <a href="#run-it-on-your-computer">Run it</a> |
+  <a href="#project-structure">Structure</a>
+</p>
 
-## Solution
+## The problem
 
-Our AI-powered system analyzes historical attendance patterns and predicts future meal demand, enabling mess managers to make data-driven decisions about food preparation quantities.
+A hostel kitchen has to decide how much to cook before it knows who will eat. Many students
+go home at the weekend or on a holiday, and some skip breakfast. Cook too much and food is
+thrown away. Cook too little and students go hungry.
 
----
+SmartHostel AI learns from past attendance and gives the mess manager a cooking list for
+tomorrow: the number of students expected at each meal, and the kilograms and pieces of
+each food to prepare.
+
+> [!NOTE]
+> All students, attendance and food records in this project are **simulated**. Only the public
+> holiday dates are real (Bangladesh). See [data/README.md](data/README.md).
+
+## Screenshots
+
+**Dashboard.** Tomorrow's cooking list is the first thing the manager sees.
+
+<img src="static/images/app-dashboard.webp" alt="Dashboard with the cooking list for tomorrow: expected students and food amounts for breakfast, lunch and dinner" width="100%">
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Seven-day forecast</b><br>Expected students for every meal of the coming week.<br><br>
+      <img src="static/images/app-predict.webp" alt="Bar chart and daily cards with the expected students for the next seven days">
+    </td>
+    <td width="50%" valign="top">
+      <b>Record a meal</b><br>Tick who ate and save the whole hostel at once.<br><br>
+      <img src="docs/images/record-meal.webp" alt="List of students with a tick box for each one who ate lunch">
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <b>Weekly menu</b><br>Choose the food for each meal and the amount per student.<br><br>
+      <img src="static/images/app-menu.webp" alt="Weekly menu with the food for each day and meal">
+    </td>
+    <td width="50%" valign="top">
+      <b>Reports</b><br>See attendance by meal and by student.<br><br>
+      <img src="static/images/app-reports.webp" alt="Reports page with attendance charts">
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="72%" valign="top">
+      <b>Dark theme</b><br>Light is the default. One click switches.<br><br>
+      <img src="docs/images/dark-theme.webp" alt="Prediction page in the dark theme">
+    </td>
+    <td width="28%" valign="top">
+      <b>On a phone</b><br>Every page fits a small screen.<br><br>
+      <img src="docs/images/phone.webp" alt="Dashboard on a phone">
+    </td>
+  </tr>
+</table>
 
 ## Features
 
-#       *Database Management*
-- Historical data collection and storage in a MySQL database.
-- Complete CRUD operations
-- Advanced SQL queries (JOINs, subqueries, aggregations)
-- Referential integrity with foreign keys
+- **Cooking list:** turns the forecast and the weekly menu into kilograms and pieces.
+- **Forecast:** breakfast, lunch and dinner for the next seven days, aware of weekends and public holidays.
+- **Students:** add, edit, delete, search and filter.
+- **Attendance:** record a whole meal at once or one student at a time, and correct mistakes later.
+- **Reports:** attendance by meal and by student, and who eats least often.
+- **Retraining:** one button trains the model again on the latest attendance.
+- **Safe by default:** login with a hashed password, CSRF protection, input checks on the server and clear error messages.
+- **Console menu:** the main tasks also work without a browser.
 
- #      *Data Analytics*
-- Exploratory Data Analysis (EDA)
-- Statistical analysis and pattern recognition
-- Feature engineering for ML readiness
-- Attendance trend visualization
+## How it works
 
-#       *Machine Learning*
-- Linear Regression model for demand forecasting
-- Explainable AI predictions
-- Model performance evaluation (MAE, RMSE, R²)
-- Date and meal-type based predictions
+```mermaid
+flowchart LR
+    A[Record who ate] --> B[(MySQL)]
+    B --> C[Prepare the data]
+    C --> D[Compare 4 models]
+    D --> E[Keep the best one]
+    E --> F[Expected students]
+    G[Weekly menu] --> H[Cooking list]
+    F --> H
+```
 
-#       *Complete Data Pipeline*
-- Automated data collection from database
-- Data preprocessing and cleaning
-- Feature engineering
-- Model training and evaluation
-- Prediction generation and storage
+1. **Input.** The model looks at four things: the weekday, the meal, whether it is the weekend
+   (Friday and Saturday) and whether it is a public holiday.
+2. **Output.** It predicts the *share* of students who will eat, from 0 to 1. That share is
+   multiplied by the number of students registered today, so the forecast follows the hostel
+   as it grows and can never be negative or larger than the hostel.
+3. **Choosing a model.** Four models are compared on days that come *after* the days they
+   learned from, as in real use. A more complex model must be at least 5% better to be chosen.
+4. **Cooking list.** Expected students x amount per student = food to prepare.
 
----
+## Results
 
-## Tech Stack
+The chosen model is **Ridge Regression**. On 111 meals it had never seen
+(25 November to 31 December 2026), it was off by about **5 students per meal**, when about
+110 students ate on average.
 
-- **Language:** Python
-- **Database:** MySQL
-- **Machine Learning:** scikit-learn (Linear Regression / Decision Tree)
-- **Libraries:** pandas, numpy, scikit-learn, matplotlib, mysql-connector-python
-- **Version Control:** Git + GitHub
+| Test on unseen days | Average error |
+|---|---|
+| Always guessing the average | 26.86 students |
+| **SmartHostel AI** | **5.45 students** |
 
----
+The model explains about 96% of the ups and downs in attendance (R² = 0.956).
 
-## Project Structure-
+<details>
+<summary><b>How the four models compared</b></summary>
 
-smart-hostel/
-│
-├── core/                         # Core system modules
-│   ├── db_connection.py          # MySQL database connection
-│   ├── data_loader.py            # Data fetching from database
-│   ├── crud_operations.py        # Create, Read, Update, Delete operations
-│   └── advanced_queries.py       # Complex SQL queries
-│
-├── ml/                           # Machine Learning pipeline
-│   ├── prepare_data.py           # Train-test split
-│   ├── train_model.py            # Model training
-│   ├── predict.py                # Future predictions
-│   └── trained_model.pkl         # Saved ML model
-│
-├── analytics/                    # Data analysis
-│   ├── attendance_eda.py         # Exploratory Data Analysis
-│   └── feature_engineering.py    # Feature creation
-│
-├── data/                          # Datasets
-│   ├── attendance_summary.csv     # Raw attendance data
-│   ├── attendance_features.csv    # Engineered features
-│   ├── train_data.csv             # Training dataset
-│   └── test_data.csv              # Testing dataset
-│
-├── docs/                          # Documentation
-│   └── database_design.md         # Database schema documentation
-│
-└── README.md                      # Project overview (this file)
+Average error in cross-validation on the 441 training meals. Lower is better.
 
----
+| Model | Average error |
+|---|---|
+| Overall average (baseline) | 27.03 students |
+| Linear Regression | 10.01 students |
+| Random Forest | 8.94 students |
+| **Ridge Regression** with feature pairs | **8.23 students** |
 
-## Installation
+Ridge Regression also learns pairs such as "Friday breakfast" or "holiday lunch", which plain
+Linear Regression cannot.
 
-#   *Prerequisites*
-- Python 3.8 or higher
-- MySQL 8.0 or higher
-- Git
+</details>
 
-#   *Step 1: Clone Repository*
+These scores come from simulated data. They show that the system works, not how accurate it
+would be in a real hostel. Every training run saves its scores in
+[ml/model_metrics.json](ml/model_metrics.json).
+
+## Run it on your computer
+
+You need [Python 3.12](https://www.python.org/downloads/), [MySQL 8](https://dev.mysql.com/downloads/) and Git.
+
+**1. Get the code**
+
 ```bash
-git clone https://github.com/yourusername/smart-hostel.git
-cd smart-hostel
+git clone https://github.com/AR-Rahman-Iftekhar-Shovon/AI-Powered-Smart-Hostel-Meal-Demand-Forecasting.git
+cd AI-Powered-Smart-Hostel-Meal-Demand-Forecasting
 ```
 
-#   *Step 2: Install Dependencies*
+**2. Install the packages**
+
+On Windows:
+
 ```bash
-pip install mysql-connector-python pandas numpy scikit-learn matplotlib
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
 ```
 
-#  *Step 3: Database Setup*
-1. Open MySQL Workbench
-2. Create database:
-```sql
-CREATE DATABASE smart_hostel_db;
-USE smart_hostel_db;
-```
-3. Run table creation scripts (see `docs/database_design.md`)
+On macOS or Linux:
 
-#  *Step 4: Configure Database Connection*
-Edit `core/db_connection.py`:
-
-1. Copy the example config file:
 ```bash
-   cp core/config.py.example core/config.py
+python3.12 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
-2. Edit `core/config.py` and add your MySQL password:
-```python
-   DB_CONFIG = {
-       'host': 'localhost',
-       'database': 'smart_hostel_db',
-       'user': 'root',
-       'password': 'your_actual_password'  # ← Add your password
-   }
-```
-3. **IMPORTANT:** `config.py` is in `.gitignore` and will NOT be uploaded to GitHub.
+**3. Create the tables**
 
----
-
-## Usage
-
-#      *Load Data to Database*
 ```bash
-python core/data_to_pandas.py
+mysql -u root -p -e "source schema.sql"
 ```
 
-#     *Perform EDA*
+If `mysql` is not found, open [schema.sql](schema.sql) in MySQL Workbench and run it.
+
+**4. Add your settings**
+
+Copy `core/config.py.example` to `core/config.py`, then fill in:
+
+| Setting | Value |
+|---|---|
+| `password` | Your MySQL password |
+| `SECRET_KEY` | The output of `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `ADMIN_PASSWORD_HASH` | The output of the command below, which asks you to choose a login password |
+
 ```bash
-python analytics/attendance_eda.py
+python -c "from getpass import getpass; from werkzeug.security import generate_password_hash; print(generate_password_hash(getpass()))"
 ```
 
-#    *Feature Engineering*
+Git ignores `core/config.py`, so your passwords stay on your computer.
+
+**5. Add the menu and demo data, then train**
+
 ```bash
-python analytics/feature_engineering.py
+python core/setup_menu.py
+python core/generate_sample_data.py
+python ml/pipeline.py
 ```
 
-#    *Prepare Training Data*
+> [!WARNING]
+> `generate_sample_data.py` replaces all students and attendance in the database. It asks you
+> to type `replace` first.
+
+**6. Start the app**
+
 ```bash
-python ml/prepare_data.py
+python app.py
 ```
 
-#    *Train ML Model*
-```bash
-python ml/train_model.py
+Open http://localhost:5000 and log in as `admin` with the password you chose.
+
+<details>
+<summary><b>Other commands</b></summary>
+
+| Command | What it does |
+|---|---|
+| `python main.py` | Console menu |
+| `python ml/predict.py` | Print the forecast and food for the next 7 days |
+| `python ml/pipeline.py` | Retrain on the latest attendance |
+
+</details>
+
+## Database
+
+```mermaid
+erDiagram
+    students ||--o{ daily_attendance : "eats or skips"
+    menu_items ||--o{ weekly_menu : "is served in"
+    students {
+        int Student_ID PK
+        varchar Name
+        varchar Room_NO
+        varchar Department
+        date Join_Date
+    }
+    daily_attendance {
+        bigint Attendance_ID PK
+        int Student_ID FK
+        date Date
+        enum Meal_Type
+        tinyint Is_Present
+    }
+    menu_items {
+        int Item_ID PK
+        varchar Name
+        enum Unit
+        decimal Amount_Per_Student
+    }
+    weekly_menu {
+        int Menu_ID PK
+        enum Day_Of_Week
+        enum Meal_Type
+        int Item_ID FK
+    }
+    special_events {
+        int Event_ID PK
+        date Event_Date
+        varchar Event_Name
+        decimal Impact_Factor
+    }
 ```
 
-#    *Make Predictions*
-```bash
-python ml/predict.py
+Each student has one attendance row per date and meal. Public holidays are stored in
+`special_events`. A sixth table, `daily_meal_summary`, keeps meal totals and food weights.
+All tables are in [schema.sql](schema.sql).
+
+## Project structure
+
+```text
+app.py              Web app: every page and form
+main.py             Console menu
+schema.sql          Database tables
+core/               Database access, input checks, menu and demo data
+ml/                 Data preparation, training, forecasting and the saved model
+analytics/          Data exploration
+data/               Simulated training and test data
+templates/          HTML pages
+static/             CSS, JavaScript and images
+docs/               Database notes and README images
 ```
 
-#    *Test CRUD Operations*
-```bash
-python core/crud_operations.py
-```
+**Built with** Python, Flask, MySQL, pandas, scikit-learn, JavaScript, Bootstrap 5 and Chart.js.
 
-#    *Run Advanced Queries*
-```bash
-python core/advanced_queries.py
-```
+## Next steps
 
----
+- Record how much food was cooked and eaten, and compare it with the forecast
+- Export reports as CSV
+- Automated tests
 
-## Key Achievements
+## Developer
 
-**Database Design:** Fully normalized schema with proper relationships  
-**Data Science Pipeline:** Complete EDA → Feature Engineering → ML  
-**Explainable AI:** Linear Regression model with interpretable coefficients  
-**Production Ready:** Modular code structure for easy deployment  
-**Industry Standards:** Follows best practices in software development  
+**AR Rahman Iftekhar Shovon**, AI Engineer, Data Scientist & Researcher
 
----
+[GitHub](https://github.com/AR-Rahman-Iftekhar-Shovon) |
+[LinkedIn](https://www.linkedin.com/in/ar-rahman-iftekhar-shovon/) |
+[ar.rahmaniftekharshovon@gmail.com](mailto:ar.rahmaniftekharshovon@gmail.com)
 
-## Database Concepts Demonstrated
-
-- Entity-Relationship (ER) Modeling
-- Normalization (1NF, 2NF, 3NF)
-- Primary Keys & Foreign Keys
-- UNIQUE & NOT NULL Constraints
-- CRUD Operations (Create, Read, Update, Delete)
-- SQL Joins (INNER, LEFT)
-- Aggregate Functions (COUNT, AVG, SUM)
-- GROUP BY & HAVING Clauses
-- Subqueries & Nested Queries
-- CASE Statements
-- Database-Application Integration
-
----
-
-## ML Concepts Demonstrated
-
-- Supervised Learning (Regression)
-- Train-Test Split
-- Feature Engineering
-- Model Training & Evaluation
-- Performance Metrics (MAE, RMSE, R²)
-- Model Persistence (pickle)
-- Prediction Pipeline
-
----
-
-## Team (Self-Project)
-- Leader & Core Developer: **AR Rahman Iftekhar Shovon**
-
----
-
-## Documentation
-
-- [Database Design Documentation](docs/database_design.md)
-
----
-
-##  Future Enhancements
-
-- [ ] Flask web dashboard for real-time predictions
-- [ ] Interactive charts and visualizations
-- [ ] SMS/Email alerts for mess managers
-- [ ] Mobile application
-- [ ] Advanced ML models (Random Forest, XGBoost)
-- [ ] Real-time attendance tracking via QR codes
-
----
-
-## License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
----
-
-## Contact
-
-For questions or collaboration:
-- **Email:** ar.rahmaniftekharshovon@gmail.com
-- **GitHub:** [@AR-Rahman-Iftekhar-Shovon](https://github.com/AR-Rahman-Iftekhar-Shovon)
-
----
-
-**If you found this project helpful, please give it a star!**
+Released under the [MIT License](LICENSE).
