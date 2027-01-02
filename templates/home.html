@@ -81,7 +81,7 @@
       </div>
       {% if metrics %}
       <p style="font-size:12px;color:var(--text-secondary);margin-top:12px;">
-        * Measured on simulated hostel data, for meals with about {{ metrics.average_attendance|round|int }} students.
+        * Tested on simulated data, not in a real hostel.
       </p>
       {% endif %}
 
@@ -89,9 +89,13 @@
 
     <!-- Real screenshot of the app -->
     <figure class="hero-shot anim-fade-up delay-2">
-      <img src="{{ url_for('static', filename='images/app-dashboard.webp') }}" width="1440" height="866"
-           alt="Dashboard with tomorrow's cooking list: expected students and food amounts for breakfast, lunch and dinner">
-      <figcaption>The dashboard, showing simulated data</figcaption>
+      <div class="hero-screens">
+        <img src="{{ url_for('static', filename='images/app-dashboard.webp') }}" width="1440" height="866"
+             alt="Dashboard with tomorrow's cooking list: expected students and food amounts for breakfast, lunch and dinner">
+        <img class="hero-phone" src="{{ url_for('static', filename='images/app-phone.webp') }}" width="768" height="1446"
+             alt="The same dashboard on a phone">
+      </div>
+      <figcaption>The dashboard on a computer and a phone, showing simulated data</figcaption>
     </figure>
 
   </section>

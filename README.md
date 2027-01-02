@@ -76,7 +76,7 @@ each food to prepare.
     </td>
     <td width="28%" valign="top">
       <b>On a phone</b><br>Every page fits a small screen.<br><br>
-      <img src="docs/images/phone.webp" alt="Dashboard on a phone">
+      <img src="static/images/app-phone.webp" alt="Dashboard on a phone">
     </td>
   </tr>
 </table>

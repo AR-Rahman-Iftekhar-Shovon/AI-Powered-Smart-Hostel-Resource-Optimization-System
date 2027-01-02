@@ -173,6 +173,16 @@
 .hero-shot img { box-shadow: var(--shadow), var(--shadow-gold); }
 .hero-shot figcaption, .shots-note { margin: 12px 0 0; font-size: 12px; color: var(--text-secondary); }
 .hero-shot figcaption { text-align: center; }
+.hero-screens { position: relative; padding-bottom: 44px; }
+.hero-screens .hero-phone {
+  position: absolute;
+  left: -28px;
+  bottom: 0;
+  width: 23%;
+  border: 5px solid #1A1D27;
+  border-radius: 20px;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.28);
+}
 
 .shots-grid { display: grid; gap: 56px; }
 .shot { margin: 0; display: grid; grid-template-columns: 1.9fr 1fr; gap: 44px; align-items: center; }
@@ -419,6 +429,8 @@
   .section-title { font-size: 28px; }
   .hero-stats { flex-wrap: wrap; gap: 12px; padding: 16px; }
   .hero-stat-sep { display: none; }
+  .hero-screens { padding-bottom: 20px; }
+  .hero-screens .hero-phone { left: -8px; border-width: 3px; border-radius: 12px; }
   .shots-grid { gap: 40px; }
   .shot, .shot:nth-child(even) { grid-template-columns: 1fr; gap: 16px; }
   .shot:nth-child(even) a { order: 0; }
