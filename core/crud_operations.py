@@ -128,6 +128,33 @@ def save_meal_attendance(Date, Meal_Type, present_by_student):
     finally:
         close_connection(connection)
 
+def save_predictions(forecasts, model_name=None):
+    """
+    INSERT or UPDATE - Save forecasts from predict_meal(), to compare with attendance later.
+    A newer forecast replaces the older one for the same meal. Total_Present stays 0 until
+    attendance is recorded.
+    """
+    connection = create_connection()
+    if not connection:
+        return False
+
+    try:
+        cursor = connection.cursor()
+        cursor.executemany("""
+            INSERT INTO daily_meal_summary (Date, Meal_Type, Total_Present, Predicted_Students, Prediction_Model)
+            VALUES (%s, %s, 0, %s, %s) AS new
+            ON DUPLICATE KEY UPDATE Predicted_Students = new.Predicted_Students,
+                                    Prediction_Model = new.Prediction_Model
+        """, [(f['date'], f['meal_type'], f['prediction'], model_name) for f in forecasts])
+        connection.commit()
+        return True
+    except Error as e:
+        connection.rollback()
+        print(f"Error saving predictions: {e}")
+        return False
+    finally:
+        close_connection(connection)
+
 # ==================== READ OPERATIONS ====================
 
 def get_meal_attendance(Date, Meal_Type):

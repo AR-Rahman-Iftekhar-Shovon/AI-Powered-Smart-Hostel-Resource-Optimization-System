@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from mysql.connector import Error
 
 from core import db_connection
-from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student, refresh_meal_summary
+from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student, refresh_meal_summary, save_predictions
 from core.menu_operations import food_needed, get_weekly_menu
 from core.validation import clean_student_field, parse_attendance_date, parse_date
 from ml.forecasting import is_weekend, load_metrics, load_model, predict_meal
@@ -609,9 +609,9 @@ def handle_wastage_report():
                 meal_type,
                 predicted_students,
                 total_present,
-                food_prepared_kg,
-                wastage_kg
-            FROM daily_meal_summary 
+                EXISTS (SELECT 1 FROM daily_attendance da
+                        WHERE da.date = dms.date AND da.meal_type = dms.meal_type) AS recorded
+            FROM daily_meal_summary dms
             WHERE predicted_students IS NOT NULL
             ORDER BY date DESC, 
                 CASE 
@@ -627,12 +627,12 @@ def handle_wastage_report():
         
         if not records:
             print("\nNo prediction data found yet.")
-            print("Please make some predictions first using Option [7] or [8].")
+            print("Predict with Option [7] and answer yes to save it.")
             input("\nPress Enter to continue...")
             return
         
         # Display Table
-        print("\nLAST 10 DAYS PREDICTION vs ACTUAL")
+        print("\nLAST 30 SAVED PREDICTIONS vs ACTUAL")
         print("-" * 85)
         print(f"{'Date':<12} {'Meal':<10} {'Predicted':<10} {'Actual':<10} {'Diff':<8} {'Status':<15}")
         print("-" * 85)
@@ -642,6 +642,9 @@ def handle_wastage_report():
         
         for row in records:
             predicted = int(row['predicted_students']) if row['predicted_students'] else 0
+            if not row['recorded']:
+                print(f"{str(row['date']):<12} {row['meal_type']:<10} {predicted:<10} {'Not yet':<10}")
+                continue
             actual = int(row['total_present']) if row['total_present'] else 0
             difference = predicted - actual
             total_error += abs(difference)
@@ -654,7 +657,7 @@ def handle_wastage_report():
             else:
                 status = "Accurate"
             
-            print(f"{row['date']:<12} {row['meal_type']:<10} {predicted:<10} {actual:<10} "
+            print(f"{str(row['date']):<12} {row['meal_type']:<10} {predicted:<10} {actual:<10} "
                   f"{difference:+4d}   {status}")
         
         # Summary
@@ -821,10 +824,12 @@ def handle_predict_tomorrow():
         print("=" * 70)
         
         menu = get_weekly_menu()
+        forecasts = []
         if choice == '4':
             # All meals
             for meal_num, meal_name in meal_map.items():
                 forecast = predict_meal(model, tomorrow_str, meal_name, total_students, holidays)
+                forecasts.append(forecast)
                 pred = forecast['prediction']
                 
                 print(f"\n{meal_name}:")
@@ -843,6 +848,8 @@ def handle_predict_tomorrow():
                             SELECT AVG(total_present), MIN(total_present), MAX(total_present)
                             FROM daily_meal_summary dms
                             WHERE DAYNAME(dms.date) = %s AND dms.meal_type = %s
+                              AND EXISTS (SELECT 1 FROM daily_attendance da
+                                          WHERE da.date = dms.date AND da.meal_type = dms.meal_type)
                             GROUP BY dms.meal_type
                         """, (day_name, meal_name))
                         
@@ -859,6 +866,7 @@ def handle_predict_tomorrow():
             # Single meal
             meal_name = meal_map[choice]
             forecast = predict_meal(model, tomorrow_str, meal_name, total_students, holidays)
+            forecasts.append(forecast)
             pred = forecast['prediction']
             
             print(f"\nMeal: {meal_name}")
@@ -886,6 +894,8 @@ def handle_predict_tomorrow():
                         SELECT AVG(total_present), MIN(total_present), MAX(total_present), COUNT(*)
                         FROM daily_meal_summary dms
                         WHERE DAYNAME(dms.date) = %s AND dms.meal_type = %s
+                          AND EXISTS (SELECT 1 FROM daily_attendance da
+                                      WHERE da.date = dms.date AND da.meal_type = dms.meal_type)
                     """, (day_name, meal_name))
                     
                     hist = cursor.fetchone()
@@ -917,9 +927,13 @@ def handle_predict_tomorrow():
         print("\n" + "=" * 70)
         save = input("\nSave this prediction to database? (yes/no): ").strip().lower()
         
-        if save == 'yes':
-            print("\nPrediction saved for future reference")
-            # Could implement actual save here if needed
+        if save in ('yes', 'y'):
+            if save_predictions(forecasts, metrics['model'] if metrics else None):
+                print("\nPrediction saved. After the meal is recorded, compare them with Option [10].")
+            else:
+                print("\nThe prediction could not be saved. Check the database and try again.")
+        else:
+            print("\nNot saved.")
         
     except Exception as e:
         print(f"\nError generating prediction: {e}")
@@ -1089,7 +1103,9 @@ def handle_system_info():
         cursor.execute("""
             SELECT date, meal_type, total_present
         
-            FROM daily_meal_summary
+            FROM daily_meal_summary dms
+            WHERE EXISTS (SELECT 1 FROM daily_attendance da
+                          WHERE da.date = dms.date AND da.meal_type = dms.meal_type)
             ORDER BY date DESC, meal_type
             LIMIT 5
         """)
