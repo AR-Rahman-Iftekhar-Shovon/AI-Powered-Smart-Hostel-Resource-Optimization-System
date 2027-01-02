@@ -198,5 +198,6 @@
 <script>
   const weekData = {{ week | tojson }};
 </script>
+{% include '_chart_js.html' %}
 <script src="{{ url_for('static', filename='js/predict.js') }}"></script>
 {% endblock %}

@@ -327,6 +327,7 @@
   const totalStudents = {{ stats.total_students }};
   const presentToday  = {{ stats.present_today }};
 </script>
+{% include '_chart_js.html' %}
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
 {% endif %}
 {% endblock %}

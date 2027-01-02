@@ -52,6 +52,12 @@ def test_every_form_field_has_a_label(db, admin, visitor, url):
                 or (field_id and field_id.group(1) in labels)), field
 
 
+@pytest.mark.parametrize('url', PRIVATE_PAGES)
+def test_only_pages_with_charts_load_chart_js(db, admin, url):
+    has_charts = url in ('/dashboard', '/predict', '/reports')
+    assert ('/chart.js@' in admin.get(url).text) == has_charts
+
+
 def test_unknown_page_gives_404(visitor):
     assert visitor.get('/no-such-page').status_code == 404
 

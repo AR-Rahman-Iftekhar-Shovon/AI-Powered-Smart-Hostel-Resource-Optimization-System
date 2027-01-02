@@ -361,6 +361,7 @@
   const attendanceSummaryData = {{ attendance_summary | tojson }};
   const mealWiseData = {{ meal_wise | tojson }};
 </script>
+{% include '_chart_js.html' %}
 <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
 {% endif %}
 {% endblock %}
