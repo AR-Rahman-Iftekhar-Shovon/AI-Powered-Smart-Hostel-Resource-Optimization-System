@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from mysql.connector import Error
 
 from core import db_connection
-from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student
+from core.crud_operations import insert_student, get_all_students, count_students, get_holidays, update_student, delete_student, refresh_meal_summary
 from core.menu_operations import food_needed, get_weekly_menu
 from core.validation import clean_student_field, parse_attendance_date, parse_date
 from ml.forecasting import is_weekend, load_metrics, load_model, predict_meal
@@ -334,6 +334,7 @@ def handle_record_attendance():
             VALUES (%s, %s, %s, %s)
         """
         cursor.executemany(insert_query, attendance_records)
+        refresh_meal_summary(cursor, selected_date, meal_type)
         connection.commit()
         
         # 6. Success message

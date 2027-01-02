@@ -11,6 +11,28 @@ from datetime import datetime
 # print("CRUD OPERATIONS - DATABASE MANAGEMENT")
 # print("="*60)
 
+def refresh_meal_summary(cursor, Date, Meal_Type):
+    """
+    Keep daily_meal_summary equal to the attendance of one meal. The caller commits, so
+    both tables change together or not at all. Food weights are never changed.
+    """
+    cursor.execute("SELECT COUNT(*), COALESCE(SUM(Is_Present), 0) FROM daily_attendance "
+                   "WHERE Date = %s AND Meal_Type = %s", (Date, Meal_Type))
+    records, present = cursor.fetchone()
+    if records == 0:
+        # The last record was deleted. Keep the row only if it has other data.
+        cursor.execute("DELETE FROM daily_meal_summary WHERE Date = %s AND Meal_Type = %s "
+                       "AND Food_Prepared_Kg IS NULL AND Food_Consumed_Kg IS NULL "
+                       "AND Predicted_Students IS NULL", (Date, Meal_Type))
+        cursor.execute("UPDATE daily_meal_summary SET Total_Present = 0 "
+                       "WHERE Date = %s AND Meal_Type = %s", (Date, Meal_Type))
+        return
+    cursor.execute("""
+        INSERT INTO daily_meal_summary (Date, Meal_Type, Total_Present)
+        VALUES (%s, %s, %s) AS new
+        ON DUPLICATE KEY UPDATE Total_Present = new.Total_Present
+    """, (Date, Meal_Type, int(present)))
+
 # ==================== CREATE OPERATIONS ====================
 
 def insert_student(Name, Room_NO, Department, Join_Date):
@@ -59,6 +81,7 @@ def insert_attendance(Student_ID, Date, Meal_Type, Is_Present=1):
         """
         values = (Student_ID, Date, Meal_Type, Is_Present)
         cursor.execute(query, values)
+        refresh_meal_summary(cursor, Date, Meal_Type)
         connection.commit()
         
         print(f"Attendance recorded for Student ID: {Student_ID}")
@@ -93,6 +116,7 @@ def save_meal_attendance(Date, Meal_Type, present_by_student):
             VALUES (%s, %s, %s, %s) AS new
             ON DUPLICATE KEY UPDATE Is_Present = new.Is_Present
         """, [(student_id, Date, Meal_Type, int(ate)) for student_id, ate in present_by_student.items()])
+        refresh_meal_summary(cursor, Date, Meal_Type)
         connection.commit()
         return True
     except Error as e:
@@ -327,9 +351,13 @@ def update_attendance(Attendance_ID, Is_Present):
         # Table column is Attendance_ID and Is_Present
         query = "UPDATE daily_attendance SET Is_Present = %s WHERE Attendance_ID = %s"
         cursor.execute(query, (Is_Present, Attendance_ID))
+        changed = cursor.rowcount > 0
+        if changed:
+            cursor.execute("SELECT Date, Meal_Type FROM daily_attendance WHERE Attendance_ID = %s", (Attendance_ID,))
+            refresh_meal_summary(cursor, *cursor.fetchone())
         connection.commit()
         
-        if cursor.rowcount > 0:
+        if changed:
             print(f"Attendance ID {Attendance_ID} updated")
             return True
         else:
@@ -398,15 +426,16 @@ def delete_attendance(Attendance_ID):
     
     try:
         cursor = connection.cursor()
-        query = "DELETE FROM daily_attendance WHERE Attendance_ID = %s"
-        cursor.execute(query, (Attendance_ID,))
-        connection.commit()
-        
-        if cursor.rowcount > 0:
-            print(f"Attendance ID {Attendance_ID} deleted")
-            return True
-        else:
+        cursor.execute("SELECT Date, Meal_Type FROM daily_attendance WHERE Attendance_ID = %s", (Attendance_ID,))
+        meal = cursor.fetchone()
+        if not meal:
             raise ValueError('This attendance record was already deleted.')
+
+        cursor.execute("DELETE FROM daily_attendance WHERE Attendance_ID = %s", (Attendance_ID,))
+        refresh_meal_summary(cursor, *meal)
+        connection.commit()
+        print(f"Attendance ID {Attendance_ID} deleted")
+        return True
         
     except Error as e:
         print(f"Error deleting attendance: {e}")
