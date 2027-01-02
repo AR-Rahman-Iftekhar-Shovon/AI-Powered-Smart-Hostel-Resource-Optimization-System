@@ -1,0 +1,24 @@
+  <nav class="home-nav">
+    <a href="{{ url_for('home') }}" class="home-nav-brand">
+      <div class="home-nav-icon">🏨</div>
+      <div>
+        <span class="home-nav-title">SmartHostel</span>
+        <span class="home-nav-sub">AI System</span>
+      </div>
+    </a>
+    <div class="home-nav-right d-flex align-items-center gap-2">
+      <a href="{{ url_for('how_it_works') }}" class="home-nav-link">How it works</a>
+      <button type="button" class="topbar-btn" onclick="toggleTheme()" title="Switch theme" aria-label="Switch between light and dark theme">
+        <i class="bi bi-moon-stars" id="themeIcon"></i>
+      </button>
+      {% if session.get('username') %}
+      <a href="{{ url_for('dashboard') }}" class="btn-gold">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </a>
+      {% else %}
+      <a href="{{ url_for('login') }}" class="btn-gold">
+        <i class="bi bi-box-arrow-in-right"></i> Login
+      </a>
+      {% endif %}
+    </div>
+  </nav>

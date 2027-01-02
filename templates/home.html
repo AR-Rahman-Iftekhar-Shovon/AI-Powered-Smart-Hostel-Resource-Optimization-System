@@ -25,23 +25,7 @@
   <div class="home-bg-grid"></div>
 
   <!-- ═══ NAVBAR ═══ -->
-  <nav class="home-nav">
-    <div class="home-nav-brand">
-      <div class="home-nav-icon">🏨</div>
-      <div>
-        <span class="home-nav-title">SmartHostel</span>
-        <span class="home-nav-sub">AI System</span>
-      </div>
-    </div>
-    <div class="home-nav-right d-flex align-items-center gap-2">
-      <button type="button" class="topbar-btn" onclick="toggleTheme()" title="Switch theme" aria-label="Switch between light and dark theme">
-        <i class="bi bi-moon-stars" id="themeIcon"></i>
-      </button>
-      <a href="{{ url_for('login') }}" class="btn-gold">
-        <i class="bi bi-box-arrow-in-right"></i> Login
-      </a>
-    </div>
-  </nav>
+  {% include '_home_nav.html' %}
 
   <!-- ═══ HERO SECTION ═══ -->
   <section class="hero-section">
@@ -65,9 +49,9 @@
           <i class="bi bi-box-arrow-in-right"></i>
           Get Started
         </a>
-        <a href="#features" class="btn-ghost btn-lg-custom">
-          <i class="bi bi-arrow-down-circle"></i>
-          See Features
+        <a href="{{ url_for('how_it_works') }}" class="btn-ghost btn-lg-custom">
+          <i class="bi bi-question-circle"></i>
+          See How It Works
         </a>
       </div>
 
@@ -305,13 +289,7 @@
   </section>
 
   <!-- ═══ FOOTER ═══ -->
-  <footer class="home-footer">
-    <span>🏨 SmartHostel AI</span>
-    <span class="footer-dot">·</span>
-    <span>Meal Demand Forecasting &amp; Kitchen Planning System</span>
-    <span class="footer-dot">·</span>
-    <span>Built by AR Rahman Iftekhar Shovon</span>
-  </footer>
+  {% include '_home_footer.html' %}
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
   <script src="{{ url_for('static', filename='js/main.js') }}"></script>

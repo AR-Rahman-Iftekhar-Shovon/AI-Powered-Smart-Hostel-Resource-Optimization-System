@@ -1,0 +1,99 @@
+/* ═══════════════════════════════════════════
+   HOW IT WORKS PAGE (uses home.css too)
+═══════════════════════════════════════════ */
+
+.how-intro, .how-section { position: relative; z-index: 1; padding: 72px 48px; }
+.how-section { border-top: 1px solid var(--border); scroll-margin-top: 60px; }
+.how-intro > *, .how-section > * { max-width: 1240px; margin-inline: auto; }
+
+.how-title { font-size: 54px; font-weight: 800; letter-spacing: -2px; margin-bottom: 20px; }
+.how-intro .hero-para { padding-right: max(0px, 100% - 700px); }
+
+.how-steps { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0; }
+.how-steps a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 18px 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+.how-steps a:hover { border-color: var(--gold); }
+.how-steps i { font-size: 20px; }
+
+/* Text beside a picture */
+.how-row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 56px; align-items: center; }
+.how-row.flip { grid-template-columns: 1.5fr 1fr; }
+.how-row.flip .how-text { order: 1; }
+.how-row > * { min-width: 0; }
+.how-text h2 { font-size: 32px; font-weight: 800; letter-spacing: -1px; margin-bottom: 16px; }
+.how-text p { font-size: 15px; line-height: 1.8; color: var(--text-secondary); margin-bottom: 14px; }
+.how-shot { margin: 0; }
+.how-shot a { display: block; border-radius: var(--radius); }
+.how-shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); }
+
+/* Weekday chart */
+.how-chart, .how-result { margin: 0; padding: 28px 32px; color: var(--text-primary); }
+.how-chart figcaption, .how-result h3 { font-size: 17px; font-weight: 700; margin-bottom: 20px; }
+.how-chart ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.how-chart li { display: grid; grid-template-columns: 116px 1fr 24px; gap: 12px; align-items: center; font-size: 14px; }
+.bar-track { height: 18px; border-radius: 6px; background: var(--bg-hover); overflow: hidden; }
+.bar-track span { display: block; height: 100%; border-radius: 6px; background: var(--teal); }
+.weekend .bar-track span { background: var(--gold); }
+.holiday .bar-track span { background: var(--danger); }
+.bar-value { font-weight: 700; text-align: right; }
+.how-chart p, .how-result p { margin: 20px 0 0; font-size: 13px; line-height: 1.7; color: var(--text-secondary); }
+
+/* Test result */
+.result-line { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-radius: var(--radius-sm); background: var(--bg-hover); }
+.result-line + .result-line { margin-top: 10px; }
+.result-line strong { min-width: 62px; font-size: 40px; line-height: 1; }
+.result-line span { font-size: 14px; color: var(--text-secondary); }
+.result-line.good { background: rgba(45,212,191,0.16); }
+.result-line.good span { color: var(--text-primary); font-weight: 600; }
+
+/* Students x amount = food */
+.how-sum { display: flex; align-items: center; gap: 12px; margin: 20px 0 14px; }
+.how-sum > div { flex: 1; padding: 12px 8px; text-align: center; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.how-sum strong { display: block; font-size: 19px; white-space: nowrap; }
+.how-sum div span { font-size: 12px; color: var(--text-secondary); }
+.how-sum .total { background: rgba(45,212,191,0.16); }
+.how-equals { font-size: 22px; font-weight: 700; }
+
+/* Questions and words */
+.how-faq { display: grid; gap: 10px; }
+.how-faq details { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.how-faq summary { padding: 18px 22px; font-size: 15px; font-weight: 700; cursor: pointer; border-radius: var(--radius); }
+.how-faq summary:hover { background: var(--bg-hover); }
+.how-faq details p { margin: 0; padding: 4px 22px 20px; max-width: 760px; font-size: 14.5px; line-height: 1.8; color: var(--text-secondary); }
+.how-words { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 40px; margin-bottom: 0; }
+.how-words dt { margin-bottom: 6px; font-size: 15px; font-weight: 700; }
+.how-words dd { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-secondary); }
+
+@media (max-width: 1024px) {
+  .how-steps { grid-template-columns: repeat(2, 1fr); }
+  .how-row, .how-row.flip { grid-template-columns: 1fr; gap: 28px; }
+  .how-row.flip .how-text { order: 0; }
+  .how-words { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 768px) {
+  .how-intro, .how-section { padding: 48px 20px; }
+  .how-title { font-size: 38px; }
+  .how-text h2 { font-size: 26px; }
+  .how-chart, .how-result { padding: 20px; }
+}
+@media (max-width: 600px) {
+  .how-steps, .how-words { grid-template-columns: 1fr; }
+  .how-chart li { grid-template-columns: 102px 1fr 18px; gap: 8px; font-size: 13px; }
+  .result-line { gap: 12px; padding: 14px; }
+  .result-line strong { min-width: 50px; font-size: 32px; }
+  .how-sum { gap: 6px; }
+  .how-sum strong { font-size: 16px; }
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>How It Works — SmartHostel AI</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/how_it_works.css') }}">
+</head>
+
+<body class="home-body">
+
+  <div class="home-bg-particles">
+    <div class="h-particle hp1"></div>
+    <div class="h-particle hp2"></div>
+  </div>
+  <div class="home-bg-grid"></div>
+
+  {% include '_home_nav.html' %}
+
+  <!-- ═══ THE PROBLEM ═══ -->
+  <header class="how-intro">
+    <h1 class="how-title anim-fade-up">How it <span class="gradient-text">works</span></h1>
+    <p class="hero-para anim-fade-up delay-1">
+      Every evening a hostel kitchen must decide how much to cook for the next day, without
+      knowing who will come to eat. Cook too much and food is thrown away. Cook too little
+      and students go hungry. SmartHostel turns that guess into a cooking list, in four steps.
+    </p>
+    <ol class="how-steps anim-fade-up delay-2">
+      <li><a href="#record"><i class="bi bi-calendar-check text-gold"></i> Record who ate</a></li>
+      <li><a href="#pattern"><i class="bi bi-graph-up text-teal"></i> Find the pattern</a></li>
+      <li><a href="#test"><i class="bi bi-clipboard-data text-gold"></i> Test the forecast</a></li>
+      <li><a href="#cook"><i class="bi bi-basket2 text-teal"></i> Get the cooking list</a></li>
+    </ol>
+  </header>
+
+  <!-- ═══ STEP 1 ═══ -->
+  <section class="how-section" id="record">
+    <div class="how-row anim-fade-up">
+      <div class="how-text">
+        <div class="section-label">Step 1</div>
+        <h2>Record who ate</h2>
+        <p>At each meal the manager opens the student list, ticks everyone who ate and saves once.
+          Everyone without a tick is saved as absent.</p>
+        <p>These records are what the system learns from.</p>
+      </div>
+      <figure class="how-shot">
+        <a href="{{ url_for('static', filename='images/app-record-meal.webp') }}" target="_blank" rel="noopener" title="Open full size">
+          <img src="{{ url_for('static', filename='images/app-record-meal.webp') }}" width="1434" height="900"
+               alt="The Record a Meal page: a list of students with a tick beside each one who ate lunch">
+        </a>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ═══ STEP 2 ═══ -->
+  <section class="how-section" id="pattern">
+    <div class="how-row flip anim-fade-up">
+      <div class="how-text">
+        <div class="section-label">Step 2</div>
+        <h2>Find the pattern</h2>
+        <p>After a few weeks the records show habits. Many students go home at the weekend, which
+          is Friday and Saturday here, and even more on a public holiday. Breakfast is skipped
+          more often than lunch.</p>
+        <p>The computer studies these habits for every weekday and every meal. This is the
+          “AI” part: nobody types the rules in, it finds them in the records.</p>
+      </div>
+      {% if pattern %}
+      <figure class="how-chart card">
+        <figcaption>Out of 10 students, how many eat?</figcaption>
+        <ul>
+          {% for bar in pattern %}
+          <li class="{{ bar.kind }}">
+            <span class="bar-name">{{ bar.name }}</span>
+            <span class="bar-track"><span style="width:{{ bar.percent }}%"></span></span>
+            <span class="bar-value mono">{{ bar.out_of_ten }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        <p>Average of breakfast, lunch and dinner in the simulated records.</p>
+      </figure>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ═══ STEP 3 ═══ -->
+  <section class="how-section" id="test">
+    <div class="how-row anim-fade-up">
+      <div class="how-text">
+        <div class="section-label">Step 3</div>
+        <h2>Test the forecast</h2>
+        <p>A forecast should prove itself before anyone trusts it. So the newest days are hidden
+          while the computer learns. It then has to guess how many students ate on those days,
+          and we compare its guesses with what really happened in the records.</p>
+        <p>Four different methods take part, from very simple to more advanced. The best one is kept.</p>
+      </div>
+      {% if metrics %}
+      <div class="how-result card">
+        <h3>How far off is a guess, on average?</h3>
+        <div class="result-line">
+          <strong class="mono">{{ metrics.baseline_mae|round|int }}</strong>
+          <span>students off, if we say the same number for every meal</span>
+        </div>
+        <div class="result-line good">
+          <strong class="mono">{{ metrics.test_mae|round|int }}</strong>
+          <span>students off, with SmartHostel</span>
+        </div>
+        <p>Tested on {{ metrics.test_records }} hidden meals with about
+          {{ metrics.average_attendance|round|int }} students each. The data is simulated, so a real
+          hostel may get a different result.</p>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <!-- ═══ STEP 4 ═══ -->
+  <section class="how-section" id="cook">
+    <div class="how-row flip anim-fade-up">
+      <div class="how-text">
+        <div class="section-label">Step 4</div>
+        <h2>Get the cooking list</h2>
+        <p>The app knows how many students to expect tomorrow. The weekly menu says what one
+          student eats. Multiply the two and the kitchen knows what to prepare.</p>
+        <div class="how-sum" role="img" aria-label="138 students times 150 grams of rice each is 20.7 kilograms of rice">
+          <div><strong class="mono">138</strong><span>students</span></div>
+          <i class="bi bi-x-lg"></i>
+          <div><strong class="mono">150 g</strong><span>rice each</span></div>
+          <span class="how-equals">=</span>
+          <div class="total"><strong class="mono">20.7 kg</strong><span>rice to cook</span></div>
+        </div>
+        <p>This is the lunch in the screenshot.</p>
+      </div>
+      <figure class="how-shot">
+        <a href="{{ url_for('static', filename='images/app-dashboard.webp') }}" target="_blank" rel="noopener" title="Open full size">
+          <img src="{{ url_for('static', filename='images/app-dashboard.webp') }}" width="1440" height="866" loading="lazy"
+               alt="The dashboard with tomorrow's cooking list: expected students and food amounts for breakfast, lunch and dinner">
+        </a>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ═══ QUESTIONS ═══ -->
+  <section class="how-section" id="questions">
+    <h2 class="section-title anim-fade-up">Common questions</h2>
+    <div class="how-faq anim-fade-up">
+      <details>
+        <summary>Is the forecast always right?</summary>
+        <p>No forecast is.{% if metrics %} In the test it was off by about {{ metrics.test_mae|round|int }} students per meal.{% endif %}
+          Keep a little extra food ready.</p>
+      </details>
+      <details>
+        <summary>What does the forecast look at?</summary>
+        <p>Four things: the day of the week, the meal, whether it is the weekend, and whether it is a
+          public holiday. It does not know about exams or a sudden event.</p>
+      </details>
+      <details>
+        <summary>What happens when new students move in?</summary>
+        <p>The system learns what share of students eat, not a fixed number. Add the new students and
+          the next forecast uses the new total.</p>
+      </details>
+      <details>
+        <summary>Does it keep learning?</summary>
+        <p>Yes, when the manager presses “Train AI Model Now”. It then studies every complete meal
+          recorded so far. It needs at least 30 complete days.</p>
+      </details>
+      <details>
+        <summary>Are these real students?</summary>
+        <p>No. All students, attendance and food amounts here are simulated. Only the public holiday
+          dates are real (Bangladesh).</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- ═══ WORDS ═══ -->
+  <section class="how-section" id="words">
+    <h2 class="section-title anim-fade-up">Technical words, in plain language</h2>
+    <dl class="how-words anim-fade-up">
+      <div><dt>Model</dt><dd>What the computer has learned from the records. It gives the forecast.</dd></div>
+      <div><dt>Training</dt><dd>Letting the computer study the past records.</dd></div>
+      <div><dt>Machine learning (ML)</dt><dd>Finding rules in examples, instead of a person writing the rules.</dd></div>
+      <div><dt>Ridge Regression</dt><dd>A method that adds up the effect of each thing, such as “Friday” or “breakfast”, and avoids trusting any one of them too much.</dd></div>
+      <div><dt>Average error (MAE)</dt><dd>How many students the forecast is wrong by, on average. Lower is better.</dd></div>
+      <div><dt>R²</dt><dd>How much of the rise and fall in attendance the forecast explains. 1 is perfect, 0 is no better than saying the average.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="cta-section anim-fade-up">
+    <div class="cta-inner">
+      <h2 class="cta-title">See tomorrow's list</h2>
+      {% if session.get('username') %}
+      <p class="cta-desc">The dashboard shows what to cook tomorrow.</p>
+      <a href="{{ url_for('dashboard') }}" class="btn-gold btn-lg-custom"><i class="bi bi-grid-1x2"></i> Open the dashboard</a>
+      {% else %}
+      <p class="cta-desc">Log in to open the dashboard.</p>
+      <a href="{{ url_for('login') }}" class="btn-gold btn-lg-custom"><i class="bi bi-box-arrow-in-right"></i> Go to Login</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% include '_home_footer.html' %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/home.js') }}"></script>
+</body>
+</html>

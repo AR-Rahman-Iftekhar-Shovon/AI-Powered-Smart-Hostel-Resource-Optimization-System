@@ -33,11 +33,11 @@
           <div class="ms-dot {% if result or metrics %}online{% else %}warning{% endif %}"></div>
           <div>
             <div class="ms-title">
-              {% if result %}Model Retrained Successfully{% elif metrics %}{{ metrics.model }} is in use{% else %}Not trained yet{% endif %}
+              {% if result %}Model Retrained Successfully{% elif metrics %}The forecast is ready{% else %}Not trained yet{% endif %}
             </div>
             <div class="ms-sub">
               {% if result %}
-                Trained on {{ result.train_records }} records
+                Learned from {{ result.train_records }} meals, tested on {{ result.test_records }}
               {% elif metrics %}
                 Trained on {{ metrics.trained_at }}. Off by about {{ metrics.test_mae|round|int }} students per meal in tests on simulated data.
               {% else %}
@@ -64,31 +64,31 @@
             <div class="pipe-icon teal"><i class="bi bi-database"></i></div>
             <div>
               <div class="pipe-title">Load Data</div>
-              <div class="pipe-desc">Read the latest attendance from MySQL</div>
+              <div class="pipe-desc">Read all recorded meals from the database</div>
             </div>
           </div>
           <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
           <div class="pipe-step">
             <div class="pipe-icon gold"><i class="bi bi-diagram-3"></i></div>
             <div>
-              <div class="pipe-title">Compare Models</div>
-              <div class="pipe-desc">Train four models and keep the best one</div>
+              <div class="pipe-title">Compare Methods</div>
+              <div class="pipe-desc">Four methods learn from the records</div>
             </div>
           </div>
           <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
           <div class="pipe-step">
             <div class="pipe-icon green"><i class="bi bi-graph-up"></i></div>
             <div>
-              <div class="pipe-title">Evaluate</div>
-              <div class="pipe-desc">Test it on the newest 20% of days</div>
+              <div class="pipe-title">Test</div>
+              <div class="pipe-desc">Check the best one on days it has not seen</div>
             </div>
           </div>
           <div class="pipe-arrow"><i class="bi bi-arrow-down"></i></div>
           <div class="pipe-step">
             <div class="pipe-icon gold"><i class="bi bi-save"></i></div>
             <div>
-              <div class="pipe-title">Save Model</div>
-              <div class="pipe-desc">Export to ml/trained_model.pkl</div>
+              <div class="pipe-title">Save</div>
+              <div class="pipe-desc">Use it for the next forecasts</div>
             </div>
           </div>
         </div>
@@ -136,23 +136,23 @@
         <div class="metrics-grid">
           <div class="metric-item">
             <div class="metric-icon teal"><i class="bi bi-bullseye"></i></div>
-            <div class="metric-val text-teal mono">{{ result.test_r2 }}</div>
-            <div class="metric-label">R² Score</div>
+            <div class="metric-val text-teal mono">{{ [(result.test_r2 * 100)|round|int, 0]|max }}%</div>
+            <div class="metric-label">Attendance Pattern Explained</div>
           </div>
           <div class="metric-item">
             <div class="metric-icon gold"><i class="bi bi-activity"></i></div>
             <div class="metric-val text-gold mono">{{ result.test_mae }}</div>
-            <div class="metric-label">Test MAE</div>
+            <div class="metric-label">Average Error (Students)</div>
           </div>
           <div class="metric-item">
             <div class="metric-icon green"><i class="bi bi-table"></i></div>
             <div class="metric-val mono" style="color:var(--success)">{{ result.train_records }}</div>
-            <div class="metric-label">Train Records</div>
+            <div class="metric-label">Meals Learned From</div>
           </div>
           <div class="metric-item">
             <div class="metric-icon gold"><i class="bi bi-clipboard-data"></i></div>
             <div class="metric-val mono">{{ result.test_records }}</div>
-            <div class="metric-label">Test Records</div>
+            <div class="metric-label">Meals Tested</div>
           </div>
         </div>
 
@@ -161,7 +161,7 @@
         <!-- Model comparison -->
         <div class="perf-section">
           <div style="font-size:12px;color:var(--text-secondary);margin-bottom:8px;">
-            Models compared (average error in students, lower is better)
+            Methods compared (average error in students, lower is better)
           </div>
           {% for name, error in result.cv_mae.items() %}
           <div class="d-flex justify-content-between" style="font-size:13px;padding:4px 0;">
@@ -238,13 +238,13 @@
     <div class="card anim-fade-up delay-2">
       <div class="card-header">
         <div class="card-title">
-          <i class="bi bi-diagram-3 text-gold me-2"></i> Model Architecture
+          <i class="bi bi-diagram-3 text-gold me-2"></i> About the Model
         </div>
       </div>
       <div class="card-body">
         <div class="arch-grid">
           <div class="arch-item">
-            <div class="arch-label">Algorithm</div>
+            <div class="arch-label">Method</div>
             <div class="arch-val">{{ metrics.model if metrics else 'Not trained yet' }}</div>
           </div>
           <div class="arch-item">
@@ -252,30 +252,30 @@
             <div class="arch-val">Scikit-learn</div>
           </div>
           <div class="arch-item">
-            <div class="arch-label">Features</div>
-            <div class="arch-val">4 input features</div>
+            <div class="arch-label">Looks at</div>
+            <div class="arch-val">4 things</div>
           </div>
           <div class="arch-item">
-            <div class="arch-label">Target</div>
-            <div class="arch-val">attendance_rate</div>
+            <div class="arch-label">Predicts</div>
+            <div class="arch-val">Share of students who eat</div>
           </div>
           <div class="arch-item">
-            <div class="arch-label">Split</div>
-            <div class="arch-val">80% train / 20% test</div>
+            <div class="arch-label">Days used</div>
+            <div class="arch-val">80% to learn, 20% to test</div>
           </div>
           <div class="arch-item">
-            <div class="arch-label">Output</div>
+            <div class="arch-label">Saved as</div>
             <div class="arch-val">trained_model.pkl</div>
           </div>
         </div>
         <div class="divider"></div>
         <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;
-                    color:var(--text-muted);margin-bottom:10px;">Input Features</div>
+                    color:var(--text-muted);margin-bottom:10px;">The forecast looks at</div>
         <div class="features-list">
-          <span class="feat-chip"><i class="bi bi-calendar-week"></i> day_of_week</span>
-          <span class="feat-chip"><i class="bi bi-sun"></i> is_weekend</span>
-          <span class="feat-chip"><i class="bi bi-calendar-event"></i> is_holiday</span>
-          <span class="feat-chip"><i class="bi bi-egg-fried"></i> meal_type</span>
+          <span class="feat-chip"><i class="bi bi-calendar-week"></i> Day of the week</span>
+          <span class="feat-chip"><i class="bi bi-sun"></i> Weekend</span>
+          <span class="feat-chip"><i class="bi bi-calendar-event"></i> Public holiday</span>
+          <span class="feat-chip"><i class="bi bi-egg-fried"></i> Meal</span>
         </div>
       </div>
     </div>

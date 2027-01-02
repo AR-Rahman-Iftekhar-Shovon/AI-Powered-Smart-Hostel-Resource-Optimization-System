@@ -50,7 +50,10 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  text-decoration: none;
 }
+.home-nav-link { margin-right: 10px; font-size: 14px; font-weight: 600; color: var(--text-primary); text-decoration: none; white-space: nowrap; }
+.home-nav-link:hover { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 5px; }
 .home-nav-icon { font-size: 28px; }
 .home-nav-title {
   display: block;
@@ -426,6 +429,7 @@
   .home-footer { padding: 20px; flex-direction: column; gap: 6px; }
 }
 @media (max-width: 600px) {
+  .home-nav-link { display: none; } /* The "See How It Works" button is in the hero */
   .dev-card { grid-template-columns: 1fr; }
   .dev-photo { min-height: 0; aspect-ratio: 1; }
   .dev-email { width: 100%; justify-content: center; padding-inline: 8px; font-size: 12px; }

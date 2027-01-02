@@ -53,7 +53,7 @@ each food to prepare.
     </td>
     <td width="50%" valign="top">
       <b>Record a meal</b><br>Tick who ate and save the whole hostel at once.<br><br>
-      <img src="docs/images/record-meal.webp" alt="List of students with a tick box for each one who ate lunch">
+      <img src="static/images/app-record-meal.webp" alt="List of students with a tick box for each one who ate lunch">
     </td>
   </tr>
   <tr>

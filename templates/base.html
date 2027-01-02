@@ -76,7 +76,7 @@
       <a href="{{ url_for('predict') }}"
          class="nav-link {% if request.endpoint == 'predict' %}active{% endif %}">
         <i class="bi bi-cpu"></i><span>AI Prediction</span>
-        <span class="nav-badge ai-badge">ML</span>
+        <span class="nav-badge ai-badge">AI</span>
       </a>
     </div>
 
@@ -99,6 +99,11 @@
       <a href="{{ url_for('system_status') }}"
          class="nav-link {% if request.endpoint == 'system_status' %}active{% endif %}">
         <i class="bi bi-activity"></i><span>System Status</span>
+      </a>
+    </div>
+    <div class="nav-item">
+      <a href="{{ url_for('how_it_works') }}" class="nav-link">
+        <i class="bi bi-question-circle"></i><span>How It Works</span>
       </a>
     </div>
     <div class="nav-item">

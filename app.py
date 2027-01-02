@@ -133,6 +133,34 @@ def home():
     return render_template('home.html')
 
 
+def attendance_pattern():
+    """Average share of students who eat, by weekday and on holidays. None if there is no data."""
+    try:
+        df = pd.read_csv(os.path.join(PROJECT_ROOT, 'data', 'attendance_features.csv'))
+        normal = df[df['is_holiday'] == 0].groupby('day_of_week')['attendance_rate'].mean()
+        weekend = set(df.loc[df['is_weekend'] == 1, 'day_of_week'])
+
+        def bar(name, rate, kind):
+            return {'name': name, 'percent': round(rate * 100), 'out_of_ten': round(rate * 10), 'kind': kind}
+
+        # Working days first, then the weekend, so the difference is easy to see
+        days = [d for d in DAYS if d in normal.index and d not in weekend] + [d for d in reversed(DAYS) if d in weekend]
+        bars = [bar(day, normal[day], 'weekend' if day in weekend else 'weekday') for day in days]
+        holiday = df.loc[df['is_holiday'] == 1, 'attendance_rate']
+        if len(holiday):
+            bars.append(bar('Public holiday', holiday.mean(), 'holiday'))
+        return bars
+    except (OSError, KeyError, ValueError) as e:
+        print(f"Attendance pattern error: {e}")
+        return None
+
+
+@app.route('/how-it-works')
+def how_it_works():
+    """Public page that explains the system in plain language."""
+    return render_template('how_it_works.html', pattern=attendance_pattern())
+
+
 # ════════════════════════════════════════
 #  AUTH
 # ════════════════════════════════════════
