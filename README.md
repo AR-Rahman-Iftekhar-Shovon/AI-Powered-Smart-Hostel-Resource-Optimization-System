@@ -66,6 +66,12 @@ each food to prepare.
       <img src="static/images/app-reports.webp" alt="Reports page with attendance charts">
     </td>
   </tr>
+  <tr>
+    <td colspan="2" valign="top">
+      <b>Food wastage</b><br>See what was left over, and what cooking for the forecast would have saved or left short.<br><br>
+      <img src="static/images/app-wastage.webp" alt="Food wastage page: weights of each meal compared with the food needed for the forecast">
+    </td>
+  </tr>
 </table>
 
 <table>
