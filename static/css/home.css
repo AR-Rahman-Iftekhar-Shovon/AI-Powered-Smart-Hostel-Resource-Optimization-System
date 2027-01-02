@@ -81,20 +81,6 @@
 
 .hero-inner { flex: 1; max-width: 640px; }
 
-.hero-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: rgba(245,166,35,0.1);
-  border: 1px solid rgba(245,166,35,0.25);
-  color: var(--gold);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 7px 16px;
-  border-radius: 20px;
-  margin-bottom: 28px;
-}
-
 .hero-big-title {
   font-size: 62px;
   font-weight: 800;
@@ -109,6 +95,15 @@
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
+}
+
+.hero-tagline {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
+  color: var(--text-primary);
+  margin-bottom: 16px;
 }
 
 .hero-para {
@@ -414,7 +409,8 @@
 @media (max-width: 768px) {
   .home-nav    { padding: 14px 20px; }
   .hero-section { padding: 60px 20px 40px; }
-  .hero-big-title { font-size: 36px; letter-spacing: -1.5px; }
+  .hero-big-title { font-size: 38px; letter-spacing: -1.5px; margin-bottom: 16px; }
+  .hero-tagline { font-size: 21px; letter-spacing: -0.4px; }
   .features-section, .shots-section, .tech-section, .dev-section, .cta-section { padding: 56px 20px; }
   .features-grid { grid-template-columns: 1fr; }
   .section-title { font-size: 28px; }
