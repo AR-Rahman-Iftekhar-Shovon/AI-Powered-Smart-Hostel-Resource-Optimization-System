@@ -207,14 +207,14 @@
 
 
 <!-- ═══ RECORD ATTENDANCE MODAL ═══ -->
-<div class="modal-overlay" id="recordModalOverlay" onclick="closeRecordModal()"></div>
-<div class="side-modal" id="recordModal">
+<div class="modal-overlay" id="recordModalOverlay" onclick="closePanel()"></div>
+<div class="side-modal" id="recordModal" role="dialog" aria-modal="true" aria-labelledby="recordModalTitle">
   <div class="side-modal-header">
     <div>
-      <div class="side-modal-title">Record Attendance</div>
+      <div class="side-modal-title" id="recordModalTitle">Record Attendance</div>
       <div class="side-modal-sub">Mark a student's meal attendance</div>
     </div>
-    <button class="modal-close" onclick="closeRecordModal()">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closePanel()">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
@@ -291,7 +291,7 @@
       <button type="submit" class="btn-gold flex-fill justify-content-center">
         <i class="bi bi-check-circle"></i> Save Record
       </button>
-      <button type="button" class="btn-ghost" onclick="closeRecordModal()">
+      <button type="button" class="btn-ghost" onclick="closePanel()">
         Cancel
       </button>
     </div>

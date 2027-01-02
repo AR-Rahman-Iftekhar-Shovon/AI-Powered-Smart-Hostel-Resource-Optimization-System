@@ -3,13 +3,55 @@
    Author: AR Rahman Iftekhar Shovon
 ═══════════════════════════════════════════ */
 
+// ── Popups and the mobile sidebar. One can be open at a time. While it is open the
+//    keyboard stays inside it, and closing it returns to the button that opened it.
+let openedPanel = null;
+
+function openPanel(id, firstFocus) {
+  closePanel();
+  const panel   = document.getElementById(id);
+  const overlay = document.getElementById(`${id}Overlay`);
+  openedPanel = { panel, overlay, opener: document.activeElement };
+  // Buttons with their own transition would stay hidden for one more frame and refuse focus
+  panel.classList.add('open', 'opening');
+  overlay.classList.add('show');
+  panel.querySelector(firstFocus).focus();
+  panel.classList.remove('opening');
+}
+
+function closePanel() {
+  if (!openedPanel) return;
+  const { panel, overlay, opener } = openedPanel;
+  openedPanel = null;
+  panel.classList.remove('open');
+  overlay.classList.remove('show');
+  opener.focus({ preventScroll: true });
+}
+
+document.addEventListener('keydown', (e) => {
+  if (!openedPanel) return;
+  if (e.key === 'Escape') closePanel();
+  if (e.key !== 'Tab') return;
+  const { panel } = openedPanel;
+  const controls = [...panel.querySelectorAll('a[href], button, input:not([type=hidden]), select')]
+    .filter(el => !el.disabled && el.offsetParent);
+  const first = controls[0], last = controls[controls.length - 1];
+  const inside = panel.contains(document.activeElement);
+  if (e.shiftKey ? document.activeElement === first || !inside : document.activeElement === last || !inside) {
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  }
+});
+
 // ── Sidebar Toggle (mobile)
 function toggleSidebar() {
-  const sidebar = document.getElementById('sidebar');
-  const overlay = document.getElementById('sidebarOverlay');
-  sidebar.classList.toggle('open');
-  overlay.classList.toggle('show');
+  if (openedPanel) closePanel();
+  else openPanel('sidebar', '.nav-link');
 }
+// On a wide screen the sidebar is always visible, so it must not hold the keyboard
+matchMedia('(min-width: 769px)').addEventListener('change', (e) => {
+  if (e.matches && openedPanel?.panel.id === 'sidebar') closePanel();
+});
 
 // ── Chart text follows the theme, also when it is switched
 function useThemeInCharts() {

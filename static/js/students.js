@@ -4,12 +4,7 @@
 
 // ── ADD MODAL
 function openAddModal() {
-  document.getElementById('addModal').classList.add('open');
-  document.getElementById('addModalOverlay').classList.add('show');
-}
-function closeAddModal() {
-  document.getElementById('addModal').classList.remove('open');
-  document.getElementById('addModalOverlay').classList.remove('show');
+  openPanel('addModal', '[name=name]');
 }
 
 // ── EDIT MODAL
@@ -29,12 +24,7 @@ function openEditModal(button) {
   // Set form action URL
   document.getElementById('editForm').action = `/students/update/${id}`;
 
-  document.getElementById('editModal').classList.add('open');
-  document.getElementById('editModalOverlay').classList.add('show');
-}
-function closeEditModal() {
-  document.getElementById('editModal').classList.remove('open');
-  document.getElementById('editModalOverlay').classList.remove('show');
+  openPanel('editModal', '[name=name]');
 }
 
 // ── DELETE MODAL
@@ -43,12 +33,7 @@ function confirmDelete(button) {
   document.getElementById('deleteDesc').textContent =
     `Are you sure you want to delete "${name}"? This cannot be undone.`;
   document.getElementById('deleteForm').action = `/students/delete/${id}`;
-  document.getElementById('deleteModal').classList.add('open');
-  document.getElementById('deleteModalOverlay').classList.add('show');
-}
-function closeDeleteModal() {
-  document.getElementById('deleteModal').classList.remove('open');
-  document.getElementById('deleteModalOverlay').classList.remove('show');
+  openPanel('deleteModal', '.btn-ghost');  // Cancel, so Enter does not delete
 }
 
 // ── SEARCH & FILTER
@@ -78,12 +63,3 @@ function filterStudents() {
   const label = document.getElementById('countLabel');
   if (label) label.textContent = `Showing ${visible} student(s)`;
 }
-
-// ── Close modals on Escape key
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeAddModal();
-    closeEditModal();
-    closeDeleteModal();
-  }
-});

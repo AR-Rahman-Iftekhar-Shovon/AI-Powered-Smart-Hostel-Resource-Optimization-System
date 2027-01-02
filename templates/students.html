@@ -147,14 +147,14 @@
 
 
 <!-- ═══ ADD MODAL ═══ -->
-<div class="modal-overlay" id="addModalOverlay" onclick="closeAddModal()"></div>
-<div class="side-modal" id="addModal">
+<div class="modal-overlay" id="addModalOverlay" onclick="closePanel()"></div>
+<div class="side-modal" id="addModal" role="dialog" aria-modal="true" aria-labelledby="addModalTitle">
   <div class="side-modal-header">
     <div>
-      <div class="side-modal-title">Add New Student</div>
+      <div class="side-modal-title" id="addModalTitle">Add New Student</div>
       <div class="side-modal-sub">Fill in the student details</div>
     </div>
-    <button class="modal-close" onclick="closeAddModal()">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closePanel()">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
@@ -192,21 +192,21 @@
       <button type="submit" class="btn-gold flex-fill justify-content-center">
         <i class="bi bi-check-circle"></i> Save Student
       </button>
-      <button type="button" class="btn-ghost" onclick="closeAddModal()">Cancel</button>
+      <button type="button" class="btn-ghost" onclick="closePanel()">Cancel</button>
     </div>
   </form>
 </div>
 
 
 <!-- ═══ EDIT MODAL ═══ -->
-<div class="modal-overlay" id="editModalOverlay" onclick="closeEditModal()"></div>
-<div class="side-modal" id="editModal">
+<div class="modal-overlay" id="editModalOverlay" onclick="closePanel()"></div>
+<div class="side-modal" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
   <div class="side-modal-header">
     <div>
-      <div class="side-modal-title">Edit Student</div>
+      <div class="side-modal-title" id="editModalTitle">Edit Student</div>
       <div class="side-modal-sub">Update student information</div>
     </div>
-    <button class="modal-close" onclick="closeEditModal()">
+    <button type="button" class="modal-close" aria-label="Close" onclick="closePanel()">
       <i class="bi bi-x-lg"></i>
     </button>
   </div>
@@ -241,17 +241,17 @@
       <button type="submit" class="btn-gold flex-fill justify-content-center">
         <i class="bi bi-check-circle"></i> Update Student
       </button>
-      <button type="button" class="btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button type="button" class="btn-ghost" onclick="closePanel()">Cancel</button>
     </div>
   </form>
 </div>
 
 
 <!-- ═══ DELETE CONFIRM ═══ -->
-<div class="modal-overlay" id="deleteModalOverlay" onclick="closeDeleteModal()"></div>
-<div class="confirm-modal" id="deleteModal">
+<div class="modal-overlay" id="deleteModalOverlay" onclick="closePanel()"></div>
+<div class="confirm-modal" id="deleteModal" role="alertdialog" aria-modal="true" aria-labelledby="deleteModalTitle" aria-describedby="deleteDesc">
   <div class="confirm-icon">🗑️</div>
-  <div class="confirm-title">Delete Student?</div>
+  <div class="confirm-title" id="deleteModalTitle">Delete Student?</div>
   <div class="confirm-desc" id="deleteDesc">This action cannot be undone.</div>
   <div class="d-flex gap-2 mt-4">
     <form method="POST" id="deleteForm" style="flex:1;">
@@ -260,7 +260,7 @@
         <i class="bi bi-trash"></i> Yes, Delete
       </button>
     </form>
-    <button class="btn-ghost flex-fill" onclick="closeDeleteModal()">Cancel</button>
+    <button class="btn-ghost flex-fill" onclick="closePanel()">Cancel</button>
   </div>
 </div>
 {% endif %}

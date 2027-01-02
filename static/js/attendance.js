@@ -4,12 +4,7 @@
 
 // ── Record Modal
 function openRecordModal() {
-  document.getElementById('recordModal').classList.add('open');
-  document.getElementById('recordModalOverlay').classList.add('show');
-}
-function closeRecordModal() {
-  document.getElementById('recordModal').classList.remove('open');
-  document.getElementById('recordModalOverlay').classList.remove('show');
+  openPanel('recordModal', '[name=student_id]');
 }
 
 // ── Search and meal filter
@@ -27,8 +22,3 @@ function filterRecords() {
   document.getElementById('attCount').textContent = `${visible} Records`;
   document.getElementById('attNone').hidden = visible > 0 || !document.querySelector('.att-row');
 }
-
-// ── Escape key closes modal
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') closeRecordModal();
-});

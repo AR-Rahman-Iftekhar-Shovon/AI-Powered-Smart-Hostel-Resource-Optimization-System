@@ -1,4 +1,5 @@
 """Pages, login and forms of the web app."""
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -26,6 +27,18 @@ def test_private_pages_need_login(visitor, url):
 def test_private_pages_open_after_login(db, admin, url):
     response = admin.get(url)
     assert response.status_code == 200 and 'flash-error' not in response.text
+
+
+@pytest.mark.parametrize('url, popups', [
+    ('/students', ['addModal', 'editModal', 'deleteModal']),
+    ('/attendance', ['recordModal']),
+])
+def test_popups_are_announced_as_dialogs(db, admin, url, popups):
+    html = admin.get(url).text
+    for popup in popups:
+        tag = re.search(f'<div [^>]*id="{popup}"[^>]*>', html).group()
+        assert 'dialog"' in tag and 'aria-modal="true"' in tag
+        assert f'aria-labelledby="{popup}Title"' in tag and f'id="{popup}Title"' in html
 
 
 def test_unknown_page_gives_404(visitor):

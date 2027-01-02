@@ -629,6 +629,7 @@ body {
   z-index: 999;
   backdrop-filter: blur(2px);
 }
+.opening * { transition: none !important; }  /* see openPanel() in main.js */
 
 /* ════════════════════════════════════════
    UTILITY CLASSES
@@ -862,8 +863,16 @@ h1 .text-teal, .hero-stat-val.text-teal, .mini-stat-value.text-teal, .metric-val
 @media (max-width: 768px) {
   .phone-cards .phone-hide, .phone-cards th:first-child { display: none; }
   .page-header.d-flex { flex-wrap: wrap; gap: 14px; }
-  .sidebar { transform: translateX(-100%); }
-  .sidebar.open { transform: translateX(0); }
+  .sidebar {
+    transform: translateX(-100%);
+    visibility: hidden;  /* closed: not reachable with Tab */
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1), visibility 0.35s;
+  }
+  .sidebar.open {
+    transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+  }
   .sidebar-overlay.show { display: block; }
   .main-wrapper { margin-left: 0; }
   .topbar-toggle { display: flex !important; }
