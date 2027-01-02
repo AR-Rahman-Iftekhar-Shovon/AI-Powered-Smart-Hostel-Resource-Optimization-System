@@ -122,6 +122,3 @@
   .week-row { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 20px; }
   .week-day { grid-column: 1 / -1; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .menu-btn { transition: none; }
-}

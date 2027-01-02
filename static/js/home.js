@@ -25,7 +25,10 @@ window.addEventListener('DOMContentLoaded', () => {
     anchor.addEventListener('click', function(e) {
       e.preventDefault();
       const target = document.querySelector(this.getAttribute('href'));
-      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (target) {
+        const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        target.scrollIntoView({ behavior: lessMotion ? 'auto' : 'smooth', block: 'start' });
+      }
     });
   });
 

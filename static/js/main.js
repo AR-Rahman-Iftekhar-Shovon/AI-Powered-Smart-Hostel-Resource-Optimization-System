@@ -117,10 +117,15 @@ window.addEventListener('DOMContentLoaded', () => {
   // ── Animated number counter
   // Usage: <div class="stat-value" data-target="150">0</div>
   // For decimals: data-target="92.5"
+  const lessMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const counters = document.querySelectorAll('.stat-value[data-target]');
   counters.forEach(el => {
     const target    = parseFloat(el.getAttribute('data-target'));
     const isFloat   = el.getAttribute('data-target').includes('.');
+    if (lessMotion) {
+      el.textContent = isFloat ? target.toFixed(1) : Math.round(target);
+      return;
+    }
     const duration  = 1200;
     const steps     = 50;
     const increment = target / steps;

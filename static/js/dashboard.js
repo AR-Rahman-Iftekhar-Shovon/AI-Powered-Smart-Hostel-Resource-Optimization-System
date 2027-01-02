@@ -13,6 +13,7 @@ window.addEventListener('DOMContentLoaded', () => {
 
   // ── Chart default style
   useThemeInCharts();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) Chart.defaults.animation = false;
   Chart.defaults.font.family     = "'Sora', sans-serif";
   Chart.defaults.font.size       = 12;
   Chart.defaults.plugins.legend.labels.usePointStyle = true;
