@@ -2,9 +2,12 @@
 
 {% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
-{% block page_subtitle %}Overview of today's hostel resource status{% endblock %}
+{% block page_subtitle %}Tomorrow's cooking list and today's attendance{% endblock %}
 
 {% block content %}
+{% if load_failed %}
+{% include "_load_error.html" %}
+{% else %}
 
 <!-- ═══ PAGE HEADER ═══ -->
 <div class="page-header d-flex align-items-center justify-content-between">
@@ -243,7 +246,7 @@
         </div>
         <div class="status-row">
           <span class="status-row-label"><i class="bi bi-cpu me-2"></i>ML Model</span>
-          <span class="badge-teal">Loaded</span>
+          <span class="{% if tomorrow %}badge-teal{% else %}badge-gold{% endif %}">{% if tomorrow %}Loaded{% else %}Not trained{% endif %}</span>
         </div>
         <div class="status-row">
           <span class="status-row-label"><i class="bi bi-braces me-2"></i>Flask Server</span>
@@ -305,7 +308,7 @@
   </div>
 
 </div>
-
+{% endif %}
 {% endblock %}
 
 
@@ -315,6 +318,7 @@
 
 
 {% block extra_js %}
+{% if not load_failed %}
 <script>
   // ── Data from Flask/Python
   const chartLabels   = {{ chart_labels | tojson }};
@@ -324,4 +328,5 @@
   const presentToday  = {{ stats.present_today }};
 </script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endif %}
 {% endblock %}

@@ -9,6 +9,9 @@
 {% endblock %}
 
 {% block content %}
+{% if load_failed %}
+{% include "_load_error.html" %}
+{% else %}
 
 <!-- ═══ PAGE HEADER ═══ -->
 <div class="page-header d-flex align-items-center justify-content-between">
@@ -137,6 +140,7 @@
           {% endif %}
         </tbody>
       </table>
+      <p class="no-match" id="studentNone" hidden>No student matches this search.</p>
     </div>
   </div>
 </div>
@@ -259,9 +263,11 @@
     <button class="btn-ghost flex-fill" onclick="closeDeleteModal()">Cancel</button>
   </div>
 </div>
-
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
+{% if not load_failed %}
 <script src="{{ url_for('static', filename='js/students.js') }}"></script>
+{% endif %}
 {% endblock %}

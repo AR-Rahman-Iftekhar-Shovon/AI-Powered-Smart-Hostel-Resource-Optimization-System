@@ -33,14 +33,4 @@ window.addEventListener('DOMContentLoaded', () => {
       '.anim-fade-up, .anim-fade-down, .anim-fade-left, .anim-fade-right, .anim-zoom-in'
     ).forEach(el => el.classList.add('animated'));
   }, 100);
-
-  // Auto-dismiss flash
-  setTimeout(() => {
-    const fc = document.getElementById('flashContainer');
-    if (fc) {
-      fc.style.transition = 'opacity 0.5s';
-      fc.style.opacity    = '0';
-      setTimeout(() => fc.remove(), 500);
-    }
-  }, 4500);
 });

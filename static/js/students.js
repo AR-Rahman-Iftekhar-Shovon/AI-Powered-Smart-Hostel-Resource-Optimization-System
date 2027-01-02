@@ -74,6 +74,7 @@ function filterStudents() {
     }
   });
 
+  document.getElementById('studentNone').hidden = visible > 0 || !rows.length;
   const label = document.getElementById('countLabel');
   if (label) label.textContent = `Showing ${visible} student(s)`;
 }

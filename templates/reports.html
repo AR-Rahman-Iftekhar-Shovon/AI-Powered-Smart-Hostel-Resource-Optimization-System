@@ -9,6 +9,9 @@
 {% endblock %}
 
 {% block content %}
+{% if load_failed %}
+{% include "_load_error.html" %}
+{% else %}
 
 <!-- ═══ PAGE HEADER ═══ -->
 <div class="page-header d-flex align-items-center justify-content-between">
@@ -106,7 +109,8 @@
                 <div class="empty-state">
                   <div class="empty-icon">📊</div>
                   <div class="empty-title">No data available</div>
-                  <div class="empty-desc">Make sure attendance records exist.</div>
+                  <div class="empty-desc">Record a meal and the numbers appear here.</div>
+                  <a class="btn-gold mt-3" href="{{ url_for('meal_attendance') }}"><i class="bi bi-list-check"></i> Record a Meal</a>
                 </div>
               </td></tr>
             {% endif %}
@@ -264,8 +268,13 @@
             {% else %}
               <tr><td colspan="7">
                 <div class="empty-state">
+                  {% if attendance_summary %}
                   <div class="empty-icon">✅</div>
-                  <div class="empty-title">All students have good attendance!</div>
+                  <div class="empty-title">No student is below {{ low_limit }}%</div>
+                  {% else %}
+                  <div class="empty-icon">📊</div>
+                  <div class="empty-title">No attendance recorded yet</div>
+                  {% endif %}
                 </div>
               </td></tr>
             {% endif %}
@@ -343,13 +352,15 @@
     </div>
   </div>
 </div>
-
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
+{% if not load_failed %}
 <script>
   const attendanceSummaryData = {{ attendance_summary | tojson }};
   const mealWiseData = {{ meal_wise | tojson }};
 </script>
 <script src="{{ url_for('static', filename='js/reports.js') }}"></script>
+{% endif %}
 {% endblock %}

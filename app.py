@@ -2,7 +2,7 @@
 ═══════════════════════════════════════════════════════════════
   SMART HOSTEL AI — FLASK WEB APPLICATION
   Author : AR Rahman Iftekhar Shovon
-  Project: AI-Driven Smart Hostel Resource Optimization System
+  Project: SmartHostel AI, Meal Demand Forecasting & Kitchen Planning System
 ═══════════════════════════════════════════════════════════════
 """
 
@@ -45,10 +45,8 @@ try:
         query_6_low_attendance_students,
         LOW_ATTENDANCE_LIMIT,
     )
-    DB_CONNECTED = True
 except Exception as e:
     print(f"[WARNING] Core modules error: {e}")
-    DB_CONNECTED = False
 
 
 from core.menu_operations import (
@@ -91,6 +89,19 @@ CSRFProtect(app)
 def handle_csrf_error(error):
     flash('Nothing was changed, because the page was out of date. Please try again.', 'error')
     return redirect(url_for('dashboard' if 'username' in session else 'login'))
+
+
+@app.errorhandler(404)
+@app.errorhandler(405)
+def handle_missing_page(error):
+    return render_template('error.html', icon='signpost-split', title='Page not found',
+                           message='This page does not exist. The link may be old or mistyped.'), error.code
+
+
+@app.errorhandler(500)
+def handle_server_error(error):
+    return render_template('error.html', icon='exclamation-triangle', title='Something went wrong',
+                           message='The page could not be shown. Go back and try again.'), 500
 
 
 @app.context_processor
@@ -175,8 +186,11 @@ def dashboard():
     chart_actual    = []
     chart_predicted = []
 
+    conn = create_connection()
+    if not conn:
+        return render_template('dashboard.html', load_failed=True)
+
     try:
-        conn   = create_connection()
         cursor = conn.cursor()
 
         cursor.execute("SELECT COUNT(*) FROM students")
@@ -257,7 +271,7 @@ def dashboard():
         chart_labels    = chart_labels,
         chart_actual    = chart_actual,
         chart_predicted = chart_predicted,
-        db_connected    = DB_CONNECTED,
+        db_connected    = True,
     )
 
 
@@ -276,12 +290,13 @@ def read_student_form():
 @app.route('/students')
 @login_required
 def students():
-    all_students = []
-    try:
-        all_students = get_all_students()
-    except Exception as e:
-        flash(f'Error loading students: {str(e)}', 'error')
-    return render_template('students.html', students=all_students, limits=STUDENT_LIMITS)
+    all_students = get_all_students()
+    return render_template(
+        'students.html',
+        students    = all_students,
+        load_failed = all_students is None,
+        limits      = STUDENT_LIMITS,
+    )
 
 
 @app.route('/students/add', methods=['POST'])
@@ -479,8 +494,6 @@ def redirect_to_attendance():
 @app.route('/attendance')
 @login_required
 def attendance():
-    history       = []
-    all_students  = []
     today         = datetime.now().strftime('%Y-%m-%d')
     selected_date = request.args.get('date', today)
 
@@ -490,18 +503,14 @@ def attendance():
         flash('That date is not valid, so today is shown.', 'error')
         selected_date = today
 
-    try:
-        records = get_attendance_by_date(selected_date)
-        if records:
-            history = records
-        all_students = get_all_students()
-    except Exception as e:
-        flash(f'Error loading attendance: {str(e)}', 'error')
+    history      = get_attendance_by_date(selected_date)
+    all_students = get_all_students()
 
     return render_template(
         'attendance.html',
         history       = history,
         students      = all_students,
+        load_failed   = history is None or all_students is None,
         selected_date = selected_date,
         today         = today,
     )
@@ -641,38 +650,18 @@ def predict():
 #  REPORTS
 # ════════════════════════════════════════
 def normalize_rows(rows):
-    """Convert all dict keys to lowercase for safe Jinja2 access"""
-    if not rows:
-        return []
+    """Convert all dict keys to lowercase for safe Jinja2 access. None (a failed query) stays None."""
+    if rows is None:
+        return None
     return [{k.lower(): v for k, v in row.items()} for row in rows]
 
 @app.route('/reports')
 @login_required
 def reports():
-    attendance_summary = []
-    meal_wise          = []
-    low_attendance     = []
-    above_average      = []
-
-    try:
-        attendance_summary = normalize_rows(query_1_student_attendance_summary())
-    except Exception as e:
-        print(f'[Reports] attendance_summary error: {e}')
-
-    try:
-        meal_wise = normalize_rows(query_2_meal_wise_attendance())
-    except Exception as e:
-        print(f'[Reports] meal_wise error: {e}')
-
-    try:
-        low_attendance = normalize_rows(query_6_low_attendance_students())
-    except Exception as e:
-        print(f'[Reports] low_attendance error: {e}')
-
-    try:
-        above_average = normalize_rows(query_3_students_above_average_attendance())
-    except Exception as e:
-        print(f'[Reports] above_average error: {e}')
+    attendance_summary = normalize_rows(query_1_student_attendance_summary())
+    meal_wise          = normalize_rows(query_2_meal_wise_attendance())
+    low_attendance     = normalize_rows(query_6_low_attendance_students())
+    above_average      = normalize_rows(query_3_students_above_average_attendance())
 
     return render_template(
         'reports.html',
@@ -681,6 +670,7 @@ def reports():
         low_attendance     = low_attendance,
         above_average      = above_average,
         low_limit          = LOW_ATTENDANCE_LIMIT,
+        load_failed        = None in (attendance_summary, meal_wise, low_attendance, above_average),
     )
 
 
@@ -722,8 +712,12 @@ def system_status():
         'train_records'   : 0,
     }
 
+    conn = create_connection()
+    if not conn:
+        flash('The database did not answer. Check that MySQL is running, then reload this page.', 'error')
+        return render_template('system_status.html', status=status_info)
+
     try:
-        conn   = create_connection()
         cursor = conn.cursor()
         status_info['db_connected'] = True
 

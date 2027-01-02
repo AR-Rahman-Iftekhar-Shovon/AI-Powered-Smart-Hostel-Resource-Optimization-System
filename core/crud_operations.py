@@ -163,11 +163,11 @@ def get_student_by_id(Student_ID):
 
 def get_all_students():
     """
-    SELECT - Get all students from database
+    SELECT - Get all students from database. Returns None on failure.
     """
     connection = create_connection()
     if not connection:
-        return []
+        return None
     
     try:
         cursor = connection.cursor(dictionary=True)
@@ -178,7 +178,7 @@ def get_all_students():
         
     except Error as e:
         print(f"Error fetching all students: {e}")
-        return []
+        return None
     finally:
         cursor.close()
         close_connection(connection)

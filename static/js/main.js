@@ -11,16 +11,30 @@ function toggleSidebar() {
   overlay.classList.toggle('show');
 }
 
+// ── Show progress on the pressed button and stop a second click from sending twice
+document.addEventListener('submit', (e) => {
+  const button = e.submitter || e.target.querySelector('[type=submit]');
+  if (e.defaultPrevented || !button || button.disabled) return;
+  button.classList.add('is-loading');
+  button.disabled = true;
+});
+// The Back button may bring the page back with the button still locked
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('.is-loading').forEach(button => {
+    button.classList.remove('is-loading');
+    button.disabled = false;
+  });
+});
+
 window.addEventListener('DOMContentLoaded', () => {
 
-  // ── Auto-dismiss flash messages
+  // ── Auto-dismiss flash messages. Errors stay until the user closes them.
   setTimeout(() => {
-    const fc = document.getElementById('flashContainer');
-    if (fc) {
-      fc.style.transition = 'opacity 0.5s';
-      fc.style.opacity = '0';
-      setTimeout(() => fc.remove(), 500);
-    }
+    document.querySelectorAll('.flash-msg:not(.flash-error)').forEach(msg => {
+      msg.style.transition = 'opacity 0.5s';
+      msg.style.opacity = '0';
+      setTimeout(() => msg.remove(), 500);
+    });
   }, 4500);
 
   // ── Scroll-triggered animations (IntersectionObserver)

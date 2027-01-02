@@ -9,6 +9,9 @@
 {% endblock %}
 
 {% block content %}
+{% if load_failed %}
+{% include "_load_error.html" %}
+{% else %}
 
 <!-- ═══ PAGE HEADER ═══ -->
 <div class="page-header d-flex align-items-center justify-content-between">
@@ -295,9 +298,11 @@
 
   </form>
 </div>
-
+{% endif %}
 {% endblock %}
 
 {% block extra_js %}
+{% if not load_failed %}
 <script src="{{ url_for('static', filename='js/attendance.js') }}"></script>
+{% endif %}
 {% endblock %}
